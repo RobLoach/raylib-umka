@@ -37,17 +37,43 @@ void umkaLogError(void) {
 }
 
 /**
+ * Stops the running script, closes the window, and frees the Umka instance.
+ *
+ * @param callClose Whether or not to call the script's close() function.
+ */
+void umkaStop(bool callClose) {
+    // Stop the main loop if needed.
+    #if defined(PLATFORM_WEB)
+        emscripten_cancel_main_loop();
+    #endif
+
+    // Call the close function if needed.
+    UmkaFuncContext closeCall;
+    if (callClose && umkaAlive(umka) && umkaGetFunc(umka, NULL, "close", &closeCall)) {
+        umkaCall(umka, &closeCall);
+    }
+
+    // Close the window if the application didn't do it.
+    if (IsWindowReady()) {
+        CloseWindow();
+    }
+
+    // Clean up the umka instace.
+    umkaFree(umka);
+    umka = NULL;
+}
+
+/**
  * Emscripten update callback.
  */
 void umkaUpdate(void* userData) {
-    if (umkaCall(umka, &updateCall) != 0) {
+    bool failed = umkaCall(umka, &updateCall) != 0;
+    if (failed) {
         umkaLogError();
     }
 
-    if (!umkaAlive(umka)) {
-        #if defined(PLATFORM_WEB)
-            emscripten_cancel_main_loop();
-        #endif
+    if (failed || !umkaAlive(umka)) {
+        umkaStop(!failed);
     }
 }
 
@@ -58,24 +84,7 @@ void umkaUpdate(void* userData) {
  */
 EMSCRIPTEN_KEEPALIVE bool runCode(const char* fileName, const char* sourceString) {
     if (umka != NULL) {
-        // Stop the main loop if needed.
-        #if defined(PLATFORM_WEB)
-            emscripten_cancel_main_loop();
-        #endif
-
-        // Call the close function if needed.
-        UmkaFuncContext closeCall;
-        if (umkaAlive(umka) && umkaGetFunc(umka, NULL, "close", &closeCall)) {
-            umkaCall(umka, &closeCall);
-        }
-
-        // Close the window if the application didn't do it.
-        if (IsWindowReady()) {
-            CloseWindow();
-        }
-
-        // Clean up the umka instace.
-        umkaFree(umka);
+        umkaStop(true);
     }
 
     // Create the Umka instance.
