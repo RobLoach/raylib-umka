@@ -89,6 +89,26 @@ function getIsRaylibStruct(type) {
 }
 
 /**
+ * Functions returning allocated strings, mapped to how the C buffer is freed after copying it into Umka.
+ */
+const allocatedStringFunctions = {
+    LoadFileText: 'UnloadFileText',
+    LoadUTF8: 'UnloadUTF8',
+    EncodeDataBase64: 'MemFree',
+    TextReplaceAlloc: 'MemFree',
+    TextReplaceBetweenAlloc: 'MemFree',
+    TextInsertAlloc: 'MemFree',
+}
+
+/**
+ * Functions that do nothing in Umka, as their strings are owned by Umka.
+ */
+const noopFunctions = [
+    'UnloadFileText',
+    'UnloadUTF8',
+]
+
+/**
  * Handles how to format the umka return values from raylib numbers.
  */
 function buildFunctionReturn(func) {
@@ -106,6 +126,11 @@ function buildFunctionReturn(func) {
         case 'double':
             return ['umkaGetResult(params, result)->realVal = ', '']
         case 'const char *':
+            return ['Umka *umka = umkaGetInstance(result);\n    umkaGetResult(params, result)->ptrVal = umkaMakeStr(umka, ', ')']
+        case 'char *':
+            if (allocatedStringFunctions[func.name]) {
+                return ['char *resultText = ', `;\n    Umka *umka = umkaGetInstance(result);\n    umkaGetResult(params, result)->ptrVal = umkaMakeStr(umka, resultText);\n    ${allocatedStringFunctions[func.name]}(resultText)`]
+            }
             return ['Umka *umka = umkaGetInstance(result);\n    umkaGetResult(params, result)->ptrVal = umkaMakeStr(umka, ', ')']
         case 'void':
             return ['', '']
@@ -166,6 +191,11 @@ function getFunctionImplementations(functions) {
  * @see ${func.name}()
  */
 void umka${func.name}(UmkaStackSlot *params, UmkaStackSlot *result) {\n`
+        if (noopFunctions.includes(func.name)) {
+            output += '    // Umka manages the memory of its strings.\n}\n\n'
+            continue
+        }
+
         let paramsInFunction = []
         if (func.params) {
             for (let [index, param] of func.params.entries()) {

@@ -64,6 +64,8 @@ To integrate the raylib Umka module into your own Umka instance...
 umkaAddRaylib(umka);
 ```
 
+Strings returned from raylib are copied into Umka strings, so `UnloadFileText()` and `UnloadUTF8()` do nothing, and the `*Alloc()` text functions do not need `MemFree()`.
+
 ### Generator
 
 The [raylib-umka.h](include/raylib-umka.h) file is generated automatically via [Node.js](https://nodejs.org):

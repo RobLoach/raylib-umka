@@ -59,6 +59,24 @@ fn main() {
     // Strings
     var extension:str = raylib::GetFileExtension("image.png")
     Assert::True(extension == ".png" && len(extension) == 4, "GetFileExtension()")
+    var upper:str = raylib::TextToUpper("abc")
+    Assert::True(upper == "ABC" && len(upper) == 3, "TextToUpper()")
+    Assert::True(upper + raylib::TextToLower("DEF") == "ABCdef", "TextToUpper() + TextToLower()")
+    Assert::True(raylib::TextReplace("Hello World", "World", "Umka") == "Hello Umka", "TextReplace()")
+    var replaced:str = raylib::TextReplaceAlloc("a-b-c", "-", "+")
+    Assert::True(replaced == "a+b+c" && len(replaced) == 5, "TextReplaceAlloc()")
+    Assert::True(raylib::TextInsertAlloc("Hello", " World", 5) == "Hello World", "TextInsertAlloc()")
+    var data:[3]uint8 = [3]uint8{77, 97, 110}
+    var encodedSize:int32
+    Assert::True(raylib::EncodeDataBase64(&data[0], 3, &encodedSize) == "TWFu", "EncodeDataBase64()")
+
+    // SaveFileText() and LoadFileText()
+    const tempFile = "raylib-umka-tests.tmp"
+    Assert::True(raylib::SaveFileText(tempFile, "Hello, Umka!"), "SaveFileText()")
+    var loaded:str = raylib::LoadFileText(tempFile)
+    Assert::True(loaded == "Hello, Umka!" && len(loaded) == 12, "LoadFileText() round-trip")
+    raylib::UnloadFileText(loaded)
+    raylib::FileRemove(tempFile)
 
     // rlgl
     var version:int = raylib::rlGetVersion()

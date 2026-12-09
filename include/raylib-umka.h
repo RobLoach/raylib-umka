@@ -1237,7 +1237,10 @@ void umkaExportDataAsCode(UmkaStackSlot *params, UmkaStackSlot *result) {
  */
 void umkaLoadFileText(UmkaStackSlot *params, UmkaStackSlot *result) {
     const char * fileName = (const char *)umkaGetParam(params, 0)->ptrVal;
-    umkaGetResult(params, result)->ptrVal = (void*)LoadFileText(fileName);
+    char *resultText = LoadFileText(fileName);
+    Umka *umka = umkaGetInstance(result);
+    umkaGetResult(params, result)->ptrVal = umkaMakeStr(umka, resultText);
+    UnloadFileText(resultText);
 }
 
 /**
@@ -1246,8 +1249,7 @@ void umkaLoadFileText(UmkaStackSlot *params, UmkaStackSlot *result) {
  * @see UnloadFileText()
  */
 void umkaUnloadFileText(UmkaStackSlot *params, UmkaStackSlot *result) {
-    char * text = (char *)umkaGetParam(params, 0)->ptrVal;
-    UnloadFileText(text);
+    // Umka manages the memory of its strings.
 }
 
 /**
@@ -1646,7 +1648,10 @@ void umkaEncodeDataBase64(UmkaStackSlot *params, UmkaStackSlot *result) {
     const unsigned char * data = (const unsigned char *)umkaGetParam(params, 0)->ptrVal;
     int dataSize = umkaGetParam(params, 1)->intVal;
     int * outputSize = (int *)umkaGetParam(params, 2)->ptrVal;
-    umkaGetResult(params, result)->ptrVal = (void*)EncodeDataBase64(data, dataSize, outputSize);
+    char *resultText = EncodeDataBase64(data, dataSize, outputSize);
+    Umka *umka = umkaGetInstance(result);
+    umkaGetResult(params, result)->ptrVal = umkaMakeStr(umka, resultText);
+    MemFree(resultText);
 }
 
 /**
@@ -5062,7 +5067,10 @@ void umkaGetGlyphAtlasRec(UmkaStackSlot *params, UmkaStackSlot *result) {
 void umkaLoadUTF8(UmkaStackSlot *params, UmkaStackSlot *result) {
     const int * codepoints = (const int *)umkaGetParam(params, 0)->ptrVal;
     int length = umkaGetParam(params, 1)->intVal;
-    umkaGetResult(params, result)->ptrVal = (void*)LoadUTF8(codepoints, length);
+    char *resultText = LoadUTF8(codepoints, length);
+    Umka *umka = umkaGetInstance(result);
+    umkaGetResult(params, result)->ptrVal = umkaMakeStr(umka, resultText);
+    UnloadUTF8(resultText);
 }
 
 /**
@@ -5071,8 +5079,7 @@ void umkaLoadUTF8(UmkaStackSlot *params, UmkaStackSlot *result) {
  * @see UnloadUTF8()
  */
 void umkaUnloadUTF8(UmkaStackSlot *params, UmkaStackSlot *result) {
-    char * text = (char *)umkaGetParam(params, 0)->ptrVal;
-    UnloadUTF8(text);
+    // Umka manages the memory of its strings.
 }
 
 /**
@@ -5240,7 +5247,8 @@ void umkaGetTextBetween(UmkaStackSlot *params, UmkaStackSlot *result) {
     const char * text = (const char *)umkaGetParam(params, 0)->ptrVal;
     const char * begin = (const char *)umkaGetParam(params, 1)->ptrVal;
     const char * end = (const char *)umkaGetParam(params, 2)->ptrVal;
-    umkaGetResult(params, result)->ptrVal = (void*)GetTextBetween(text, begin, end);
+    Umka *umka = umkaGetInstance(result);
+    umkaGetResult(params, result)->ptrVal = umkaMakeStr(umka, GetTextBetween(text, begin, end));
 }
 
 /**
@@ -5252,7 +5260,8 @@ void umkaTextReplace(UmkaStackSlot *params, UmkaStackSlot *result) {
     const char * text = (const char *)umkaGetParam(params, 0)->ptrVal;
     const char * search = (const char *)umkaGetParam(params, 1)->ptrVal;
     const char * replacement = (const char *)umkaGetParam(params, 2)->ptrVal;
-    umkaGetResult(params, result)->ptrVal = (void*)TextReplace(text, search, replacement);
+    Umka *umka = umkaGetInstance(result);
+    umkaGetResult(params, result)->ptrVal = umkaMakeStr(umka, TextReplace(text, search, replacement));
 }
 
 /**
@@ -5264,7 +5273,10 @@ void umkaTextReplaceAlloc(UmkaStackSlot *params, UmkaStackSlot *result) {
     const char * text = (const char *)umkaGetParam(params, 0)->ptrVal;
     const char * search = (const char *)umkaGetParam(params, 1)->ptrVal;
     const char * replacement = (const char *)umkaGetParam(params, 2)->ptrVal;
-    umkaGetResult(params, result)->ptrVal = (void*)TextReplaceAlloc(text, search, replacement);
+    char *resultText = TextReplaceAlloc(text, search, replacement);
+    Umka *umka = umkaGetInstance(result);
+    umkaGetResult(params, result)->ptrVal = umkaMakeStr(umka, resultText);
+    MemFree(resultText);
 }
 
 /**
@@ -5277,7 +5289,8 @@ void umkaTextReplaceBetween(UmkaStackSlot *params, UmkaStackSlot *result) {
     const char * begin = (const char *)umkaGetParam(params, 1)->ptrVal;
     const char * end = (const char *)umkaGetParam(params, 2)->ptrVal;
     const char * replacement = (const char *)umkaGetParam(params, 3)->ptrVal;
-    umkaGetResult(params, result)->ptrVal = (void*)TextReplaceBetween(text, begin, end, replacement);
+    Umka *umka = umkaGetInstance(result);
+    umkaGetResult(params, result)->ptrVal = umkaMakeStr(umka, TextReplaceBetween(text, begin, end, replacement));
 }
 
 /**
@@ -5290,7 +5303,10 @@ void umkaTextReplaceBetweenAlloc(UmkaStackSlot *params, UmkaStackSlot *result) {
     const char * begin = (const char *)umkaGetParam(params, 1)->ptrVal;
     const char * end = (const char *)umkaGetParam(params, 2)->ptrVal;
     const char * replacement = (const char *)umkaGetParam(params, 3)->ptrVal;
-    umkaGetResult(params, result)->ptrVal = (void*)TextReplaceBetweenAlloc(text, begin, end, replacement);
+    char *resultText = TextReplaceBetweenAlloc(text, begin, end, replacement);
+    Umka *umka = umkaGetInstance(result);
+    umkaGetResult(params, result)->ptrVal = umkaMakeStr(umka, resultText);
+    MemFree(resultText);
 }
 
 /**
@@ -5302,7 +5318,8 @@ void umkaTextInsert(UmkaStackSlot *params, UmkaStackSlot *result) {
     const char * text = (const char *)umkaGetParam(params, 0)->ptrVal;
     const char * insert = (const char *)umkaGetParam(params, 1)->ptrVal;
     int position = umkaGetParam(params, 2)->intVal;
-    umkaGetResult(params, result)->ptrVal = (void*)TextInsert(text, insert, position);
+    Umka *umka = umkaGetInstance(result);
+    umkaGetResult(params, result)->ptrVal = umkaMakeStr(umka, TextInsert(text, insert, position));
 }
 
 /**
@@ -5314,7 +5331,10 @@ void umkaTextInsertAlloc(UmkaStackSlot *params, UmkaStackSlot *result) {
     const char * text = (const char *)umkaGetParam(params, 0)->ptrVal;
     const char * insert = (const char *)umkaGetParam(params, 1)->ptrVal;
     int position = umkaGetParam(params, 2)->intVal;
-    umkaGetResult(params, result)->ptrVal = (void*)TextInsertAlloc(text, insert, position);
+    char *resultText = TextInsertAlloc(text, insert, position);
+    Umka *umka = umkaGetInstance(result);
+    umkaGetResult(params, result)->ptrVal = umkaMakeStr(umka, resultText);
+    MemFree(resultText);
 }
 
 /**
@@ -5326,7 +5346,8 @@ void umkaTextJoin(UmkaStackSlot *params, UmkaStackSlot *result) {
     char ** textList = (char **)umkaGetParam(params, 0)->ptrVal;
     int count = umkaGetParam(params, 1)->intVal;
     const char * delimiter = (const char *)umkaGetParam(params, 2)->ptrVal;
-    umkaGetResult(params, result)->ptrVal = (void*)TextJoin(textList, count, delimiter);
+    Umka *umka = umkaGetInstance(result);
+    umkaGetResult(params, result)->ptrVal = umkaMakeStr(umka, TextJoin(textList, count, delimiter));
 }
 
 /**
@@ -5371,7 +5392,8 @@ void umkaTextFindIndex(UmkaStackSlot *params, UmkaStackSlot *result) {
  */
 void umkaTextToUpper(UmkaStackSlot *params, UmkaStackSlot *result) {
     const char * text = (const char *)umkaGetParam(params, 0)->ptrVal;
-    umkaGetResult(params, result)->ptrVal = (void*)TextToUpper(text);
+    Umka *umka = umkaGetInstance(result);
+    umkaGetResult(params, result)->ptrVal = umkaMakeStr(umka, TextToUpper(text));
 }
 
 /**
@@ -5381,7 +5403,8 @@ void umkaTextToUpper(UmkaStackSlot *params, UmkaStackSlot *result) {
  */
 void umkaTextToLower(UmkaStackSlot *params, UmkaStackSlot *result) {
     const char * text = (const char *)umkaGetParam(params, 0)->ptrVal;
-    umkaGetResult(params, result)->ptrVal = (void*)TextToLower(text);
+    Umka *umka = umkaGetInstance(result);
+    umkaGetResult(params, result)->ptrVal = umkaMakeStr(umka, TextToLower(text));
 }
 
 /**
@@ -5391,7 +5414,8 @@ void umkaTextToLower(UmkaStackSlot *params, UmkaStackSlot *result) {
  */
 void umkaTextToPascal(UmkaStackSlot *params, UmkaStackSlot *result) {
     const char * text = (const char *)umkaGetParam(params, 0)->ptrVal;
-    umkaGetResult(params, result)->ptrVal = (void*)TextToPascal(text);
+    Umka *umka = umkaGetInstance(result);
+    umkaGetResult(params, result)->ptrVal = umkaMakeStr(umka, TextToPascal(text));
 }
 
 /**
@@ -5401,7 +5425,8 @@ void umkaTextToPascal(UmkaStackSlot *params, UmkaStackSlot *result) {
  */
 void umkaTextToSnake(UmkaStackSlot *params, UmkaStackSlot *result) {
     const char * text = (const char *)umkaGetParam(params, 0)->ptrVal;
-    umkaGetResult(params, result)->ptrVal = (void*)TextToSnake(text);
+    Umka *umka = umkaGetInstance(result);
+    umkaGetResult(params, result)->ptrVal = umkaMakeStr(umka, TextToSnake(text));
 }
 
 /**
@@ -5411,7 +5436,8 @@ void umkaTextToSnake(UmkaStackSlot *params, UmkaStackSlot *result) {
  */
 void umkaTextToCamel(UmkaStackSlot *params, UmkaStackSlot *result) {
     const char * text = (const char *)umkaGetParam(params, 0)->ptrVal;
-    umkaGetResult(params, result)->ptrVal = (void*)TextToCamel(text);
+    Umka *umka = umkaGetInstance(result);
+    umkaGetResult(params, result)->ptrVal = umkaMakeStr(umka, TextToCamel(text));
 }
 
 /**
