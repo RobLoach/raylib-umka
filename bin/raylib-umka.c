@@ -24,11 +24,31 @@
 void *umka;
 
 /**
+ * The update() call context, kept global so it outlives runCode() on the web.
+ */
+UmkaFuncContext updateCall;
+
+/**
+ * Logs the last Umka error.
+ */
+void umkaLogError(void) {
+    UmkaError *error = umkaGetError(umka);
+    TraceLog(LOG_ERROR, "UMKA: %s (%d, %d): %s", error->fileName, error->line, error->pos, error->msg);
+}
+
+/**
  * Emscripten update callback.
  */
 void umkaUpdate(void* userData) {
-    int* updateCall = (int*)userData;
-    umkaCall(umka, *updateCall, 0, NULL, NULL);
+    if (umkaCall(umka, &updateCall) != 0) {
+        umkaLogError();
+    }
+
+    if (!umkaAlive(umka)) {
+        #if defined(PLATFORM_WEB)
+            emscripten_cancel_main_loop();
+        #endif
+    }
 }
 
 /**
@@ -44,9 +64,9 @@ EMSCRIPTEN_KEEPALIVE bool runCode(const char* fileName, const char* sourceString
         #endif
 
         // Call the close function if needed.
-        int closeCall = umkaGetFunc(umka, NULL, "close");
-        if (closeCall != -1) {
-            umkaCall(umka, closeCall, 0, NULL, NULL);
+        UmkaFuncContext closeCall;
+        if (umkaAlive(umka) && umkaGetFunc(umka, NULL, "close", &closeCall)) {
+            umkaCall(umka, &closeCall);
         }
 
         // Close the window if the application didn't do it.
@@ -79,51 +99,53 @@ EMSCRIPTEN_KEEPALIVE bool runCode(const char* fileName, const char* sourceString
 
     // Make sure it runs in the correct folder.
     if (fileName != NULL) {
-        if (!ChangeDirectory(GetDirectoryPath(fileName))) {
-           TraceLog(LOG_WARNING, "Failed to change directory");
-        }
+        ChangeDirectory(GetDirectoryPath(fileName)); // Logs a warning on failure
     }
 
     if (result) {
         // main()
-        int mainCall = umkaGetFunc(umka, NULL, "main");
-        if (mainCall != -1) {
-            result = umkaCall(umka, mainCall, 0, NULL, NULL);
+        UmkaFuncContext mainCall;
+        if (umkaGetFunc(umka, NULL, "main", &mainCall)) {
+            result = umkaCall(umka, &mainCall) == 0;
         }
 
         // init()
-        int initCall = umkaGetFunc(umka, NULL, "init");
-        if (initCall != -1) {
-            umkaCall(umka, initCall, 0, NULL, NULL);
+        UmkaFuncContext initCall;
+        if (result && umkaAlive(umka) && umkaGetFunc(umka, NULL, "init", &initCall)) {
+            result = umkaCall(umka, &initCall) == 0;
         }
 
         // update()
-        int updateCall = umkaGetFunc(umka, NULL, "update");
-        if (updateCall != -1) {
+        if (result && umkaAlive(umka) && umkaGetFunc(umka, NULL, "update", &updateCall)) {
             // Start the Game Loop
             #if defined(PLATFORM_WEB)
-                // TODO: Figure out desired FPS?
-                //emscripten_set_main_loop(umkaUpdate, 0, 1);
-                emscripten_set_main_loop_arg(umkaUpdate, &updateCall, 0, 1);
+                // fps = 0 uses requestAnimationFrame; SetTargetFPS() is ignored on the web.
+                emscripten_set_main_loop_arg(umkaUpdate, NULL, 0, 1);
             #else
                 // Stop running if the Window or App have been told to close.
-                while (!WindowShouldClose()) {
-                    umkaCall(umka, updateCall, 0, NULL, NULL);
+                while (!WindowShouldClose() && umkaAlive(umka)) {
+                    if (umkaCall(umka, &updateCall) != 0) {
+                        result = false;
+                        break;
+                    }
                 }
             #endif
         }
 
         // close()
-        int closeCall = umkaGetFunc(umka, NULL, "close");
-        if (closeCall != -1) {
-            umkaCall(umka, closeCall, 0, NULL, NULL);
+        UmkaFuncContext closeCall;
+        if (result && umkaAlive(umka) && umkaGetFunc(umka, NULL, "close", &closeCall)) {
+            result = umkaCall(umka, &closeCall) == 0;
         }
     }
 
+    if (umka == NULL) {
+        TraceLog(LOG_ERROR, "UMKA: Failed to allocate the Umka instance");
+        return false;
+    }
+
     if (!result) {
-        UmkaError error;
-        umkaGetError(umka, &error);
-        TraceLog(LOG_ERROR, "UMKA: %s (%d, %d): %s\n", error.fileName, error.line, error.pos, error.msg);
+        umkaLogError();
     }
 
     umkaFree(umka);
@@ -136,23 +158,7 @@ EMSCRIPTEN_KEEPALIVE bool runCode(const char* fileName, const char* sourceString
  * Entry point for the application.
  */
 int main(int argc, char *argv[]) {
-    const char* executableName;
-    const char* fileToLoad;
-
-    switch (argc) {
-        case 0:
-            executableName = "raylib-umka";
-            fileToLoad = "main.um";
-            break;
-        case 1:
-            executableName = argv[0];
-            fileToLoad = "main.um";
-            break;
-        default:
-            executableName = argv[0];
-            fileToLoad = argv[1];
-            break;
-    }
+    const char* fileToLoad = (argc > 1) ? argv[1] : "main.um";
 
     // Display some help information in the file isn't found.
     if (!FileExists(fileToLoad)) {
@@ -162,7 +168,7 @@ int main(int argc, char *argv[]) {
 
     // Load the contents of the file.
     char* fileText = LoadFileText(fileToLoad);
-    bool result = !TextIsEqual(fileText, "");
+    bool result = (fileText != NULL) && (fileText[0] != '\0');
 
     // Run the code if it loaded correctly.
     if (result) {

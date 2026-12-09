@@ -1,4 +1,4 @@
-import "raylib"
+import "raylib.um"
 
 //------------------------------------------------------------------------------------
 // Program main entry point
@@ -9,14 +9,14 @@ fn main() {
     const screenWidth = 800
     const screenHeight = 450
 
-    raylib.InitWindow(screenWidth, screenHeight, "raylib [shapes] example - raylib logo using shapes")
+    raylib::InitWindow(screenWidth, screenHeight, "raylib [shapes] example - raylib logo using shapes")
 
-    raylib.SetTargetFPS(60)               // Set our game to run at 60 frames-per-second
-    const umkaColor = raylib.Color{61, 61, 61, 255}
+    raylib::SetTargetFPS(60)               // Set our game to run at 60 frames-per-second
+    umkaColor := raylib::Color{61, 61, 61, 255}
     //--------------------------------------------------------------------------------------
 
     // Main game loop
-    for !raylib.WindowShouldClose() {    // Detect window close button or ESC key
+    for !raylib::WindowShouldClose() {    // Detect window close button or ESC key
         // Update
         //----------------------------------------------------------------------------------
         // TODO: Update your variables here
@@ -24,23 +24,23 @@ fn main() {
 
         // Draw
         //----------------------------------------------------------------------------------
-        raylib.BeginDrawing()
+        raylib::BeginDrawing()
 
-            raylib.ClearBackground(raylib.RAYWHITE)
+            raylib::ClearBackground(raylib::RAYWHITE)
 
-            raylib.DrawRectangle(screenWidth/2 - 128, screenHeight/2 - 128, 256, 256, raylib.BLACK)
-            raylib.DrawRectangle(screenWidth/2 - 112, screenHeight/2 - 112, 224, 224, raylib.RAYWHITE)
-            raylib.DrawText("raylib", screenWidth/2 - 44, screenHeight/2 - 2 + 10, 50, raylib.BLACK)
-            raylib.DrawText("umka", screenWidth/2 - 44 + 30, screenHeight/2 + 48, 50, umkaColor)
+            raylib::DrawRectangle(screenWidth/2 - 128, screenHeight/2 - 128, 256, 256, raylib::BLACK)
+            raylib::DrawRectangle(screenWidth/2 - 112, screenHeight/2 - 112, 224, 224, raylib::RAYWHITE)
+            raylib::DrawText("raylib", screenWidth/2 - 44, screenHeight/2 - 2 + 10, 50, raylib::BLACK)
+            raylib::DrawText("umka", screenWidth/2 - 44 + 30, screenHeight/2 + 48, 50, umkaColor)
 
-            raylib.DrawText("this is NOT a texture!", 350, 370, 10, raylib.GRAY)
+            raylib::DrawText("this is NOT a texture!", 350, 370, 10, raylib::GRAY)
 
-        raylib.EndDrawing()
+        raylib::EndDrawing()
         //----------------------------------------------------------------------------------
     }
 
     // De-Initialization
     //--------------------------------------------------------------------------------------
-    raylib.CloseWindow()        // Close window and OpenGL context
+    raylib::CloseWindow()        // Close window and OpenGL context
     //--------------------------------------------------------------------------------------
 }

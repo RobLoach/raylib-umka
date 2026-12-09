@@ -98,21 +98,21 @@
 
     <div class="textarea-wrapper">
         <textarea id="sourceTextArea" rows="20" spellcheck="false" style="margin-top: 1em;">
-import "raylib"
+import "raylib.um"
 
 fn init() {
-    raylib.InitWindow(600, 350, "raylib-umka [core] example - basic window")
+    raylib::InitWindow(600, 350, "raylib-umka [core] example - basic window")
 }
 
 fn update() {
-    raylib.BeginDrawing()
-    raylib.ClearBackground(raylib.RAYWHITE)
-    raylib.DrawText("Congrats! You created your first raylib-umka window!", 30, 150, 20, raylib.LIGHTGRAY)
-    raylib.EndDrawing()
+    raylib::BeginDrawing()
+    raylib::ClearBackground(raylib::RAYWHITE)
+    raylib::DrawText("Congrats! You created your first raylib-umka window!", 30, 150, 20, raylib::LIGHTGRAY)
+    raylib::EndDrawing()
 }
 
 fn close() {
-    raylib.CloseWindow()
+    raylib::CloseWindow()
 }
 
 fn main(){}
@@ -136,47 +136,47 @@ fn main(){}
 </div>
     <script>
         const examples = {
-            core_basic_window: `import "raylib"
+            core_basic_window: `import "raylib.um"
 
 fn init() {
-    raylib.InitWindow(800, 450, "raylib-umka [core] example - basic window")
+    raylib::InitWindow(800, 450, "raylib-umka [core] example - basic window")
 }
 
 fn update() {
-    raylib.BeginDrawing()
-    raylib.ClearBackground(raylib.RAYWHITE)
-    raylib.DrawText("Congrats! You created your first raylib-umka window!", 150, 200, 20, raylib.LIGHTGRAY)
-    raylib.EndDrawing()
+    raylib::BeginDrawing()
+    raylib::ClearBackground(raylib::RAYWHITE)
+    raylib::DrawText("Congrats! You created your first raylib-umka window!", 150, 200, 20, raylib::LIGHTGRAY)
+    raylib::EndDrawing()
 }
 
 fn close() {
-    raylib.CloseWindow()
+    raylib::CloseWindow()
 }
 
 fn main(){}`,
-        shapes_bounding_ball: `import "raylib"
+        shapes_bounding_ball: `import "raylib.um"
 
 const screenWidth = 800
 const screenHeight = 450
 
-var ballPosition:raylib.Vector2
-var ballSpeed:raylib.Vector2 = raylib.Vector2{5, 4}
+var ballPosition:raylib::Vector2
+var ballSpeed:raylib::Vector2 = raylib::Vector2{5, 4}
 var ballRadius:int = 20
 var pause:bool = false
 var framesCounter:int = 0
 
 fn init() {
-    raylib.InitWindow(screenWidth, screenHeight, "raylib-umka [shapes] example - bouncing ball")
-    raylib.SetTargetFPS(60)
+    raylib::InitWindow(screenWidth, screenHeight, "raylib-umka [shapes] example - bouncing ball")
+    raylib::SetTargetFPS(60)
 
-    ballPosition.x = raylib.GetScreenWidth() / 2
-    ballPosition.y = raylib.GetScreenHeight() / 2
+    ballPosition.x = raylib::GetScreenWidth() / 2
+    ballPosition.y = raylib::GetScreenHeight() / 2
 }
 
 fn update() {
         // Update
         //-----------------------------------------------------
-        if raylib.IsKeyPressed(raylib.KEY_SPACE) {
+        if raylib::IsKeyPressed(raylib::KEY_SPACE) {
             pause = !pause
         }
 
@@ -185,10 +185,10 @@ fn update() {
             ballPosition.y += ballSpeed.y
 
             // Check walls collision for bouncing
-            if ((ballPosition.x >= (raylib.GetScreenWidth() - ballRadius)) || (ballPosition.x <= ballRadius)) {
+            if ((ballPosition.x >= (raylib::GetScreenWidth() - ballRadius)) || (ballPosition.x <= ballRadius)) {
                 ballSpeed.x *= -1
             }
-            if ((ballPosition.y >= (raylib.GetScreenHeight() - ballRadius)) || (ballPosition.y <= ballRadius)) {
+            if ((ballPosition.y >= (raylib::GetScreenHeight() - ballRadius)) || (ballPosition.y <= ballRadius)) {
                 ballSpeed.y *= -1
             }
         } else {
@@ -198,25 +198,25 @@ fn update() {
 
         // Draw
         //-----------------------------------------------------
-        raylib.BeginDrawing()
+        raylib::BeginDrawing()
 
-            raylib.ClearBackground(raylib.RAYWHITE)
+            raylib::ClearBackground(raylib::RAYWHITE)
 
-            raylib.DrawCircleV(ballPosition, ballRadius, raylib.MAROON)
-            raylib.DrawText("PRESS SPACE to PAUSE BALL MOVEMENT", 10, raylib.GetScreenHeight() - 25, 20, raylib.LIGHTGRAY)
+            raylib::DrawCircleV(ballPosition, ballRadius, raylib::MAROON)
+            raylib::DrawText("PRESS SPACE to PAUSE BALL MOVEMENT", 10, raylib::GetScreenHeight() - 25, 20, raylib::LIGHTGRAY)
 
             // On pause, we draw a blinking message
             if pause && ((framesCounter / 30) % 2 == 0) {
-                raylib.DrawText("PAUSED", 350, 200, 30, raylib.GRAY)
+                raylib::DrawText("PAUSED", 350, 200, 30, raylib::GRAY)
             }
 
-            raylib.DrawFPS(10, 10)
+            raylib::DrawFPS(10, 10)
 
-        raylib.EndDrawing()
+        raylib::EndDrawing()
 }
 
 fn close() {
-    raylib.CloseWindow()
+    raylib::CloseWindow()
 }
 
 fn main(){}`
@@ -250,10 +250,9 @@ fn main(){}`
         }
 
         function onRun() {
-            let runCode = Module.cwrap('runCode', 'bool', ['string', 'string'])
             let source = sourceTextArea.value
             outputTextArea.value = ""
-            runCode("playground.um", source)
+            Module.ccall('runCode', 'bool', ['string', 'string'], ["playground.um", source])
         }
 
         function onPrint(text, isError)
