@@ -49,7 +49,6 @@ function getIsRaylibStruct(type) {
         'Vector4',
         'Quaternion',
         'Matrix',
-        'Color',
         'Rectangle',
         'Texture2D',
         'TextureCubemap',
@@ -146,7 +145,6 @@ const functionBlackList = [
     'rlUnloadRenderBatch',
     'rlDrawRenderBatch',
     'rlSetRenderBatchActive',
-    //'rlSetVertexAttribute', // "type" is a reserved name in umka?
 ]
 
 /**
@@ -155,7 +153,7 @@ const functionBlackList = [
 function getFunctionImplementations(functions) {
     let output = ''
     for (let func of functions) {
-        // Blaklist
+        // Blacklist
         if (functionBlackList.includes(func.name)) {
             output += `// Function ${func.name}() skipped\n\n`
             continue
@@ -168,7 +166,6 @@ function getFunctionImplementations(functions) {
  * @see ${func.name}()
  */
 void umka${func.name}(UmkaStackSlot *params, UmkaStackSlot *result) {\n`
-        let params = []
         let paramsInFunction = []
         if (func.params) {
             for (let [index, param] of func.params.entries()) {
@@ -298,6 +295,7 @@ function raylibTypeToUmka(type) {
             return '^uint32'
         case 'long':
             return 'int'
+        case 'unsigned long':
         case 'unsigned long long':
             return 'uint'
         case 'void *':
@@ -378,14 +376,7 @@ function getCallbacks(callbacks) {
             params.push(`${param.name}: ${raylibTypeToUmka(param.type)}`)
         }
         let returnType = raylibTypeToUmka(callback.returnType)
-        if (returnType) {
-            if (returnType == 'void') {
-                returnType = ''
-            }
-            else {
-                returnType = ': ' + returnType
-            }
-        }
+        returnType = returnType == 'void' ? '' : ': ' + returnType
         output += `        /* ${outputLineNumber()} */ "    ${callback.name} = fn(${params.join(', ')})${returnType}\\n"\n`
     }
 
@@ -397,7 +388,7 @@ function getCallbacks(callbacks) {
 /**
  * Retrieve all callbacks across all the raylib modules.
  */
- function getAllCallbacks() {
+function getAllCallbacks() {
 
     let callbackNames = []
 
@@ -417,7 +408,7 @@ function getCallbacks(callbacks) {
 
     return allCallbacks
 }
-const callbacks = getCallbacks(raylib.raylib.callbacks)
+const callbacks = getCallbacks(getAllCallbacks())
 
 function getModuleFunctionDeclarationsCleanParamName(name) {
     if (name == 'type') {
@@ -614,7 +605,7 @@ let code =
 *   ${pkg.name} is licensed under an unmodified zlib/libpng license, which is an OSI-certified,
 *   BSD-like license that allows static linking with closed source software:
 *
-*   Copyright (c) 2026 ${pkg.author}
+*   Copyright (c) 2022-2026 ${pkg.author}
 *
 *   This software is provided "as-is", without any express or implied warranty. In no event
 *   will the authors be held liable for any damages arising from the use of this software.

@@ -69,7 +69,8 @@ umkaAddRaylib(umka);
 The [raylib-umka.h](include/raylib-umka.h) file is generated automatically via [Node.js](https://nodejs.org):
 
 ``` bash
-npm it
+npm install
+npm run generator
 ```
 
 ### Compiling
@@ -78,21 +79,17 @@ While raylib-umka uses CMake, it could be used in other build systems.
 
 #### Desktop
 ``` bash
-mkdir build
-cd build
-cmake ..
-make
-make test
-./bin/raylib-umka ../examples/core/core_basic_window.um
+cmake -B build
+cmake --build build
+ctest --test-dir build
+build/bin/raylib-umka examples/core/core_basic_window.um
 ```
 
 #### Web
 
 ``` bash
-mkdir build
-cd build
-emcmake cmake .. -DPLATFORM=Web -DCMAKE_BUILD_TYPE=Release
-emmake make
+emcmake cmake -B build -DPLATFORM=Web -DCMAKE_BUILD_TYPE=Release
+cmake --build build
 ```
 
 ## License

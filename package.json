@@ -12,7 +12,7 @@
     "test": "ctest --verbose --test-dir build",
     "start": "build/bin/raylib-umka examples/core/core_basic_window.um",
     "prestart": "npm run build",
-    "web": "mkdir -p build && cd build && emcmake cmake .. -DPLATFORM=Web -DCMAKE_BUILD_TYPE=Release && emmake make",
+    "web": "emcmake cmake -B build -DPLATFORM=Web -DCMAKE_BUILD_TYPE=Release && cmake --build build",
     "publish": "npm run web && gh-pages --src \"*.html\" -d build/bin",
     "clean": "rm -rf build"
   },

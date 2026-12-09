@@ -15,7 +15,7 @@
 *   raylib-umka is licensed under an unmodified zlib/libpng license, which is an OSI-certified,
 *   BSD-like license that allows static linking with closed source software:
 *
-*   Copyright (c) 2026 Rob Loach (https://robloach.net)
+*   Copyright (c) 2022-2026 Rob Loach (https://robloach.net)
 *
 *   This software is provided "as-is", without any express or implied warranty. In no event
 *   will the authors be held liable for any damages arising from the use of this software.
