@@ -2,18 +2,18 @@
  * Assertion library for raylib-umka, which uses TraceLog().
  */
 
-import "raylib"
+import "raylib.um"
 
 /**
  * The log type when reporting to TraceLog(). Defaults to LOG_FATAL.
  */
-var LOG_ASSERT*:int = raylib.LOG_FATAL
+var LOG_ASSERT*:int = raylib::LOG_FATAL
 
 /**
  * Forces a failed assertion.
  */
 fn Fail*(message:str) {
-    raylib.TraceLog(LOG_ASSERT, message)
+    raylib::TraceLog(LOG_ASSERT, message)
 }
 
 /**

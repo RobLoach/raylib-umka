@@ -9,27 +9,27 @@
 ## Example
 
 ``` umka
-import "raylib"
+import "raylib.um"
 
 fn main() {
     screenWidth := 800
     screenHeight := 450
 
-    raylib.InitWindow(screenWidth, screenHeight, "Hello World!")
+    raylib::InitWindow(screenWidth, screenHeight, "Hello World!")
 
-    raylib.SetTargetFPS(60)
+    raylib::SetTargetFPS(60)
 
-    for !raylib.WindowShouldClose() {
+    for !raylib::WindowShouldClose() {
 
-        raylib.BeginDrawing()
+        raylib::BeginDrawing()
 
-        raylib.ClearBackground(raylib.RAYWHITE)
+        raylib::ClearBackground(raylib::RAYWHITE)
 
-        raylib.DrawText("Congrats! You created your first raylib-umka window!", 150, 200, 20, raylib.LIGHTGRAY)
+        raylib::DrawText("Congrats! You created your first raylib-umka window!", 150, 200, 20, raylib::LIGHTGRAY)
 
-        raylib.EndDrawing()
+        raylib::EndDrawing()
     }
-    raylib.CloseWindow()
+    raylib::CloseWindow()
 }
 ```
 

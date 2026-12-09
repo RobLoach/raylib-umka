@@ -9,9 +9,9 @@
 *
 *   Copyright (c) 2022 Rob Loach (@RobLoach)
 *
-********************************************************************************************/
+*******************************************************************************************/
 
-import "raylib"
+import "raylib.um"
 
 //------------------------------------------------------------------------------------
 // Program main entry point
@@ -22,13 +22,13 @@ fn main() {
     screenWidth := 800
     screenHeight := 450
 
-    raylib.InitWindow(screenWidth, screenHeight, "raylib-umka [core] example - basic window")
+    raylib::InitWindow(screenWidth, screenHeight, "raylib-umka [core] example - basic window")
 
-    raylib.SetTargetFPS(60)               // Set our game to run at 60 frames-per-second
+    raylib::SetTargetFPS(60)               // Set our game to run at 60 frames-per-second
     //--------------------------------------------------------------------------------------
 
     // Main game loop
-    for !raylib.WindowShouldClose() {
+    for !raylib::WindowShouldClose() {
         // Update
         //----------------------------------------------------------------------------------
         // TODO: Update your variables here
@@ -36,18 +36,18 @@ fn main() {
 
         // Draw
         //----------------------------------------------------------------------------------
-        raylib.BeginDrawing()
+        raylib::BeginDrawing()
 
-            raylib.ClearBackground(raylib.RAYWHITE)
+            raylib::ClearBackground(raylib::RAYWHITE)
 
-            raylib.DrawText("Congrats! You created your first raylib-umka window!", 150, 200, 20, raylib.LIGHTGRAY)
+            raylib::DrawText("Congrats! You created your first raylib-umka window!", 150, 200, 20, raylib::LIGHTGRAY)
 
-        raylib.EndDrawing()
+        raylib::EndDrawing()
         //----------------------------------------------------------------------------------
     }
 
     // De-Initialization
     //--------------------------------------------------------------------------------------
-    raylib.CloseWindow()        // Close window and OpenGL context
+    raylib::CloseWindow()        // Close window and OpenGL context
     //--------------------------------------------------------------------------------------
 }

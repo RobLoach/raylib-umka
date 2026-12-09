@@ -1,5 +1,4 @@
 const raylib = require('@raylib/api')
-const { fstat } = require('fs')
 const path = require('path')
 const fs = require('fs')
 
@@ -9,28 +8,30 @@ const outputFile = path.join(__dirname, '..', 'include', 'raylib-umka.h')
 /**
  * Translates raylib parameters into umka values.
  */
-function buildParamType(param, key) {
+function buildParamType(func, param, key) {
     switch (param.type) {
         case 'float':
-            return `params[${key}].real32Val`
+            return `umkaGetParam(params, ${key})->real32Val`
         case 'double':
-            return `params[${key}].realVal`
+            return `umkaGetParam(params, ${key})->realVal`
         case 'unsigned int':
         case 'char':
         case 'unsigned char':
         case 'unsigned long long':
         case 'unsigned long':
-            return `params[${key}].uintVal`
+            return `umkaGetParam(params, ${key})->uintVal`
         case 'int':
         case 'long':
-            return `params[${key}].intVal`
+            return `umkaGetParam(params, ${key})->intVal`
         case 'bool':
-            return `(bool)params[${key}].intVal`
-        case 'const Vector3':
-            return `(Vector3*)&params[${key}]`
+            return `(bool)umkaGetParam(params, ${key})->intVal`
     }
 
-    return `(${param.type})params[${key}].ptrVal`
+    if (param.type.endsWith('*')) {
+        return `(${param.type})umkaGetParam(params, ${key})->ptrVal`
+    }
+
+    throw new Error(`Unknown parameter type ${param.type} for ${param.name} in ${func.name}()`)
 }
 
 /**
@@ -94,35 +95,32 @@ function getIsRaylibStruct(type) {
 function buildFunctionReturn(func) {
     switch (func.returnType) {
         case 'bool':
-            return [`result->intVal = (int)`, '']
+            return [`umkaGetResult(params, result)->intVal = (int)`, '']
         case 'int':
-            return [`result->intVal = `, '']
+        case 'long':
+            return [`umkaGetResult(params, result)->intVal = `, '']
         case 'unsigned int':
         case 'unsigned long long':
         case 'unsigned long':
-            return [`result->uintVal = `, '']
-        case 'long':
-            return [`result->intVal = `, '']
+            return [`umkaGetResult(params, result)->uintVal = `, '']
         case 'float':
-            return [`result->realVal = `, '']
         case 'double':
-            return ['result->realVal = ', '']
+            return ['umkaGetResult(params, result)->realVal = ', '']
+        case 'const char *':
+            return ['Umka *umka = umkaGetInstance(result);\n    umkaGetResult(params, result)->ptrVal = umkaMakeStr(umka, ', ')']
         case 'void':
             return ['', '']
     }
 
     if (func.returnType.endsWith('*')) {
-        return ['result->ptrVal = (void*)', '']
+        return ['umkaGetResult(params, result)->ptrVal = (void*)', '']
     }
 
     if (getIsRaylibStruct(func.returnType)) {
-        return [
-            `result->ptrVal = umkaAllocData(result->ptrVal, sizeof(${func.returnType}), NULL);\n    ${func.returnType} out = `,
-            `\n    RAYLIB_UMKA_MEMCPY(result->ptrVal, &out, sizeof(${func.returnType}));`
-        ]
+        return [`*(${func.returnType}*)umkaGetResult(params, result)->ptrVal = `, '']
     }
 
-    return [`/* TODO: Unknown type ${func.returnType} */`, '']
+    throw new Error(`Unknown return type ${func.returnType} for ${func.name}()`)
 }
 
 /**
@@ -138,6 +136,8 @@ const functionBlackList = [
     'SetSaveFileTextCallback',
     'LoadFontData',
     'SetAudioStreamCallback',
+    'AttachAudioMixedProcessor',
+    'DetachAudioMixedProcessor',
     'AttachAudioStreamProcessor',
     'DetachAudioStreamProcessor',
     'rlEnableStatePointer',
@@ -171,24 +171,13 @@ void umka${func.name}(UmkaStackSlot *params, UmkaStackSlot *result) {\n`
         let params = []
         let paramsInFunction = []
         if (func.params) {
-            // Params
-            let last = func.params.length - 1;
-
-            // Functions that return a struct have a parameter of [0] as their filename.
-            // Given that, offset the last parameter index by 1.
-            // See: https://github.com/vtereshkov/umka-lang/issues/221
-            if (getIsRaylibStruct(func.returnType)) {
-                output += `    // Skipping params[0], as it's a reference to Umka's internal filename\n`
-                last++;
-            }
-
-            for (let param of func.params) {
+            for (let [index, param] of func.params.entries()) {
                 if (getIsRaylibStruct(param.type)) {
-                    output += `    ${param.type}* ${param.name} = (${param.type}*)&params[${last--}];\n`
+                    output += `    ${param.type}* ${param.name} = (${param.type}*)umkaGetParam(params, ${index});\n`
                     paramsInFunction.push('*' + param.name)
                 }
                 else {
-                    output += `    ${param.type} ${param.name} = ${buildParamType(param, last--)};\n`
+                    output += `    ${param.type} ${param.name} = ${buildParamType(func, param, index)};\n`
                     paramsInFunction.push(param.name)
                 }
             }
@@ -196,7 +185,7 @@ void umka${func.name}(UmkaStackSlot *params, UmkaStackSlot *result) {\n`
 
         // Call the function
         const [returnVal, returnValAfter] = buildFunctionReturn(func)
-        output += `    ${returnVal}${func.name}(${paramsInFunction.join(', ')});${returnValAfter}\n`
+        output += `    ${returnVal}${func.name}(${paramsInFunction.join(', ')})${returnValAfter};\n`
 
         // End the wrapper for the function
         output += '}\n\n';
@@ -316,11 +305,6 @@ function raylibTypeToUmka(type) {
             return '^void'
         case 'char[32]':
             return '[32]char'
-        case 'Texture2D':
-        case 'TextureCubemap':
-            return 'Texture'
-        case 'RenderTexture2D':
-            return 'RenderTexture'
         case 'Quaternion':
             return 'Vector4'
         case 'Rectangle *':
@@ -446,7 +430,7 @@ function getModuleFunctionDeclarationsCleanParamName(name) {
  * Builds the module declarations for the module.
  */
 function getModuleFunctionDeclarations(functions) {
-    output = ''
+    let output = ''
     for (let func of functions) {
         // Blacklist
         if (functionBlackList.includes(func.name)) {
@@ -494,7 +478,7 @@ function getStructuresCleanFieldName(name) {
  * Translates all structs into a valid Umka code.
  */
 function getStructures(structs) {
-    output = `        /* ${outputLineNumber()} */ "type (\\n"\n`
+    let output = `        /* ${outputLineNumber()} */ "type (\\n"\n`
 
     for (let struct of structs) {
         if (structureBlackList.includes(struct.name)) {
@@ -537,7 +521,7 @@ function getAllEnums() {
  * Creates Umka code for all the given enums.
  */
 function getEnums(enums) {
-    output = []
+    let output = []
 
     for (let define of enums) {
         for (let val of define.values) {
@@ -555,7 +539,7 @@ function getDefines(defines) {
     let output = ''
     for (let define of defines) {
         // Blacklist
-        if (definesBlackList.includes(define)) {
+        if (definesBlackList.includes(define.name)) {
             continue
         }
 
@@ -620,8 +604,8 @@ let code =
 *   ${pkg.homepage}
 *
 *   DEPENDENCIES:
-*       - raylib 6+ https://www.raylib.com/
-*       - Umka https://github.com/vtereshkov/umka-lang
+*       - raylib 6.2 https://www.raylib.com/
+*       - Umka 1.5.7 https://github.com/vtereshkov/umka-lang
 *
 *   NOTE: Do not edit this file, as it is automatically generated.
 *
@@ -699,12 +683,6 @@ bool umkaAddRaylib(void *umka);
 #endif
 #include RAYLIB_UMKA_UMKA_API_H
 
-// memcpy()
-#ifndef RAYLIB_UMKA_MEMCPY
-#include <string.h>
-#define RAYLIB_UMKA_MEMCPY memcpy
-#endif
-
 #if defined(__cplusplus)
 extern "C" {
 #endif
@@ -716,8 +694,8 @@ ${functionsImplementations}
  * @see TraceLog()
  */
 void umkaTraceLog(UmkaStackSlot *params, UmkaStackSlot *result) {
-    int logType = params[1].intVal;
-    const char* message = (const char*)params[0].ptrVal;
+    int logType = umkaGetParam(params, 0)->intVal;
+    const char* message = (const char*)umkaGetParam(params, 1)->ptrVal;
     TraceLog(logType, "%s", message);
 }
 
@@ -758,7 +736,7 @@ ${defines}
         // End of the module.
         " ";
 
-    return umkaAddModule(umka, "raylib", moduleCode);
+    return umkaAddModule(umka, "raylib.um", moduleCode);
 }
 
 #if defined(__cplusplus)
