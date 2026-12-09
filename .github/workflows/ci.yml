@@ -42,7 +42,7 @@ jobs:
         run: npm run generator
 
       - name: Check for drift
-        run: git diff --exit-code include/raylib-umka.h
+        run: git diff --exit-code include/raylib-umka.h umi/raylib.um
 
   web:
     runs-on: ubuntu-latest

@@ -44,6 +44,9 @@ if (HAVE_LIB_M)
 endif()
 
 # Library
+if (TARGET umka)
+    return()
+endif()
 if (UMKA_SHARED)
     add_library(umka SHARED ${UMKA_SRC})
 else()
