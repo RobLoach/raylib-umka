@@ -14,6 +14,20 @@ target_link_libraries(raylib-umka PUBLIC
 
 # Web Configurations
 if ("${PLATFORM}" STREQUAL "Web")
+    # Embed the examples into /examples for the playground's example picker.
+    set(EXAMPLES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../examples")
+    file(GLOB_RECURSE EXAMPLE_FILES CONFIGURE_DEPENDS RELATIVE "${EXAMPLES_DIR}"
+        "${EXAMPLES_DIR}/*.um"
+        "${EXAMPLES_DIR}/*/resources/*"
+    )
+    list(FILTER EXAMPLE_FILES EXCLUDE REGEX "(^|/)wip_")
+    foreach(EXAMPLE_FILE ${EXAMPLE_FILES})
+        target_link_options(raylib-umka PRIVATE
+            "SHELL:--embed-file ${EXAMPLES_DIR}/${EXAMPLE_FILE}@/examples/${EXAMPLE_FILE}"
+        )
+        set_property(TARGET raylib-umka APPEND PROPERTY LINK_DEPENDS "${EXAMPLES_DIR}/${EXAMPLE_FILE}")
+    endforeach()
+
     set_target_properties(raylib-umka PROPERTIES
         SUFFIX ".html"
         OUTPUT_NAME "index"

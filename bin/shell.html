@@ -1,381 +1,304 @@
 <!doctype html>
-<html lang="en-us">
+<html lang="en">
 <head>
-    <meta charset="utf-8" />
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-
-    <title>raylib-umka: Playground</title>
-
-    <meta name="title" content="raylib-umka: Playground" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-
-    <!-- Favicon -->
-    <link rel="shortcut icon" href="https://www.raylib.com/favicon.ico" />
-
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css" />
-
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>raylib-umka playground</title>
+    <meta name="description" content="Write and run Umka scripts with raylib, in the browser, with raylib-umka.">
+    <link rel="icon" href="https://www.raylib.com/favicon.ico">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@rusticstack/pico-reforged@2.0.1/css/pico.min.css">
     <style>
-        body {
-            background-color: #f5f5f5;
-            font-family: Courier New, Verdana, Arial;
-            font-size: medium;
+        header nav img {
+            width: 2rem;
+            height: 2rem;
+            vertical-align: middle;
+            margin-right: 0.5rem;
         }
-        canvas.emscripten {
-            border: 1px solid #898888;
-            background-color: #898888;
-            max-width: 100%;
+
+        #code {
+            font-family: var(--pico-font-family-monospace, monospace);
+            font-size: 0.875rem;
+            line-height: 1.4;
+            height: 32rem;
+            min-height: 12rem;
+            resize: vertical;
+            tab-size: 4;
+            white-space: pre;
+            overflow: auto;
         }
-        .textarea-wrapper {
-            -webkit-box-sizing: border-box;
-            -moz-box-sizing: border-box;
-            box-sizing: border-box;
-            margin: 0.5em;
+
+        /* The raylib canvas, scaled to fit its column while keeping its aspect ratio. */
+        #canvas {
             display: block;
-            padding: 1em 0 1em;
+            width: 100%;
+            height: auto;
+            margin-bottom: var(--pico-spacing);
+            border-radius: var(--pico-border-radius);
+            background: #000;
         }
-        textarea {
-            width:100%;
-            resize:vertical;
-            font-family: monospace;
-            background-color: #f0f0f0;
-            border: 1px solid #b0b0b0;
-            font-size: 0.9em;
-            margin: 0;
-            padding: 0;
+
+        #canvas:focus {
+            outline: none;
         }
-        .logo {
-            width: 128px;
-            height: 128px;
-            margin-right: 1em;
-            margin-left: 1em;
+
+        #output {
+            min-height: 6rem;
+            max-height: 16rem;
+            overflow: auto;
+            padding: var(--pico-spacing);
+            font-size: 0.8rem;
+            white-space: pre-wrap;
         }
-        button, select {
-            font-size: 1.5em;
-            background-color: #e1e1e1;
-            border: 3px solid #898888;
-            cursor: pointer;
-            color: #5c5a5a;
-            font-family: monospace;
-            text-transform: lowercase;
-            padding: 5px 15px;
-            margin-left: 10px;
-            margin-right: 10px;
+
+        #output .error {
+            color: var(--pico-del-color, #c62828);
         }
-        select:hover, select:focus, select:active, button:hover, button:focus, button:active {
-            background-color: #f1f1f1;
-            border: 3px solid #999999;
+
+        #output .warning {
+            color: var(--pico-ins-color, #b26a00);
         }
-        button {
-            text-align: center;
+
+        /* Let the two columns differ in height without stretching. */
+        main > .grid {
+            align-items: start;
+        }
+
+        /* Stack the editor and the canvas on narrow screens. */
+        @media (max-width: 1023px) {
+            main > .grid {
+                grid-template-columns: 1fr;
+            }
+            #code {
+                height: 20rem;
+            }
         }
     </style>
-    <script type='text/javascript' src="https://cdn.jsdelivr.net/gh/eligrey/FileSaver.js/dist/FileSaver.min.js"> </script>
-    <script type='text/javascript'>
-        function saveFileFromMEMFSToDisk(memoryFSname, localFSname)     // This can be called by C/C++ code
-        {
-            var isSafari = false; // Not supported, navigator.userAgent access is being restricted
-            //var isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
-            var data = FS.readFile(memoryFSname);
-            var blob;
-
-            if (isSafari) blob = new Blob([data.buffer], { type: "application/octet-stream" });
-            else blob = new Blob([data.buffer], { type: "application/octet-binary" });
-
-            // NOTE: SaveAsDialog is a browser setting. For example, in Google Chrome,
-            // in Settings/Advanced/Downloads section you have a setting:
-            // 'Ask where to save each file before downloading' - which you can set true/false.
-            // If you enable this setting it would always ask you and bring the SaveAsDialog
-            saveAs(blob, localFSname);
-        }
-    </script>
 </head>
 <body>
-    <img class="logo" src="https://raw.githubusercontent.com/RobLoach/raylib-umka/master/examples/textures/resources/raylib_logo.png" align="left">
-    <h1>raylib-umka: Playground</h1>
-    <p>
-        <a href="https://github.com/robloach/raylib-umka">raylib-umka</a>&nbsp;provides&nbsp;<a href="https://github.com/vtereshkov/umka-lang">Umka</a>&nbsp;scripting language bindings for&nbsp;<a href="https://github.com/raysan5/raylib">raylib</a>, a simple and easy-to-use library to enjoy videogames programming.
-    </p>
-
-    <div class="textarea-wrapper">
-        <textarea id="sourceTextArea" rows="20" spellcheck="false" style="margin-top: 1em;">
-import "raylib.um"
-
-fn init() {
-    raylib::InitWindow(600, 350, "raylib-umka [core] example - basic window")
-}
-
-fn update() {
-    raylib::BeginDrawing()
-    raylib::ClearBackground(raylib::RAYWHITE)
-    raylib::DrawText("Congrats! You created your first raylib-umka window!", 30, 150, 20, raylib::LIGHTGRAY)
-    raylib::EndDrawing()
-}
-
-fn close() {
-    raylib::CloseWindow()
-}
-
-fn main(){}
-</textarea>
-</div>
-
-<p>
-    <button id="runButton">Run</button>
-    <select name="example" id="example">
-        <option value="example">Load Example</option>
-        <option value="core_basic_window">Core: Basic Window</option>
-        <option value="shapes_bounding_ball">Shapes: Bounding Ball</option>
-    </select>
-</p>
-
-<div style="text-align:center">
-    <canvas class=emscripten id=canvas oncontextmenu=event.preventDefault() tabindex=-1></canvas>
-</div>
-<div class="textarea-wrapper">
-    <textarea id="outputTextArea" spellcheck="false" rows="10" style="width:100%; resize:vertical; background-color:WhiteSmoke" readonly></textarea>
-</div>
+    <header class="container">
+        <nav>
+            <ul>
+                <li><strong><img src="https://raw.githubusercontent.com/RobLoach/raylib-umka/master/examples/textures/resources/raylib_logo.png" alt="">raylib-umka playground</strong></li>
+            </ul>
+            <ul>
+                <li><a href="https://github.com/vtereshkov/umka-lang/blob/master/doc/lang.md">Umka</a></li>
+                <li><a href="https://www.raylib.com/cheatsheet/cheatsheet.html">raylib</a></li>
+                <li><a href="https://github.com/RobLoach/raylib-umka">GitHub</a></li>
+            </ul>
+        </nav>
+    </header>
+    <main class="container">
+        <div class="grid">
+            <section>
+                <label for="example">Example
+                    <select id="example" disabled>
+                        <option>Loading...</option>
+                    </select>
+                </label>
+                <label for="code">Script
+                    <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+                </label>
+                <div role="group">
+                    <button id="run" disabled>Run</button>
+                    <button id="reset" class="secondary" disabled>Reset</button>
+                    <button id="fullscreen" class="secondary" disabled>Fullscreen</button>
+                </div>
+                <small>Run with Ctrl+Enter, or Cmd+Enter. Scripts define <code>init()</code>, <code>update()</code> and <code>close()</code>; <code>update()</code> runs once per frame.</small>
+            </section>
+            <section>
+                <canvas id="canvas" width="800" height="450" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+                <pre id="output" aria-live="polite">Loading...</pre>
+            </section>
+        </div>
+    </main>
+    <footer class="container">
+        <small>Runs <a href="https://github.com/vtereshkov/umka-lang">Umka</a> scripts with <a href="https://www.raylib.com">raylib</a>, through <a href="https://github.com/RobLoach/raylib-umka">raylib-umka</a>.</small>
+    </footer>
     <script>
-        const examples = {
-            core_basic_window: `import "raylib.um"
-
-fn init() {
-    raylib::InitWindow(800, 450, "raylib-umka [core] example - basic window")
-}
-
-fn update() {
-    raylib::BeginDrawing()
-    raylib::ClearBackground(raylib::RAYWHITE)
-    raylib::DrawText("Congrats! You created your first raylib-umka window!", 150, 200, 20, raylib::LIGHTGRAY)
-    raylib::EndDrawing()
-}
-
-fn close() {
-    raylib::CloseWindow()
-}
-
-fn main(){}`,
-        shapes_bounding_ball: `import "raylib.um"
-
-const screenWidth = 800
-const screenHeight = 450
-
-var ballPosition:raylib::Vector2
-var ballSpeed:raylib::Vector2 = raylib::Vector2{5, 4}
-var ballRadius:int = 20
-var pause:bool = false
-var framesCounter:int = 0
-
-fn init() {
-    raylib::InitWindow(screenWidth, screenHeight, "raylib-umka [shapes] example - bouncing ball")
-    raylib::SetTargetFPS(60)
-
-    ballPosition.x = raylib::GetScreenWidth() / 2
-    ballPosition.y = raylib::GetScreenHeight() / 2
-}
-
-fn update() {
-        // Update
-        //-----------------------------------------------------
-        if raylib::IsKeyPressed(raylib::KEY_SPACE) {
-            pause = !pause
-        }
-
-        if !pause {
-            ballPosition.x += ballSpeed.x
-            ballPosition.y += ballSpeed.y
-
-            // Check walls collision for bouncing
-            if ((ballPosition.x >= (raylib::GetScreenWidth() - ballRadius)) || (ballPosition.x <= ballRadius)) {
-                ballSpeed.x *= -1
-            }
-            if ((ballPosition.y >= (raylib::GetScreenHeight() - ballRadius)) || (ballPosition.y <= ballRadius)) {
-                ballSpeed.y *= -1
-            }
-        } else {
-            framesCounter++
-        }
-        //-----------------------------------------------------
-
-        // Draw
-        //-----------------------------------------------------
-        raylib::BeginDrawing()
-
-            raylib::ClearBackground(raylib::RAYWHITE)
-
-            raylib::DrawCircleV(ballPosition, ballRadius, raylib::MAROON)
-            raylib::DrawText("PRESS SPACE to PAUSE BALL MOVEMENT", 10, raylib::GetScreenHeight() - 25, 20, raylib::LIGHTGRAY)
-
-            // On pause, we draw a blinking message
-            if pause && ((framesCounter / 30) % 2 == 0) {
-                raylib::DrawText("PAUSED", 350, 200, 30, raylib::GRAY)
-            }
-
-            raylib::DrawFPS(10, 10)
-
-        raylib::EndDrawing()
-}
-
-fn close() {
-    raylib::CloseWindow()
-}
-
-fn main(){}`
-        }
-        var Module = {
-            print: onPrint,
-            printErr: onPrintErr,
-            canvas: (function() {
-                var canvas = document.getElementById('canvas');
-                return canvas;
-            })(),
-            onRuntimeInitialized: (function() {
-                onRun()
-            })
-        };
-
         const tabWidth = 4
+        const examplesDir = '/examples'
+        const defaultExample = examplesDir + '/core/core_basic_window_web.um'
+        const playgroundFile = '/playground.um'
+        const pendingKey = 'raylib-umka-playground'
 
-        var runButton = document.getElementById("runButton")
-        var sourceTextArea = document.getElementById("sourceTextArea")
-        var outputTextArea = document.getElementById("outputTextArea")
-        var exampleSelectBox = document.getElementById("example")
+        const codeArea = document.getElementById('code')
+        const output = document.getElementById('output')
+        const exampleSelect = document.getElementById('example')
+        const runButton = document.getElementById('run')
+        const resetButton = document.getElementById('reset')
+        const fullscreenButton = document.getElementById('fullscreen')
+        const canvas = document.getElementById('canvas')
 
-        runButton.onclick = onRun
-        sourceTextArea.onkeydown = onKey
-        example.onchange = function() {
-            if (examples[exampleSelectBox.value]) {
-                sourceTextArea.value = examples[exampleSelectBox.value]
-                onRun()
+        var Module = {
+            canvas: canvas,
+            // Skip main(), which expects a file argument; scripts run through runCode().
+            noInitialRun: true,
+            print: (text) => log(text),
+            printErr: (text) => log(text, true),
+            setStatus: (text) => { if (text) console.log(text) },
+            onRuntimeInitialized: onReady,
+        }
+
+        // Called by raylib's TakeScreenshot() and SaveFileData() on the web.
+        function saveFileFromMEMFSToDisk(memoryFSname, localFSname) {
+            const data = FS.readFile(memoryFSname)
+            const url = URL.createObjectURL(new Blob([data], { type: 'application/octet-binary' }))
+            const link = document.createElement('a')
+            link.href = url
+            link.download = localFSname
+            link.click()
+            setTimeout(() => URL.revokeObjectURL(url), 1000)
+        }
+
+        function log(text, isError) {
+            const line = document.createElement('div')
+            if (/^(ERROR|FATAL)\b/.test(text) || /\bUMKA:.*\(\d+, \d+\)/.test(text)) {
+                line.className = 'error'
+                const match = text.match(/\((\d+), \d+\)/)
+                if (match) selectLine(parseInt(match[1]))
+            } else if (/^WARNING\b/.test(text)) {
+                line.className = 'warning'
+            }
+            line.textContent = text
+            output.appendChild(line)
+            output.scrollTop = output.scrollHeight
+            isError ? console.warn(text) : console.log(text)
+        }
+
+        // Lists the .um files in the virtual file system, grouped by folder.
+        function listExamples(dir) {
+            let files = []
+            for (const name of FS.readdir(dir).sort()) {
+                if (name.startsWith('.') || name === 'resources') continue
+                const path = dir + '/' + name
+                if (FS.isDir(FS.stat(path).mode)) {
+                    files = files.concat(listExamples(path))
+                } else if (name.endsWith('.um') && !name.startsWith('wip_')) {
+                    files.push(path)
+                }
+            }
+            return files
+        }
+
+        function exampleTitle(path) {
+            const name = path.split('/').pop().replace(/\.um$/, '')
+            const category = path.split('/').slice(-2, -1)[0]
+            return name.replace(new RegExp('^' + category + '_'), '').split('_')
+                .map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
+        }
+
+        function onReady() {
+            exampleSelect.innerHTML = ''
+            let group = null
+            for (const path of listExamples(examplesDir)) {
+                const category = path.split('/').slice(-2, -1)[0]
+                if (!group || group.label !== category) {
+                    group = document.createElement('optgroup')
+                    group.label = category
+                    exampleSelect.appendChild(group)
+                }
+                const option = document.createElement('option')
+                option.value = path
+                option.textContent = exampleTitle(path)
+                group.appendChild(option)
+            }
+
+            const fromHash = examplesDir + '/' + decodeURIComponent(location.hash.slice(1)) + '.um'
+            const options = Array.from(exampleSelect.options).map((option) => option.value)
+            exampleSelect.value = options.includes(fromHash) ? fromHash
+                : options.includes(defaultExample) ? defaultExample : options[0]
+
+            for (const control of [exampleSelect, runButton, resetButton, fullscreenButton]) {
+                control.disabled = false
+            }
+
+            // Restore the script that was running when the page reloaded to stop a blocking loop.
+            const pending = sessionStorage.getItem(pendingKey)
+            if (pending) {
+                sessionStorage.removeItem(pendingKey)
+                const { example, code } = JSON.parse(pending)
+                if (options.includes(example)) exampleSelect.value = example
+                codeArea.value = code
+                runScript()
+            } else {
+                loadExample()
             }
         }
 
-        function onRun() {
-            let source = sourceTextArea.value
-            outputTextArea.value = ""
-            Module.ccall('runCode', 'bool', ['string', 'string'], ["playground.um", source])
+        function loadExample() {
+            if (!exampleSelect.value) return
+            codeArea.value = FS.readFile(exampleSelect.value, { encoding: 'utf8' })
+            history.replaceState(null, '', '#' + exampleSelect.value.slice(examplesDir.length + 1).replace(/\.um$/, ''))
+            runScript()
         }
 
-        function onPrint(text, isError)
-        {
-            outputTextArea.value += text + '\n'
-            outputTextArea.scrollTop = outputTextArea.scrollHeight
-            if (isError) {
-                console.error(text)
-            }
-            else {
-                console.log(text)
-            }
-        }
+        // True while a script runs its own "for !raylib::WindowShouldClose()" loop, which
+        // yields to the browser through Asyncify and only returns when the script ends.
+        let blocking = false
 
-        function onPrintErr(text)
-        {
-            onPrint(text, true)
-
-            var words = text.split(' ')
-            if (words[0] != "Error" || typeof(words[2]) == "undefined")
+        function runScript() {
+            if (blocking) {
+                // A blocking loop can't be interrupted, so reload the page and run the script after.
+                sessionStorage.setItem(pendingKey, JSON.stringify({ example: exampleSelect.value, code: codeArea.value }))
+                location.reload()
                 return
-
-            var lineNum = words[2].replace(',', '').replace('(', '')
-            selectLine(lineNum)
+            }
+            output.textContent = ''
+            // Run as the selected example's file, so relative paths like "resources/..." resolve.
+            const fileName = exampleSelect.value || playgroundFile
+            const stack = stackSave()
+            try {
+                const result = Module.ccall('runCode', 'boolean', ['string', 'string'], [fileName, codeArea.value], { async: true })
+                blocking = true
+                Promise.resolve(result).finally(() => { blocking = false })
+            } catch (e) {
+                // Starting the main loop for update() unwinds out of runCode(), skipping ccall's stack cleanup.
+                if (e !== 'unwind') throw e
+                stackRestore(stack)
+            }
+            canvas.focus()
         }
 
-        function onKey(e)
-        {
-            var start = this.selectionStart
-            var end = this.selectionEnd
+        exampleSelect.addEventListener('change', loadExample)
+        runButton.addEventListener('click', runScript)
+        resetButton.addEventListener('click', loadExample)
+        fullscreenButton.addEventListener('click', () => canvas.requestFullscreen())
 
-            if (e.key == 'Tab')
-            {
-                e.preventDefault()
-                this.value = this.value.substring(0, start) + ' '.repeat(tabWidth) + this.value.substring(end)
-                this.selectionStart = this.selectionEnd = start + tabWidth
-            }
-            else if (e.key == 'Enter')
-            {
-                e.preventDefault()
-                var indent = getLineIndent(start)
-                this.value = this.value.substring(0, start) + '\n' + ' '.repeat(indent) + this.value.substring(end)
-                this.selectionStart = this.selectionEnd = start + 1 + indent
-            }
-            else if (e.key == '(')
-            {
-                e.preventDefault()
-                this.value = this.value.substring(0, start) + '()' + this.value.substring(end)
-                this.selectionStart = this.selectionEnd = start + 1
-            }
-            else if (e.key == '[')
-            {
-                e.preventDefault()
-                this.value = this.value.substring(0, start) + '[]' + this.value.substring(end)
-                this.selectionStart = this.selectionEnd = start + 1
-            }
-            else if (e.key == '{')
-            {
-                e.preventDefault()
-                this.value = this.value.substring(0, start) + '{}' + this.value.substring(end)
-                this.selectionStart = this.selectionEnd = start + 1
-            }
-            else if (e.key == '"')
-            {
-                e.preventDefault()
-                this.value = this.value.substring(0, start) + '""' + this.value.substring(end)
-                this.selectionStart = this.selectionEnd = start + 1
-            }
-            else if (e.key == "'")
-            {
-                e.preventDefault()
-                this.value = this.value.substring(0, start) + "''" + this.value.substring(end)
-                this.selectionStart = this.selectionEnd = start + 1
-            }
-
-
+        // Registered before raylib's own window listeners, so it runs first and keeps
+        // raylib from capturing (and blocking) keys typed into the page's form fields.
+        for (const type of ['keydown', 'keypress', 'keyup']) {
+            window.addEventListener(type, (e) => {
+                if (!e.target.matches('textarea, input, select')) return
+                e.stopImmediatePropagation()
+                if (type === 'keydown' && e.target === codeArea) onCodeKeyDown(e)
+            }, true)
         }
 
-
-        function selectLine(lineNum)
-        {
-            lineNum--
-            var lines = sourceTextArea.value.split("\n")
-
-            var startPos = 0, endPos = sourceTextArea.value.length
-            for (var i = 0; i < lines.length; i++)
-            {
-                if (i == lineNum)
-                    break;
-                startPos += lines[i].length + 1
+        function onCodeKeyDown(e) {
+            const start = codeArea.selectionStart
+            const end = codeArea.selectionEnd
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault()
+                runScript()
+            } else if (e.key === 'Tab' && !e.shiftKey) {
+                e.preventDefault()
+                codeArea.setRangeText(' '.repeat(tabWidth), start, end, 'end')
+            } else if (e.key === 'Enter') {
+                e.preventDefault()
+                const lineStart = codeArea.value.lastIndexOf('\n', start - 1) + 1
+                const indent = codeArea.value.slice(lineStart, start).match(/^[ \t]*/)[0]
+                codeArea.setRangeText('\n' + indent, start, end, 'end')
             }
-
-            var endPos = lines[lineNum].length + startPos
-
-            if (typeof(sourceTextArea.selectionStart) != "undefined")
-            {
-                sourceTextArea.focus()
-                sourceTextArea.selectionStart = startPos
-                sourceTextArea.selectionEnd = endPos
-                return true
-            }
-
-            return false
         }
 
-        function getLineIndent(curPos)
-        {
-            var lineStart = sourceTextArea.value.substring(0, curPos).lastIndexOf('\n') + 1
-            var indent = 0
-
-            for (var i = lineStart; i < curPos; i++)
-            {
-                if (sourceTextArea.value[i] == ' ')
-                    indent++
-                else if (sourceTextArea.value[i] == '\t')
-                    indent += tabWidth
-                else
-                    break
-            }
-
-            return indent
+        function selectLine(lineNum) {
+            const lines = codeArea.value.split('\n')
+            if (lineNum < 1 || lineNum > lines.length) return
+            let start = 0
+            for (let i = 0; i < lineNum - 1; i++) start += lines[i].length + 1
+            codeArea.focus()
+            codeArea.setSelectionRange(start, start + lines[lineNum - 1].length)
         }
-
     </script>
     {{{ SCRIPT }}}
 </body>
