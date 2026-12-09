@@ -21,6 +21,17 @@ else()
     set(RAYLIB_UMKA_IS_MAIN FALSE)
 endif()
 option(RAYLIB_UMKA_BUILD_BIN "Binary" ${RAYLIB_UMKA_IS_MAIN})
+if ("${PLATFORM}" STREQUAL "Web")
+    set(RAYLIB_UMKA_BUILD_UMI_DEFAULT FALSE)
+else()
+    set(RAYLIB_UMKA_BUILD_UMI_DEFAULT ${RAYLIB_UMKA_IS_MAIN})
+endif()
+option(RAYLIB_UMKA_BUILD_UMI "Umka native module: raylib.umi" ${RAYLIB_UMKA_BUILD_UMI_DEFAULT})
+
+# raylib.umi is a shared library, so raylib must be position independent.
+if (RAYLIB_UMKA_BUILD_UMI)
+    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+endif()
 
 # raylib-umka
 if (RAYLIB_UMKA_BUILD_BIN)
@@ -42,4 +53,10 @@ if (RAYLIB_UMKA_BUILD_BIN)
             COMMAND raylib-umka ${CMAKE_CURRENT_SOURCE_DIR}/tests/raylib-umka-tests.um
         )
     endif()
+endif()
+
+# raylib.umi
+if (RAYLIB_UMKA_BUILD_UMI)
+    include(CTest)
+    add_subdirectory(umi)
 endif()

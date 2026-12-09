@@ -84,6 +84,18 @@ bool umkaAddRaylib(void *umka);
 #endif
 #include RAYLIB_UMKA_UMKA_API_H
 
+/**
+ * RAYLIB_UMKA_UMI: Build the wrappers for the raylib.umi Umka native module.
+ *
+ * A .umi does not link against Umka, so the Umka API is reached through the instance's API table.
+ * Every wrapper receives the Umka instance in its result slot, which umkaGetParam() reads from.
+ */
+#ifdef RAYLIB_UMKA_UMI
+#define umkaGetParam(params, index) (umkaGetAPI(umkaGetInstance(result))->umkaGetParam((params), (index)))
+#define umkaGetResult(params, result) (umkaGetAPI(umkaGetInstance(result))->umkaGetResult((params), (result)))
+#define umkaMakeStr(umka, str) (umkaGetAPI(umka)->umkaMakeStr((umka), (str)))
+#endif
+
 #if defined(__cplusplus)
 extern "C" {
 #endif
@@ -10313,6 +10325,7 @@ void umkaTraceLog(UmkaStackSlot *params, UmkaStackSlot *result) {
     TraceLog(logType, "%s", message);
 }
 
+#ifndef RAYLIB_UMKA_UMI
 /**
  * Adds the raylib module to the given Umka instance.
  *
@@ -16662,6 +16675,7 @@ bool umkaAddRaylib(void *umka) {
 
     return umkaAddModule(umka, "raylib.um", moduleCode);
 }
+#endif // RAYLIB_UMKA_UMI
 
 #if defined(__cplusplus)
 }

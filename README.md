@@ -66,9 +66,19 @@ umkaAddRaylib(umka);
 
 Strings returned from raylib are copied into Umka strings, so `UnloadFileText()` and `UnloadUTF8()` do nothing, and the `*Alloc()` text functions do not need `MemFree()`.
 
+### Native Module
+
+raylib can also be loaded by the stock Umka interpreter as a native module. Building creates `build/umi/raylib.umi` next to its [raylib.um](umi/raylib.um). Copy both next to your script, and `import "raylib.um"`.
+
+``` bash
+cmake -B build
+cmake --build build
+umka game.um
+```
+
 ### Generator
 
-The [raylib-umka.h](include/raylib-umka.h) file is generated automatically via [Node.js](https://nodejs.org):
+The [raylib-umka.h](include/raylib-umka.h) and [umi/raylib.um](umi/raylib.um) files are generated automatically via [Node.js](https://nodejs.org):
 
 ``` bash
 npm install

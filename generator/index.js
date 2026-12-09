@@ -2,8 +2,9 @@ const raylib = require('@raylib/api')
 const path = require('path')
 const fs = require('fs')
 
-// Where to write the file to.
+// Where to write the files to.
 const outputFile = path.join(__dirname, '..', 'include', 'raylib-umka.h')
+const umiModuleFile = path.join(__dirname, '..', 'umi', 'raylib.um')
 
 /**
  * Translates raylib parameters into umka values.
@@ -393,11 +394,11 @@ const callbacksBlacklist = [
     // 'AudioCallback'
 ]
 function getCallbacks(callbacks) {
-    let output = `        /* ${outputLineNumber()} */ "type (\\n"\n`
+    let output = ['type (']
 
     for (let callback of callbacks) {
         if (callbacksBlacklist.includes(callback.name)) {
-            output += `        // Skipped ${callback.name}\n`
+            output.push(`// Skipped ${callback.name}`)
             continue
         }
         let params = []
@@ -407,11 +408,11 @@ function getCallbacks(callbacks) {
         }
         let returnType = raylibTypeToUmka(callback.returnType)
         returnType = returnType == 'void' ? '' : ': ' + returnType
-        output += `        /* ${outputLineNumber()} */ "    ${callback.name} = fn(${params.join(', ')})${returnType}\\n"\n`
+        output.push(`    ${callback.name} = fn(${params.join(', ')})${returnType}`)
     }
 
-    output += `        /* ${outputLineNumber()} */ ")\\n"`
-    return output;
+    output.push(')')
+    return output
 }
 
 
@@ -449,21 +450,27 @@ function getModuleFunctionDeclarationsCleanParamName(name) {
 
 /**
  * Builds the module declarations for the module.
+ *
+ * @param umi When true, builds the declarations for the raylib.umi native module. Umka resolves
+ *   extern prototypes in a .umi by their exact name, and the raylib symbols themselves are linked
+ *   into the .umi, so each umka* wrapper is declared privately and called from an exported shim.
  */
-function getModuleFunctionDeclarations(functions) {
-    let output = ''
+function getModuleFunctionDeclarations(functions, umi = false) {
+    let output = []
     for (let func of functions) {
         // Blacklist
         if (functionBlackList.includes(func.name)) {
-            output += `        // Skipping ${func.name}\n`
+            output.push(`// Skipping ${func.name}`)
             continue
         }
 
         let paramList = []
+        let paramNames = []
         if (func.params) {
             for (let param of func.params) {
                 let paramName = getModuleFunctionDeclarationsCleanParamName(param.name)
                 paramList.push(`${paramName}: ${raylibTypeToUmka(param.type)}`)
+                paramNames.push(paramName)
             }
         }
 
@@ -472,17 +479,38 @@ function getModuleFunctionDeclarations(functions) {
             returnType = `: ${raylibTypeToUmka(func.returnType)}`
         }
 
-        output += `        /* ${outputLineNumber()} */ "fn ${func.name}*(${paramList.join(', ')})${returnType}\\n"\n`
+        if (umi) {
+            const returnKeyword = returnType ? 'return ' : ''
+            output.push(`fn umka${func.name}(${paramList.join(', ')})${returnType}`)
+            output.push(`fn ${func.name}*(${paramList.join(', ')})${returnType} { ${returnKeyword}umka${func.name}(${paramNames.join(', ')}) }`)
+        }
+        else {
+            output.push(`fn ${func.name}*(${paramList.join(', ')})${returnType}`)
+        }
     }
     return output
 }
 const moduleFunctionDeclarations = getModuleFunctionDeclarations(getAllFunctions())
+const umiFunctionDeclarations = getModuleFunctionDeclarations(getAllFunctions(), true)
 
 /**
  * Increases the line number and outputs it in a clean format
  */
 function outputLineNumber() {
     return String(lineNumber++).padStart(4, '0')
+}
+
+/**
+ * Renders lines of Umka code as a numbered C string literal. Comment lines stay C comments.
+ */
+function toCString(lines) {
+    return lines.map(line => {
+        if (line.startsWith('//')) {
+            return `        ${line}`
+        }
+        const escaped = line.replaceAll('\\', '\\\\').replaceAll('"', '\\"')
+        return `        /* ${outputLineNumber()} */ "${escaped}\\n"`
+    }).join('\n')
 }
 
 function getStructuresCleanFieldName(name) {
@@ -499,22 +527,22 @@ function getStructuresCleanFieldName(name) {
  * Translates all structs into a valid Umka code.
  */
 function getStructures(structs) {
-    let output = `        /* ${outputLineNumber()} */ "type (\\n"\n`
+    let output = ['type (']
 
     for (let struct of structs) {
         if (structureBlackList.includes(struct.name)) {
             continue
         }
 
-        output += `        /* ${outputLineNumber()} */ "  ${struct.name}* = struct {\\n"\n`
+        output.push(`  ${struct.name}* = struct {`)
         for (let field of struct.fields) {
             const cleanFieldName = getStructuresCleanFieldName(field.name)
-            output += `        /* ${outputLineNumber()} */ "    ${cleanFieldName}: ${raylibTypeToUmka(field.type)}\\n"\n`
+            output.push(`    ${cleanFieldName}: ${raylibTypeToUmka(field.type)}`)
         }
-        output += `        /* ${outputLineNumber()} */ "  }\\n"\n`
+        output.push('  }')
     }
 
-    output += `        /* ${outputLineNumber()} */ ")\\n"`
+    output.push(')')
     return output
 }
 
@@ -546,10 +574,10 @@ function getEnums(enums) {
 
     for (let define of enums) {
         for (let val of define.values) {
-            output.push(`        /* ${outputLineNumber()} */ "const ${val.name}* = ${val.value}\\n"`)
+            output.push(`const ${val.name}* = ${val.value}`)
         }
     }
-    return output.join('\n')
+    return output
 }
 const enums = getEnums(getAllEnums())
 
@@ -557,7 +585,7 @@ const enums = getEnums(getAllEnums())
 const definesBlackList = []
 
 function getDefines(defines) {
-    let output = ''
+    let output = []
     for (let define of defines) {
         // Blacklist
         if (definesBlackList.includes(define.name)) {
@@ -571,21 +599,21 @@ function getDefines(defines) {
 
         // Manually handle the colors.
         if (define.type == 'COLOR') {
-            output += `        /* ${outputLineNumber()} */ "${define.name}* := ${define.value.replace('CLITERAL(Color)', 'Color')}\\n"\n`
+            output.push(`${define.name}* := ${define.value.replace('CLITERAL(Color)', 'Color')}`)
             continue
         }
 
         if (define.type == 'STRING') {
-            output += `        /* ${outputLineNumber()} */ "const ${define.name}* = \\"${define.value}\\"\\n"\n`
+            output.push(`const ${define.name}* = "${define.value}"`)
             continue
         }
 
         if (define.type == 'FLOAT') {
-            output += `        /* ${outputLineNumber()} */ "const ${define.name}* = ${define.value}\\n"\n`
+            output.push(`const ${define.name}* = ${define.value}`)
             continue
         }
 
-        output += `        // Skipped define: ${define.name}\n`
+        output.push(`// Skipped define: ${define.name}`)
     }
     return output
 }
@@ -704,6 +732,18 @@ bool umkaAddRaylib(void *umka);
 #endif
 #include RAYLIB_UMKA_UMKA_API_H
 
+/**
+ * RAYLIB_UMKA_UMI: Build the wrappers for the raylib.umi Umka native module.
+ *
+ * A .umi does not link against Umka, so the Umka API is reached through the instance's API table.
+ * Every wrapper receives the Umka instance in its result slot, which umkaGetParam() reads from.
+ */
+#ifdef RAYLIB_UMKA_UMI
+#define umkaGetParam(params, index) (umkaGetAPI(umkaGetInstance(result))->umkaGetParam((params), (index)))
+#define umkaGetResult(params, result) (umkaGetAPI(umkaGetInstance(result))->umkaGetResult((params), (result)))
+#define umkaMakeStr(umka, str) (umkaGetAPI(umka)->umkaMakeStr((umka), (str)))
+#endif
+
 #if defined(__cplusplus)
 extern "C" {
 #endif
@@ -720,6 +760,7 @@ void umkaTraceLog(UmkaStackSlot *params, UmkaStackSlot *result) {
     TraceLog(logType, "%s", message);
 }
 
+#ifndef RAYLIB_UMKA_UMI
 /**
  * Adds the raylib module to the given Umka instance.
  *
@@ -739,18 +780,20 @@ ${umkaAddFuncCalls}
      */
     const char* moduleCode =
         // Structures
-${structures}
+${toCString(structures)}
 
         // Callbacks
-${callbacks}
+${toCString(callbacks)}
 
         // Function Declarations
-${moduleFunctionDeclarations}
+${toCString(moduleFunctionDeclarations)}
+
         // Enums
-${enums}
+${toCString(enums)}
 
         // Defines
-${defines}
+${toCString(defines)}
+
         // Custom functions
         "fn TraceLog*(errorType: int , message: str)\\n"
 
@@ -759,6 +802,7 @@ ${defines}
 
     return umkaAddModule(umka, "raylib.um", moduleCode);
 }
+#endif // RAYLIB_UMKA_UMI
 
 #if defined(__cplusplus)
 }
@@ -769,3 +813,41 @@ ${defines}
 `
 
 fs.writeFileSync(outputFile, code)
+
+/**
+ * The raylib.um module for the raylib.umi Umka native module.
+ */
+const umiCode = `/**
+ * ${pkg.name} v${pkg.version} - ${pkg.description}
+ *
+ * ${pkg.homepage}
+ *
+ * raylib.um for the raylib.umi Umka native module. Place both files next to each other and
+ * import "raylib.um" from the stock Umka interpreter.
+ *
+ * NOTE: Do not edit this file, as it is automatically generated.
+ *
+ * LICENSE: ${pkg.license}
+ */
+
+// Structures
+${structures.join('\n')}
+
+// Callbacks
+${callbacks.join('\n')}
+
+// Function Declarations
+${umiFunctionDeclarations.join('\n')}
+
+// Enums
+${enums.join('\n')}
+
+// Defines
+${defines.join('\n')}
+
+// Custom functions
+fn umkaTraceLog(errorType: int, message: str)
+fn TraceLog*(errorType: int, message: str) { umkaTraceLog(errorType, message) }
+`
+
+fs.writeFileSync(umiModuleFile, umiCode)
