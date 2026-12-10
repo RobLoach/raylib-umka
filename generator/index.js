@@ -257,6 +257,8 @@ function buildFunctionReturn(func) {
  */
 const functionBlackList = [
     'TextFormat',
+    'TextCopy',
+    'TextAppend',
     'TraceLog',
     'SetTraceLogCallback',
     'SetLoadFileDataCallback',
