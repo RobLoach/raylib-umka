@@ -77,6 +77,7 @@ The [raylib-umka.h](include/raylib-umka.h) file is generated automatically via [
 ``` bash
 npm install
 npm run generator
+npm run test:generator
 ```
 
 ### Compiling

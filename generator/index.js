@@ -782,4 +782,18 @@ ${defines}
 #endif // RAYLIB_UMKA_IMPLEMENTATION
 `
 
-fs.writeFileSync(outputFile, code)
+if (require.main === module) {
+    fs.writeFileSync(outputFile, code)
+}
+
+module.exports = {
+    code,
+    allFunctions,
+    allStructs,
+    allCallbacks,
+    functionBlackList,
+    structureBlackList,
+    callbacksBlacklist,
+    getUmkaParams,
+    raylibTypeToUmka,
+}

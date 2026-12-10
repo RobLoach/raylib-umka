@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "generator": "node generator",
+    "test:generator": "node --test generator/index.test.js",
     "prebuild": "npm run generator",
     "build": "cmake -B build -S .",
     "postbuild": "cmake --build build",
