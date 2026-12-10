@@ -1,0 +1,96 @@
+/*******************************************************************************************
+*
+*   raylib-umka [core] example - input mouse
+*
+*   Example originally created with raylib 1.0, last time updated with raylib 5.5
+*
+*   Example licensed under an unmodified zlib/libpng license, which is an OSI-certified,
+*   BSD-like license that allows static linking with closed source software
+*
+*   Copyright (c) 2014-2025 Ramon Santamaria (@raysan5), Rob Loach (@RobLoach)
+*
+*******************************************************************************************/
+
+import "raylib.um"
+
+const screenWidth = 800
+const screenHeight = 450
+
+var ballPosition:raylib::Vector2
+var ballColor:raylib::Color
+
+//------------------------------------------------------------------------------------
+// Program main entry point
+//------------------------------------------------------------------------------------
+fn init() {
+    // Initialization
+    //--------------------------------------------------------------------------------------
+    raylib::InitWindow(screenWidth, screenHeight, "raylib-umka [core] example - input mouse")
+
+    ballPosition = raylib::Vector2{ -100.0, -100.0 }
+    ballColor = raylib::DARKBLUE
+
+    raylib::SetTargetFPS(60)               // Set our game to run at 60 frames-per-second
+    //--------------------------------------------------------------------------------------
+}
+
+// Main game loop
+fn update() {
+    // Update
+    //----------------------------------------------------------------------------------
+    if raylib::IsKeyPressed(raylib::KEY_H) {
+        if raylib::IsCursorHidden() {
+            raylib::ShowCursor()
+        } else {
+            raylib::HideCursor()
+        }
+    }
+
+    ballPosition = raylib::GetMousePosition()
+
+    if raylib::IsMouseButtonPressed(raylib::MOUSE_BUTTON_LEFT) {
+        ballColor = raylib::MAROON
+    } else if raylib::IsMouseButtonPressed(raylib::MOUSE_BUTTON_MIDDLE) {
+        ballColor = raylib::LIME
+    } else if raylib::IsMouseButtonPressed(raylib::MOUSE_BUTTON_RIGHT) {
+        ballColor = raylib::DARKBLUE
+    } else if raylib::IsMouseButtonPressed(raylib::MOUSE_BUTTON_SIDE) {
+        ballColor = raylib::PURPLE
+    } else if raylib::IsMouseButtonPressed(raylib::MOUSE_BUTTON_EXTRA) {
+        ballColor = raylib::YELLOW
+    } else if raylib::IsMouseButtonPressed(raylib::MOUSE_BUTTON_FORWARD) {
+        ballColor = raylib::ORANGE
+    } else if raylib::IsMouseButtonPressed(raylib::MOUSE_BUTTON_BACK) {
+        ballColor = raylib::BEIGE
+    }
+    //----------------------------------------------------------------------------------
+
+    // Draw
+    //----------------------------------------------------------------------------------
+    raylib::BeginDrawing()
+
+        raylib::ClearBackground(raylib::RAYWHITE)
+
+        raylib::DrawCircleV(ballPosition, 40, ballColor)
+
+        raylib::DrawText("move ball with mouse and click mouse button to change color", 10, 10, 20, raylib::DARKGRAY)
+        raylib::DrawText("Press 'H' to toggle cursor visibility", 10, 30, 20, raylib::DARKGRAY)
+
+        if raylib::IsCursorHidden() {
+            raylib::DrawText("CURSOR HIDDEN", 20, 60, 20, raylib::RED)
+        } else {
+            raylib::DrawText("CURSOR VISIBLE", 20, 60, 20, raylib::LIME)
+        }
+
+    raylib::EndDrawing()
+    //----------------------------------------------------------------------------------
+}
+
+fn close() {
+    // De-Initialization
+    //--------------------------------------------------------------------------------------
+    raylib::CloseWindow()        // Close window and OpenGL context
+    //--------------------------------------------------------------------------------------
+}
+
+fn main() {}
