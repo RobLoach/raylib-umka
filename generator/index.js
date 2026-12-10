@@ -580,7 +580,25 @@ function getDefines(defines) {
             continue
         }
 
-        if (define.type == 'FLOAT') {
+        if (define.type == 'DOUBLE') {
+            const value = Number.isInteger(define.value) ? define.value.toFixed(1) : define.value
+            output += `        /* ${outputLineNumber()} */ "const ${define.name}* = ${value}\\n"\n`
+            continue
+        }
+
+        if (define.type == 'FLOAT' || define.type == 'INT') {
+            output += `        /* ${outputLineNumber()} */ "const ${define.name}* = ${define.value}\\n"\n`
+            continue
+        }
+
+        if (define.type == 'FLOAT_MATH') {
+            const value = define.value.replace(/(\d+\.\d+)f\b/g, '$1')
+            output += `        /* ${outputLineNumber()} */ "const ${define.name}* = ${value}\\n"\n`
+            continue
+        }
+
+        // Aliases of other constants
+        if (define.type == 'UNKNOWN' && knownConstants.includes(define.value)) {
             output += `        /* ${outputLineNumber()} */ "const ${define.name}* = ${define.value}\\n"\n`
             continue
         }
@@ -614,6 +632,10 @@ function getAllDefines() {
     return allDefines
 }
 
+const knownConstants = [
+    ...getAllEnums().flatMap(e => e.values.map(v => v.name)),
+    ...getAllDefines().map(d => d.name)
+]
 const defines = getDefines(getAllDefines())
 
 const pkg = require('../package.json')

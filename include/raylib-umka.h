@@ -16512,147 +16512,147 @@ bool umkaAddRaylib(void *umka) {
         /* 1588 */ "const RL_CULL_FACE_BACK* = 1\n"
 
         // Defines
-        // Skipped define: RAYLIB_VERSION_MAJOR
-        // Skipped define: RAYLIB_VERSION_MINOR
-        // Skipped define: RAYLIB_VERSION_PATCH
-        /* 1589 */ "const RAYLIB_VERSION* = \"6.2\"\n"
+        /* 1589 */ "const RAYLIB_VERSION_MAJOR* = 6\n"
+        /* 1590 */ "const RAYLIB_VERSION_MINOR* = 2\n"
+        /* 1591 */ "const RAYLIB_VERSION_PATCH* = 0\n"
+        /* 1592 */ "const RAYLIB_VERSION* = \"6.2\"\n"
         // Skipped define: __declspec(x)
         // Skipped define: RLAPI
-        /* 1590 */ "const PI* = 3.141592653589793\n"
-        // Skipped define: DEG2RAD
-        // Skipped define: RAD2DEG
+        /* 1593 */ "const PI* = 3.141592653589793\n"
+        /* 1594 */ "const DEG2RAD* = (PI/180.0)\n"
+        /* 1595 */ "const RAD2DEG* = (180.0/PI)\n"
         // Skipped define: RL_MALLOC(sz)
         // Skipped define: RL_CALLOC(n,sz)
         // Skipped define: RL_REALLOC(ptr,sz)
         // Skipped define: RL_FREE(ptr)
         // Skipped define: CLITERAL(type)
-        /* 1591 */ "LIGHTGRAY* := Color{ 200, 200, 200, 255 }\n"
-        /* 1592 */ "GRAY* := Color{ 130, 130, 130, 255 }\n"
-        /* 1593 */ "DARKGRAY* := Color{ 80, 80, 80, 255 }\n"
-        /* 1594 */ "YELLOW* := Color{ 253, 249, 0, 255 }\n"
-        /* 1595 */ "GOLD* := Color{ 255, 203, 0, 255 }\n"
-        /* 1596 */ "ORANGE* := Color{ 255, 161, 0, 255 }\n"
-        /* 1597 */ "PINK* := Color{ 255, 109, 194, 255 }\n"
-        /* 1598 */ "RED* := Color{ 230, 41, 55, 255 }\n"
-        /* 1599 */ "MAROON* := Color{ 190, 33, 55, 255 }\n"
-        /* 1600 */ "GREEN* := Color{ 0, 228, 48, 255 }\n"
-        /* 1601 */ "LIME* := Color{ 0, 158, 47, 255 }\n"
-        /* 1602 */ "DARKGREEN* := Color{ 0, 117, 44, 255 }\n"
-        /* 1603 */ "SKYBLUE* := Color{ 102, 191, 255, 255 }\n"
-        /* 1604 */ "BLUE* := Color{ 0, 121, 241, 255 }\n"
-        /* 1605 */ "DARKBLUE* := Color{ 0, 82, 172, 255 }\n"
-        /* 1606 */ "PURPLE* := Color{ 200, 122, 255, 255 }\n"
-        /* 1607 */ "VIOLET* := Color{ 135, 60, 190, 255 }\n"
-        /* 1608 */ "DARKPURPLE* := Color{ 112, 31, 126, 255 }\n"
-        /* 1609 */ "BEIGE* := Color{ 211, 176, 131, 255 }\n"
-        /* 1610 */ "BROWN* := Color{ 127, 106, 79, 255 }\n"
-        /* 1611 */ "DARKBROWN* := Color{ 76, 63, 47, 255 }\n"
-        /* 1612 */ "WHITE* := Color{ 255, 255, 255, 255 }\n"
-        /* 1613 */ "BLACK* := Color{ 0, 0, 0, 255 }\n"
-        /* 1614 */ "BLANK* := Color{ 0, 0, 0, 0 }\n"
-        /* 1615 */ "MAGENTA* := Color{ 255, 0, 255, 255 }\n"
-        /* 1616 */ "RAYWHITE* := Color{ 245, 245, 245, 255 }\n"
-        // Skipped define: MOUSE_LEFT_BUTTON
-        // Skipped define: MOUSE_RIGHT_BUTTON
-        // Skipped define: MOUSE_MIDDLE_BUTTON
-        // Skipped define: MATERIAL_MAP_DIFFUSE
-        // Skipped define: MATERIAL_MAP_SPECULAR
-        // Skipped define: SHADER_LOC_MAP_DIFFUSE
-        // Skipped define: SHADER_LOC_MAP_SPECULAR
+        /* 1596 */ "LIGHTGRAY* := Color{ 200, 200, 200, 255 }\n"
+        /* 1597 */ "GRAY* := Color{ 130, 130, 130, 255 }\n"
+        /* 1598 */ "DARKGRAY* := Color{ 80, 80, 80, 255 }\n"
+        /* 1599 */ "YELLOW* := Color{ 253, 249, 0, 255 }\n"
+        /* 1600 */ "GOLD* := Color{ 255, 203, 0, 255 }\n"
+        /* 1601 */ "ORANGE* := Color{ 255, 161, 0, 255 }\n"
+        /* 1602 */ "PINK* := Color{ 255, 109, 194, 255 }\n"
+        /* 1603 */ "RED* := Color{ 230, 41, 55, 255 }\n"
+        /* 1604 */ "MAROON* := Color{ 190, 33, 55, 255 }\n"
+        /* 1605 */ "GREEN* := Color{ 0, 228, 48, 255 }\n"
+        /* 1606 */ "LIME* := Color{ 0, 158, 47, 255 }\n"
+        /* 1607 */ "DARKGREEN* := Color{ 0, 117, 44, 255 }\n"
+        /* 1608 */ "SKYBLUE* := Color{ 102, 191, 255, 255 }\n"
+        /* 1609 */ "BLUE* := Color{ 0, 121, 241, 255 }\n"
+        /* 1610 */ "DARKBLUE* := Color{ 0, 82, 172, 255 }\n"
+        /* 1611 */ "PURPLE* := Color{ 200, 122, 255, 255 }\n"
+        /* 1612 */ "VIOLET* := Color{ 135, 60, 190, 255 }\n"
+        /* 1613 */ "DARKPURPLE* := Color{ 112, 31, 126, 255 }\n"
+        /* 1614 */ "BEIGE* := Color{ 211, 176, 131, 255 }\n"
+        /* 1615 */ "BROWN* := Color{ 127, 106, 79, 255 }\n"
+        /* 1616 */ "DARKBROWN* := Color{ 76, 63, 47, 255 }\n"
+        /* 1617 */ "WHITE* := Color{ 255, 255, 255, 255 }\n"
+        /* 1618 */ "BLACK* := Color{ 0, 0, 0, 255 }\n"
+        /* 1619 */ "BLANK* := Color{ 0, 0, 0, 0 }\n"
+        /* 1620 */ "MAGENTA* := Color{ 255, 0, 255, 255 }\n"
+        /* 1621 */ "RAYWHITE* := Color{ 245, 245, 245, 255 }\n"
+        /* 1622 */ "const MOUSE_LEFT_BUTTON* = MOUSE_BUTTON_LEFT\n"
+        /* 1623 */ "const MOUSE_RIGHT_BUTTON* = MOUSE_BUTTON_RIGHT\n"
+        /* 1624 */ "const MOUSE_MIDDLE_BUTTON* = MOUSE_BUTTON_MIDDLE\n"
+        /* 1625 */ "const MATERIAL_MAP_DIFFUSE* = MATERIAL_MAP_ALBEDO\n"
+        /* 1626 */ "const MATERIAL_MAP_SPECULAR* = MATERIAL_MAP_METALNESS\n"
+        /* 1627 */ "const SHADER_LOC_MAP_DIFFUSE* = SHADER_LOC_MAP_ALBEDO\n"
+        /* 1628 */ "const SHADER_LOC_MAP_SPECULAR* = SHADER_LOC_MAP_METALNESS\n"
         // Skipped define: RMAPI
-        /* 1617 */ "const EPSILON* = 0.000001\n"
+        /* 1629 */ "const EPSILON* = 0.000001\n"
         // Skipped define: MatrixToFloat(mat)
         // Skipped define: Vector3ToFloat(vec)
-        /* 1618 */ "const RLGL_VERSION* = \"6.0\"\n"
+        /* 1630 */ "const RLGL_VERSION* = \"6.0\"\n"
         // Skipped define: TRACELOG(level, ...)
         // Skipped define: RL_REALLOC(n,sz)
         // Skipped define: RL_FREE(p)
-        // Skipped define: RL_DEFAULT_BATCH_BUFFER_ELEMENTS
-        // Skipped define: RL_DEFAULT_BATCH_BUFFERS
-        // Skipped define: RL_DEFAULT_BATCH_DRAWCALLS
-        // Skipped define: RL_DEFAULT_BATCH_MAX_TEXTURE_UNITS
-        // Skipped define: RL_MAX_MATRIX_STACK_SIZE
-        // Skipped define: RL_MAX_SHADER_LOCATIONS
-        // Skipped define: RL_CULL_DISTANCE_NEAR
-        // Skipped define: RL_CULL_DISTANCE_FAR
-        // Skipped define: RL_TEXTURE_WRAP_S
-        // Skipped define: RL_TEXTURE_WRAP_T
-        // Skipped define: RL_TEXTURE_MAG_FILTER
-        // Skipped define: RL_TEXTURE_MIN_FILTER
-        // Skipped define: RL_TEXTURE_FILTER_NEAREST
-        // Skipped define: RL_TEXTURE_FILTER_LINEAR
-        // Skipped define: RL_TEXTURE_FILTER_MIP_NEAREST
-        // Skipped define: RL_TEXTURE_FILTER_NEAREST_MIP_LINEAR
-        // Skipped define: RL_TEXTURE_FILTER_LINEAR_MIP_NEAREST
-        // Skipped define: RL_TEXTURE_FILTER_MIP_LINEAR
-        // Skipped define: RL_TEXTURE_FILTER_ANISOTROPIC
-        // Skipped define: RL_TEXTURE_MIPMAP_BIAS_RATIO
-        // Skipped define: RL_TEXTURE_WRAP_REPEAT
-        // Skipped define: RL_TEXTURE_WRAP_CLAMP
-        // Skipped define: RL_TEXTURE_WRAP_MIRROR_REPEAT
-        // Skipped define: RL_TEXTURE_WRAP_MIRROR_CLAMP
-        // Skipped define: RL_MODELVIEW
-        // Skipped define: RL_PROJECTION
-        // Skipped define: RL_TEXTURE
-        // Skipped define: RL_LINES
-        // Skipped define: RL_TRIANGLES
-        // Skipped define: RL_QUADS
-        // Skipped define: RL_UNSIGNED_BYTE
-        // Skipped define: RL_FLOAT
-        // Skipped define: RL_STREAM_DRAW
-        // Skipped define: RL_STREAM_READ
-        // Skipped define: RL_STREAM_COPY
-        // Skipped define: RL_STATIC_DRAW
-        // Skipped define: RL_STATIC_READ
-        // Skipped define: RL_STATIC_COPY
-        // Skipped define: RL_DYNAMIC_DRAW
-        // Skipped define: RL_DYNAMIC_READ
-        // Skipped define: RL_DYNAMIC_COPY
-        // Skipped define: RL_FRAGMENT_SHADER
-        // Skipped define: RL_VERTEX_SHADER
-        // Skipped define: RL_COMPUTE_SHADER
-        // Skipped define: RL_ZERO
-        // Skipped define: RL_ONE
-        // Skipped define: RL_SRC_COLOR
-        // Skipped define: RL_ONE_MINUS_SRC_COLOR
-        // Skipped define: RL_SRC_ALPHA
-        // Skipped define: RL_ONE_MINUS_SRC_ALPHA
-        // Skipped define: RL_DST_ALPHA
-        // Skipped define: RL_ONE_MINUS_DST_ALPHA
-        // Skipped define: RL_DST_COLOR
-        // Skipped define: RL_ONE_MINUS_DST_COLOR
-        // Skipped define: RL_SRC_ALPHA_SATURATE
-        // Skipped define: RL_CONSTANT_COLOR
-        // Skipped define: RL_ONE_MINUS_CONSTANT_COLOR
-        // Skipped define: RL_CONSTANT_ALPHA
-        // Skipped define: RL_ONE_MINUS_CONSTANT_ALPHA
-        // Skipped define: RL_FUNC_ADD
-        // Skipped define: RL_MIN
-        // Skipped define: RL_MAX
-        // Skipped define: RL_FUNC_SUBTRACT
-        // Skipped define: RL_FUNC_REVERSE_SUBTRACT
-        // Skipped define: RL_BLEND_EQUATION
-        // Skipped define: RL_BLEND_EQUATION_RGB
-        // Skipped define: RL_BLEND_EQUATION_ALPHA
-        // Skipped define: RL_BLEND_DST_RGB
-        // Skipped define: RL_BLEND_SRC_RGB
-        // Skipped define: RL_BLEND_DST_ALPHA
-        // Skipped define: RL_BLEND_SRC_ALPHA
-        // Skipped define: RL_BLEND_COLOR
-        // Skipped define: RL_READ_FRAMEBUFFER
-        // Skipped define: RL_DRAW_FRAMEBUFFER
-        // Skipped define: RL_DEFAULT_SHADER_ATTRIB_LOCATION_POSITION
-        // Skipped define: RL_DEFAULT_SHADER_ATTRIB_LOCATION_TEXCOORD
-        // Skipped define: RL_DEFAULT_SHADER_ATTRIB_LOCATION_NORMAL
-        // Skipped define: RL_DEFAULT_SHADER_ATTRIB_LOCATION_COLOR
-        // Skipped define: RL_DEFAULT_SHADER_ATTRIB_LOCATION_TANGENT
-        // Skipped define: RL_DEFAULT_SHADER_ATTRIB_LOCATION_TEXCOORD2
-        // Skipped define: RL_DEFAULT_SHADER_ATTRIB_LOCATION_INDICES
-        // Skipped define: RL_DEFAULT_SHADER_ATTRIB_LOCATION_BONEINDICES
-        // Skipped define: RL_DEFAULT_SHADER_ATTRIB_LOCATION_BONEWEIGHTS
-        // Skipped define: RL_DEFAULT_SHADER_ATTRIB_LOCATION_INSTANCETRANSFORM
-        // Skipped define: RL_SHADER_LOC_MAP_DIFFUSE
-        // Skipped define: RL_SHADER_LOC_MAP_SPECULAR
+        /* 1631 */ "const RL_DEFAULT_BATCH_BUFFER_ELEMENTS* = 8192\n"
+        /* 1632 */ "const RL_DEFAULT_BATCH_BUFFERS* = 1\n"
+        /* 1633 */ "const RL_DEFAULT_BATCH_DRAWCALLS* = 256\n"
+        /* 1634 */ "const RL_DEFAULT_BATCH_MAX_TEXTURE_UNITS* = 4\n"
+        /* 1635 */ "const RL_MAX_MATRIX_STACK_SIZE* = 32\n"
+        /* 1636 */ "const RL_MAX_SHADER_LOCATIONS* = 32\n"
+        /* 1637 */ "const RL_CULL_DISTANCE_NEAR* = 0.05\n"
+        /* 1638 */ "const RL_CULL_DISTANCE_FAR* = 4000.0\n"
+        /* 1639 */ "const RL_TEXTURE_WRAP_S* = 10242\n"
+        /* 1640 */ "const RL_TEXTURE_WRAP_T* = 10243\n"
+        /* 1641 */ "const RL_TEXTURE_MAG_FILTER* = 10240\n"
+        /* 1642 */ "const RL_TEXTURE_MIN_FILTER* = 10241\n"
+        /* 1643 */ "const RL_TEXTURE_FILTER_NEAREST* = 9728\n"
+        /* 1644 */ "const RL_TEXTURE_FILTER_LINEAR* = 9729\n"
+        /* 1645 */ "const RL_TEXTURE_FILTER_MIP_NEAREST* = 9984\n"
+        /* 1646 */ "const RL_TEXTURE_FILTER_NEAREST_MIP_LINEAR* = 9986\n"
+        /* 1647 */ "const RL_TEXTURE_FILTER_LINEAR_MIP_NEAREST* = 9985\n"
+        /* 1648 */ "const RL_TEXTURE_FILTER_MIP_LINEAR* = 9987\n"
+        /* 1649 */ "const RL_TEXTURE_FILTER_ANISOTROPIC* = 12288\n"
+        /* 1650 */ "const RL_TEXTURE_MIPMAP_BIAS_RATIO* = 16384\n"
+        /* 1651 */ "const RL_TEXTURE_WRAP_REPEAT* = 10497\n"
+        /* 1652 */ "const RL_TEXTURE_WRAP_CLAMP* = 33071\n"
+        /* 1653 */ "const RL_TEXTURE_WRAP_MIRROR_REPEAT* = 33648\n"
+        /* 1654 */ "const RL_TEXTURE_WRAP_MIRROR_CLAMP* = 34626\n"
+        /* 1655 */ "const RL_MODELVIEW* = 5888\n"
+        /* 1656 */ "const RL_PROJECTION* = 5889\n"
+        /* 1657 */ "const RL_TEXTURE* = 5890\n"
+        /* 1658 */ "const RL_LINES* = 1\n"
+        /* 1659 */ "const RL_TRIANGLES* = 4\n"
+        /* 1660 */ "const RL_QUADS* = 7\n"
+        /* 1661 */ "const RL_UNSIGNED_BYTE* = 5121\n"
+        /* 1662 */ "const RL_FLOAT* = 5126\n"
+        /* 1663 */ "const RL_STREAM_DRAW* = 35040\n"
+        /* 1664 */ "const RL_STREAM_READ* = 35041\n"
+        /* 1665 */ "const RL_STREAM_COPY* = 35042\n"
+        /* 1666 */ "const RL_STATIC_DRAW* = 35044\n"
+        /* 1667 */ "const RL_STATIC_READ* = 35045\n"
+        /* 1668 */ "const RL_STATIC_COPY* = 35046\n"
+        /* 1669 */ "const RL_DYNAMIC_DRAW* = 35048\n"
+        /* 1670 */ "const RL_DYNAMIC_READ* = 35049\n"
+        /* 1671 */ "const RL_DYNAMIC_COPY* = 35050\n"
+        /* 1672 */ "const RL_FRAGMENT_SHADER* = 35632\n"
+        /* 1673 */ "const RL_VERTEX_SHADER* = 35633\n"
+        /* 1674 */ "const RL_COMPUTE_SHADER* = 37305\n"
+        /* 1675 */ "const RL_ZERO* = 0\n"
+        /* 1676 */ "const RL_ONE* = 1\n"
+        /* 1677 */ "const RL_SRC_COLOR* = 768\n"
+        /* 1678 */ "const RL_ONE_MINUS_SRC_COLOR* = 769\n"
+        /* 1679 */ "const RL_SRC_ALPHA* = 770\n"
+        /* 1680 */ "const RL_ONE_MINUS_SRC_ALPHA* = 771\n"
+        /* 1681 */ "const RL_DST_ALPHA* = 772\n"
+        /* 1682 */ "const RL_ONE_MINUS_DST_ALPHA* = 773\n"
+        /* 1683 */ "const RL_DST_COLOR* = 774\n"
+        /* 1684 */ "const RL_ONE_MINUS_DST_COLOR* = 775\n"
+        /* 1685 */ "const RL_SRC_ALPHA_SATURATE* = 776\n"
+        /* 1686 */ "const RL_CONSTANT_COLOR* = 32769\n"
+        /* 1687 */ "const RL_ONE_MINUS_CONSTANT_COLOR* = 32770\n"
+        /* 1688 */ "const RL_CONSTANT_ALPHA* = 32771\n"
+        /* 1689 */ "const RL_ONE_MINUS_CONSTANT_ALPHA* = 32772\n"
+        /* 1690 */ "const RL_FUNC_ADD* = 32774\n"
+        /* 1691 */ "const RL_MIN* = 32775\n"
+        /* 1692 */ "const RL_MAX* = 32776\n"
+        /* 1693 */ "const RL_FUNC_SUBTRACT* = 32778\n"
+        /* 1694 */ "const RL_FUNC_REVERSE_SUBTRACT* = 32779\n"
+        /* 1695 */ "const RL_BLEND_EQUATION* = 32777\n"
+        /* 1696 */ "const RL_BLEND_EQUATION_RGB* = 32777\n"
+        /* 1697 */ "const RL_BLEND_EQUATION_ALPHA* = 34877\n"
+        /* 1698 */ "const RL_BLEND_DST_RGB* = 32968\n"
+        /* 1699 */ "const RL_BLEND_SRC_RGB* = 32969\n"
+        /* 1700 */ "const RL_BLEND_DST_ALPHA* = 32970\n"
+        /* 1701 */ "const RL_BLEND_SRC_ALPHA* = 32971\n"
+        /* 1702 */ "const RL_BLEND_COLOR* = 32773\n"
+        /* 1703 */ "const RL_READ_FRAMEBUFFER* = 36008\n"
+        /* 1704 */ "const RL_DRAW_FRAMEBUFFER* = 36009\n"
+        /* 1705 */ "const RL_DEFAULT_SHADER_ATTRIB_LOCATION_POSITION* = 0\n"
+        /* 1706 */ "const RL_DEFAULT_SHADER_ATTRIB_LOCATION_TEXCOORD* = 1\n"
+        /* 1707 */ "const RL_DEFAULT_SHADER_ATTRIB_LOCATION_NORMAL* = 2\n"
+        /* 1708 */ "const RL_DEFAULT_SHADER_ATTRIB_LOCATION_COLOR* = 3\n"
+        /* 1709 */ "const RL_DEFAULT_SHADER_ATTRIB_LOCATION_TANGENT* = 4\n"
+        /* 1710 */ "const RL_DEFAULT_SHADER_ATTRIB_LOCATION_TEXCOORD2* = 5\n"
+        /* 1711 */ "const RL_DEFAULT_SHADER_ATTRIB_LOCATION_INDICES* = 6\n"
+        /* 1712 */ "const RL_DEFAULT_SHADER_ATTRIB_LOCATION_BONEINDICES* = 7\n"
+        /* 1713 */ "const RL_DEFAULT_SHADER_ATTRIB_LOCATION_BONEWEIGHTS* = 8\n"
+        /* 1714 */ "const RL_DEFAULT_SHADER_ATTRIB_LOCATION_INSTANCETRANSFORM* = 9\n"
+        /* 1715 */ "const RL_SHADER_LOC_MAP_DIFFUSE* = RL_SHADER_LOC_MAP_ALBEDO\n"
+        /* 1716 */ "const RL_SHADER_LOC_MAP_SPECULAR* = RL_SHADER_LOC_MAP_METALNESS\n"
 
         // Custom functions
         "fn TraceLog*(errorType: int , message: str)\n"

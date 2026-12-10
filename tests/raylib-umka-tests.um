@@ -78,6 +78,15 @@ fn main() {
     raylib::UnloadFileText(loaded)
     raylib::FileRemove(tempFile)
 
+    // Defines
+    Assert::True(raylib::RAYLIB_VERSION_MAJOR == 6, "RAYLIB_VERSION_MAJOR")
+    Assert::True(fabs(raylib::DEG2RAD * 180 - raylib::PI) < 0.0001, "DEG2RAD")
+    Assert::True(fabs(raylib::RAD2DEG * raylib::PI - 180) < 0.0001, "RAD2DEG")
+    Assert::True(raylib::MOUSE_LEFT_BUTTON == raylib::MOUSE_BUTTON_LEFT, "MOUSE_LEFT_BUTTON")
+    Assert::True(raylib::MATERIAL_MAP_DIFFUSE == raylib::MATERIAL_MAP_ALBEDO, "MATERIAL_MAP_DIFFUSE")
+    Assert::True(raylib::RL_TRIANGLES == 4, "RL_TRIANGLES")
+    Assert::True(raylib::RL_CULL_DISTANCE_FAR == 4000.0, "RL_CULL_DISTANCE_FAR")
+
     // rlgl
     var version:int = raylib::rlGetVersion()
     Assert::True(version >= 1, "rlGetVersion")
