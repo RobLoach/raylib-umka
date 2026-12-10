@@ -1552,7 +1552,13 @@ void umkaIsFileNameValid(UmkaStackSlot *params, UmkaStackSlot *result) {
  */
 void umkaLoadDirectoryFiles(UmkaStackSlot *params, UmkaStackSlot *result) {
     const char * dirPath = (const char *)umkaGetParam(params, 0)->ptrVal;
-    *(FilePathList*)umkaGetResult(params, result)->ptrVal = LoadDirectoryFiles(dirPath);
+    FilePathList resultData = LoadDirectoryFiles(dirPath);
+    int resultLength = resultData.paths != NULL ? (resultData.count) : 0;
+    Umka *umka = umkaGetInstance(result);
+    UmkaDynArray(char *) *resultArray = umkaGetResult(params, result)->ptrVal;
+    umkaMakeDynArray(umka, resultArray, umkaGetResultType(params, result), resultLength);
+    for (int i = 0; i < resultLength; i++) resultArray->data[i] = umkaMakeStr(umka, resultData.paths[i]);
+    UnloadDirectoryFiles(resultData);
 }
 
 /**
@@ -1564,7 +1570,13 @@ void umkaLoadDirectoryFilesEx(UmkaStackSlot *params, UmkaStackSlot *result) {
     const char * basePath = (const char *)umkaGetParam(params, 0)->ptrVal;
     const char * filter = (const char *)umkaGetParam(params, 1)->ptrVal;
     bool scanSubdirs = (bool)umkaGetParam(params, 2)->intVal;
-    *(FilePathList*)umkaGetResult(params, result)->ptrVal = LoadDirectoryFilesEx(basePath, filter, scanSubdirs);
+    FilePathList resultData = LoadDirectoryFilesEx(basePath, filter, scanSubdirs);
+    int resultLength = resultData.paths != NULL ? (resultData.count) : 0;
+    Umka *umka = umkaGetInstance(result);
+    UmkaDynArray(char *) *resultArray = umkaGetResult(params, result)->ptrVal;
+    umkaMakeDynArray(umka, resultArray, umkaGetResultType(params, result), resultLength);
+    for (int i = 0; i < resultLength; i++) resultArray->data[i] = umkaMakeStr(umka, resultData.paths[i]);
+    UnloadDirectoryFiles(resultData);
 }
 
 /**
@@ -1573,8 +1585,7 @@ void umkaLoadDirectoryFilesEx(UmkaStackSlot *params, UmkaStackSlot *result) {
  * @see UnloadDirectoryFiles()
  */
 void umkaUnloadDirectoryFiles(UmkaStackSlot *params, UmkaStackSlot *result) {
-    FilePathList* files = (FilePathList*)umkaGetParam(params, 0);
-    UnloadDirectoryFiles(*files);
+    // Umka manages the memory of its strings and arrays.
 }
 
 /**
@@ -1592,7 +1603,13 @@ void umkaIsFileDropped(UmkaStackSlot *params, UmkaStackSlot *result) {
  * @see LoadDroppedFiles()
  */
 void umkaLoadDroppedFiles(UmkaStackSlot *params, UmkaStackSlot *result) {
-    *(FilePathList*)umkaGetResult(params, result)->ptrVal = LoadDroppedFiles();
+    FilePathList resultData = LoadDroppedFiles();
+    int resultLength = resultData.paths != NULL ? (resultData.count) : 0;
+    Umka *umka = umkaGetInstance(result);
+    UmkaDynArray(char *) *resultArray = umkaGetResult(params, result)->ptrVal;
+    umkaMakeDynArray(umka, resultArray, umkaGetResultType(params, result), resultLength);
+    for (int i = 0; i < resultLength; i++) resultArray->data[i] = umkaMakeStr(umka, resultData.paths[i]);
+    UnloadDroppedFiles(resultData);
 }
 
 /**
@@ -1601,8 +1618,7 @@ void umkaLoadDroppedFiles(UmkaStackSlot *params, UmkaStackSlot *result) {
  * @see UnloadDroppedFiles()
  */
 void umkaUnloadDroppedFiles(UmkaStackSlot *params, UmkaStackSlot *result) {
-    FilePathList* files = (FilePathList*)umkaGetParam(params, 0);
-    UnloadDroppedFiles(*files);
+    // Umka manages the memory of its strings and arrays.
 }
 
 /**
@@ -5253,8 +5269,14 @@ void umkaCodepointToUTF8(UmkaStackSlot *params, UmkaStackSlot *result) {
  */
 void umkaLoadTextLines(UmkaStackSlot *params, UmkaStackSlot *result) {
     const char * text = (const char *)umkaGetParam(params, 0)->ptrVal;
-    int * count = (int *)umkaGetParam(params, 1)->ptrVal;
-    umkaGetResult(params, result)->ptrVal = (void*)LoadTextLines(text, count);
+    int count = 0;
+    char ** resultData = LoadTextLines(text, &count);
+    int resultLength = resultData != NULL ? (count) : 0;
+    Umka *umka = umkaGetInstance(result);
+    UmkaDynArray(char *) *resultArray = umkaGetResult(params, result)->ptrVal;
+    umkaMakeDynArray(umka, resultArray, umkaGetResultType(params, result), resultLength);
+    for (int i = 0; i < resultLength; i++) resultArray->data[i] = umkaMakeStr(umka, resultData[i]);
+    UnloadTextLines(resultData, resultLength);
 }
 
 /**
@@ -5263,9 +5285,7 @@ void umkaLoadTextLines(UmkaStackSlot *params, UmkaStackSlot *result) {
  * @see UnloadTextLines()
  */
 void umkaUnloadTextLines(UmkaStackSlot *params, UmkaStackSlot *result) {
-    char ** text = (char **)umkaGetParam(params, 0)->ptrVal;
-    int lineCount = umkaGetParam(params, 1)->intVal;
-    UnloadTextLines(text, lineCount);
+    // Umka manages the memory of its strings and arrays.
 }
 
 /**
@@ -5446,8 +5466,13 @@ void umkaTextJoin(UmkaStackSlot *params, UmkaStackSlot *result) {
 void umkaTextSplit(UmkaStackSlot *params, UmkaStackSlot *result) {
     const char * text = (const char *)umkaGetParam(params, 0)->ptrVal;
     char delimiter = umkaGetParam(params, 1)->uintVal;
-    int * count = (int *)umkaGetParam(params, 2)->ptrVal;
-    umkaGetResult(params, result)->ptrVal = (void*)TextSplit(text, delimiter, count);
+    int count = 0;
+    char ** resultData = TextSplit(text, delimiter, &count);
+    int resultLength = resultData != NULL ? (count) : 0;
+    Umka *umka = umkaGetInstance(result);
+    UmkaDynArray(char *) *resultArray = umkaGetResult(params, result)->ptrVal;
+    umkaMakeDynArray(umka, resultArray, umkaGetResultType(params, result), resultLength);
+    for (int i = 0; i < resultLength; i++) resultArray->data[i] = umkaMakeStr(umka, resultData[i]);
 }
 
 /**
@@ -15430,12 +15455,12 @@ bool umkaAddRaylib(void *umka) {
         /* 0404 */ "fn IsPathDirectory*(path: str): bool\n"
         /* 0405 */ "fn IsPathAbsolute*(path: str): bool\n"
         /* 0406 */ "fn IsFileNameValid*(fileName: str): bool\n"
-        /* 0407 */ "fn LoadDirectoryFiles*(dirPath: str): FilePathList\n"
-        /* 0408 */ "fn LoadDirectoryFilesEx*(basePath: str, filter: str, scanSubdirs: bool): FilePathList\n"
-        /* 0409 */ "fn UnloadDirectoryFiles*(files: FilePathList)\n"
+        /* 0407 */ "fn LoadDirectoryFiles*(dirPath: str): []str\n"
+        /* 0408 */ "fn LoadDirectoryFilesEx*(basePath: str, filter: str, scanSubdirs: bool): []str\n"
+        /* 0409 */ "fn UnloadDirectoryFiles*(files: []str)\n"
         /* 0410 */ "fn IsFileDropped*(): bool\n"
-        /* 0411 */ "fn LoadDroppedFiles*(): FilePathList\n"
-        /* 0412 */ "fn UnloadDroppedFiles*(files: FilePathList)\n"
+        /* 0411 */ "fn LoadDroppedFiles*(): []str\n"
+        /* 0412 */ "fn UnloadDroppedFiles*(files: []str)\n"
         /* 0413 */ "fn GetDirectoryFileCount*(dirPath: str): uint32\n"
         /* 0414 */ "fn GetDirectoryFileCountEx*(basePath: str, filter: str, scanSubdirs: bool): uint32\n"
         /* 0415 */ "fn CompressData*(data: ^uint8, dataSize: int32): []uint8\n"
@@ -15736,8 +15761,8 @@ bool umkaAddRaylib(void *umka) {
         /* 0710 */ "fn GetCodepointNext*(text: str, codepointSize: ^int32): int32\n"
         /* 0711 */ "fn GetCodepointPrevious*(text: str, codepointSize: ^int32): int32\n"
         /* 0712 */ "fn CodepointToUTF8*(codepoint: int32, utf8Size: ^int32): str\n"
-        /* 0713 */ "fn LoadTextLines*(text: str, count: ^int32): ^str\n"
-        /* 0714 */ "fn UnloadTextLines*(text: ^str, lineCount: int32)\n"
+        /* 0713 */ "fn LoadTextLines*(text: str): []str\n"
+        /* 0714 */ "fn UnloadTextLines*(text: []str)\n"
         /* 0715 */ "fn TextCopy*(dst: str, src: str): int32\n"
         /* 0716 */ "fn TextIsEqual*(text1: str, text2: str): bool\n"
         /* 0717 */ "fn TextLength*(text: str): uint32\n"
@@ -15752,7 +15777,7 @@ bool umkaAddRaylib(void *umka) {
         /* 0725 */ "fn TextInsert*(text: str, insert: str, position: int32): str\n"
         /* 0726 */ "fn TextInsertAlloc*(text: str, insert: str, position: int32): str\n"
         /* 0727 */ "fn TextJoin*(textList: ^str, count: int32, delimiter: str): str\n"
-        /* 0728 */ "fn TextSplit*(text: str, delimiter: char, count: ^int32): ^str\n"
+        /* 0728 */ "fn TextSplit*(text: str, delimiter: char): []str\n"
         /* 0729 */ "fn TextAppend*(text: str, append: str, position: ^int32)\n"
         /* 0730 */ "fn TextFindIndex*(text: str, search: str): int32\n"
         /* 0731 */ "fn TextToUpper*(text: str): str\n"

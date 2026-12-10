@@ -66,7 +66,7 @@ umkaAddRaylib(umka);
 
 Strings returned from raylib are copied into Umka strings, so `UnloadFileText()` and `UnloadUTF8()` do nothing, and the `*Alloc()` text functions do not need `MemFree()`.
 
-Functions returning C arrays, like `LoadImageColors()`, `LoadFileData()` and `LoadCodepoints()`, return Umka dynamic arrays instead, so use `len()` rather than a count out-parameter. Their matching `Unload*()` functions do nothing. Pointer fields within structs, like `Model.meshes` or `Font.glyphs`, remain raw pointers.
+Functions returning C arrays, like `LoadImageColors()`, `LoadFileData()` and `LoadCodepoints()`, return Umka dynamic arrays instead, so use `len()` rather than a count out-parameter. String lists, like `TextSplit()`, `LoadTextLines()` and `LoadDirectoryFiles()`, return `[]str`. Their matching `Unload*()` functions do nothing. Pointer fields within structs, like `Model.meshes` or `Font.glyphs`, remain raw pointers.
 
 Type aliases like `Texture2D`, `Camera` and `Quaternion` are available, but Umka treats them as distinct types. Functions use the base types (`Texture`, `Camera3D`, `Vector4`), so convert explicitly when needed: `raylib::Texture(texture2D)`.
 

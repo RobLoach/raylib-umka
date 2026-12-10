@@ -122,6 +122,17 @@ fn main() {
     Assert::True(len(glyphs) == 0, "LoadFontData() without data")
     raylib::UnloadFontData(glyphs)
 
+    // String arrays
+    var split: []str = raylib::TextSplit("a,b,c", ',')
+    Assert::True(len(split) == 3 && split[0] == "a" && split[1] == "b" && split[2] == "c", "TextSplit()")
+    var lines: []str = raylib::LoadTextLines("one\ntwo")
+    Assert::True(len(lines) == 2 && lines[0] == "one" && lines[1] == "two", "LoadTextLines()")
+    raylib::UnloadTextLines(lines)
+    var files: []str = raylib::LoadDirectoryFilesEx(".", ".um", false)
+    Assert::True(len(files) >= 2 && raylib::IsFileExtension(files[0], ".um"), "LoadDirectoryFilesEx()")
+    raylib::UnloadDirectoryFiles(files)
+    Assert::True(len(raylib::LoadDroppedFiles()) == 0, "LoadDroppedFiles()")
+
     // rlgl
     var version:int = raylib::rlGetVersion()
     Assert::True(version >= 1, "rlGetVersion")
