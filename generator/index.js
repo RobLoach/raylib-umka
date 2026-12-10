@@ -15,6 +15,47 @@ const outputFile = path.join(__dirname, '..', 'include', 'raylib-umka.h')
  */
 const modules = [
     { name: 'raylib', apis: ['raylib', 'raymath', 'rlgl', 'rcamera'] },
+    {
+        name: 'raygui',
+        apis: ['raygui'],
+        define: 'RAYLIB_UMKA_RAYGUI',
+        header: 'raygui.h',
+        implementation: `#include <stdlib.h>
+
+#ifndef RAYGUI_ICON_MAX_ICONS
+#define RAYGUI_ICON_MAX_ICONS 512
+#endif
+
+/**
+ * Counts the icon names returned from GuiLoadIcons(), which is a null-terminated list.
+ */
+static int umkaGuiIconNamesCount(char **names) {
+    int count = 0;
+    while (count < RAYGUI_ICON_MAX_ICONS && names[count] != NULL) count++;
+    return count;
+}
+
+/**
+ * Frees the icon names returned from GuiLoadIcons().
+ */
+static void umkaGuiUnloadIconNames(char **names) {
+    if (names == NULL) return;
+    for (int i = 0; i < RAYGUI_ICON_MAX_ICONS && names[i] != NULL; i++) {
+#ifdef RAYGUI_FREE
+        RAYGUI_FREE(names[i]);
+#else
+        free(names[i]);
+#endif
+    }
+#ifdef RAYGUI_FREE
+    RAYGUI_FREE(names);
+#else
+    free(names);
+#endif
+}
+
+`,
+    },
     { name: 'reasings', apis: ['reasings'], define: 'RAYLIB_UMKA_REASINGS', header: 'reasings.h' },
 ]
 
@@ -144,19 +185,41 @@ const arrayFunctions = {
     LoadModelAnimations: { length: 'animCount', free: 'MemFree' },
     LoadWaveSamples: { length: 'wave->frameCount*wave->channels', free: 'UnloadWaveSamples' },
     rlReadScreenPixels: { length: 'width*height*4', free: 'MemFree' },
+    GuiLoadIcons: { length: 'umkaGuiIconNamesCount(resultData)', free: 'umkaGuiUnloadIconNames', elementType: 'char *' },
+    GuiLoadIconsFromMemory: { length: 'umkaGuiIconNamesCount(resultData)', free: 'umkaGuiUnloadIconNames', elementType: 'char *' },
 }
 
 /**
- * Functions taking an Umka dynamic array as their first parameter, mapped to their length parameter hidden from Umka.
+ * Functions taking an Umka dynamic array as a parameter.
+ *
+ * param: The name of the array parameter, when not the first one.
+ * length: The length parameter hidden from Umka, which is given the array length.
+ * owned: Whether the function frees the array, so it is given a copy of it.
+ * buffer: Whether the function writes text to the []char array, so its last char is kept as the null terminator.
+ * minLength: The minimum length of the array, when the function expects a fixed size buffer.
  */
 const arrayParamFunctions = {
-    UnloadFontData: 'glyphCount',
-    UnloadModelAnimations: 'animCount',
-    UnloadTextLines: 'lineCount',
+    UnloadFontData: { length: 'glyphCount', owned: true },
+    UnloadModelAnimations: { length: 'animCount', owned: true },
+    UnloadTextLines: { length: 'lineCount', owned: true },
+    TextJoin: { length: 'count' },
+    GuiLoadStyleFromMemory: { length: 'dataSize' },
+    GuiLoadIconsFromMemory: { length: 'dataSize' },
+    GuiListViewEx: { param: 'text', length: 'count' },
+    GuiTabBarEx: { param: 'text', length: 'count' },
+    GuiTextBox: { param: 'text', length: 'textSize', buffer: true },
+    GuiTextInputBox: { param: 'text', length: 'textSize', buffer: true },
+    GuiValueBoxFloat: { param: 'textValue', buffer: true, minLength: 32 },
 }
-for (let details of Object.values(arrayFunctions)) {
-    if (details.free && details.free != 'MemFree' && !arrayParamFunctions[details.free]) {
-        arrayParamFunctions[details.free] = null
+/**
+ * The functions freeing the arrays from arrayFunctions, which take the Umka arrays instead.
+ */
+const arrayFreeFunctions = Object.values(arrayFunctions)
+    .map(details => details.free)
+    .filter(name => name && name != 'MemFree' && allFunctions.some(func => func.name == name))
+for (let name of arrayFreeFunctions) {
+    if (!arrayParamFunctions[name]) {
+        arrayParamFunctions[name] = { owned: true }
     }
 }
 
@@ -166,7 +229,7 @@ for (let details of Object.values(arrayFunctions)) {
 const noopFunctions = [
     'UnloadFileText',
     'UnloadUTF8',
-    ...Object.values(arrayFunctions).map(details => details.free).filter(name => name && name != 'MemFree'),
+    ...arrayFreeFunctions,
 ]
 
 /**
@@ -177,6 +240,14 @@ function getArrayElementType(func) {
 }
 
 /**
+ * Whether or not the parameter is the dynamic array parameter of a function from arrayParamFunctions.
+ */
+function getIsArrayParam(func, param) {
+    const details = arrayParamFunctions[func.name]
+    return details !== undefined && param.name == (details.param || func.params[0].name)
+}
+
+/**
  * Retrieves the C element type of the dynamic array parameter of a function from arrayParamFunctions.
  */
 function getArrayParamElementType(func) {
@@ -184,17 +255,23 @@ function getArrayParamElementType(func) {
     if (loader) {
         return getArrayElementType(loader)
     }
-    return func.params[0].type.replace(/ ?\*$/, '')
+    const param = func.params.find(param => getIsArrayParam(func, param))
+    return param.type.replace(/ ?\*$/, '')
 }
 
 /**
- * Whether or not the parameter is an out-parameter hidden from Umka.
+ * Whether or not the parameter is the length out-parameter of an array returning function, hidden from Umka.
+ */
+function getIsArrayLengthParam(func, param) {
+    return arrayFunctions[func.name] !== undefined && param.type == 'int *' && param.name == arrayFunctions[func.name].length
+}
+
+/**
+ * Whether or not the parameter is hidden from Umka.
  */
 function getIsHiddenParam(func, param) {
-    if (arrayFunctions[func.name]) {
-        return param.type == 'int *' && param.name == arrayFunctions[func.name].length
-    }
-    return arrayParamFunctions[func.name] == param.name
+    const details = arrayParamFunctions[func.name]
+    return getIsArrayLengthParam(func, param) || (details !== undefined && details.length == param.name)
 }
 
 /**
@@ -317,7 +394,7 @@ void umka${func.name}(UmkaStackSlot *params, UmkaStackSlot *result) {\n`
             let index = 0
             for (let param of func.params) {
                 if (getIsHiddenParam(func, param)) {
-                    if (arrayFunctions[func.name]) {
+                    if (getIsArrayLengthParam(func, param)) {
                         output += `    int ${param.name} = 0;\n`
                         paramsInFunction.push('&' + param.name)
                     }
@@ -326,13 +403,28 @@ void umka${func.name}(UmkaStackSlot *params, UmkaStackSlot *result) {\n`
                     }
                     continue
                 }
-                if (arrayParamFunctions[func.name] && index == 0) {
+                if (getIsArrayParam(func, param)) {
+                    const details = arrayParamFunctions[func.name]
                     const elementType = getArrayParamElementType(func)
-                    const lengthName = arrayParamFunctions[func.name]
+                    const lengthName = details.length || `${param.name}Length`
                     output += `    UmkaDynArray(${elementType}) *${param.name}Array = (void*)umkaGetParam(params, ${index++});\n`
                     output += `    int ${lengthName} = umkaGetDynArrayLen(${param.name}Array);\n`
-                    output += `    ${param.type} ${param.name} = (${param.type})MemAlloc(${lengthName} * sizeof(${elementType}));\n`
-                    output += `    if (${lengthName} > 0) memcpy(${param.name}, ${param.name}Array->data, ${lengthName} * sizeof(${elementType}));\n`
+                    if (details.owned) {
+                        output += `    ${param.type} ${param.name} = (${param.type})MemAlloc(${lengthName} * sizeof(${elementType}));\n`
+                        output += `    if (${lengthName} > 0) memcpy(${param.name}, ${param.name}Array->data, ${lengthName} * sizeof(${elementType}));\n`
+                    }
+                    else {
+                        output += `    ${param.type} ${param.name} = (${param.type})${param.name}Array->data;\n`
+                    }
+                    if (details.buffer) {
+                        const minLength = details.minLength || 1
+                        const returnZero = func.returnType == 'void' ? '' : 'umkaGetResult(params, result)->intVal = 0;\n        '
+                        output += `    if (${lengthName} < ${minLength}) {
+        TraceLog(LOG_WARNING, "UMKA: ${func.name}() requires a ${param.name} buffer of at least ${minLength} chars");
+        ${returnZero}return;
+    }
+    ${param.name}[${lengthName} - 1] = '\\0';\n`
+                    }
                     paramsInFunction.push(param.name)
                 }
                 else if (getIsRaylibStruct(param.type)) {
@@ -500,10 +592,10 @@ function getModuleFunctionDeclarations(module) {
         }
 
         let paramList = []
-        for (let [index, param] of getUmkaParams(func).entries()) {
+        for (let param of getUmkaParams(func)) {
             let paramName = getCleanName(param.name)
             let paramType = raylibTypeToUmka(param.type, module.name)
-            if (index == 0 && func.name in arrayParamFunctions) {
+            if (getIsArrayParam(func, param)) {
                 paramType = '[]' + raylibTypeToUmka(getArrayParamElementType(func), module.name)
             }
             paramList.push(`${paramName}: ${paramType}`)
@@ -756,7 +848,7 @@ function getOptionalModuleInclude(module) {
 function getOptionalModule(module) {
     return `#if defined(${module.define})
 
-${getFunctionImplementations(module.functions)}${getModuleAddFunction(module)}
+${module.implementation || ''}${getFunctionImplementations(module.functions)}${getModuleAddFunction(module)}
 #endif // ${module.define}
 
 `

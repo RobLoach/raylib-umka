@@ -51,6 +51,44 @@ test('reasings binds into its own module', () => {
     assert.match(generator.code, /#if defined\(RAYLIB_UMKA_REASINGS\)/)
 })
 
+test('raygui refers to raylib types from its own module', () => {
+    assert.strictEqual(generator.raylibTypeToUmka('Rectangle', 'raygui'), 'raylib::Rectangle')
+    assert.strictEqual(generator.raylibTypeToUmka('Color *', 'raygui'), '^raylib::Color')
+    assert.strictEqual(generator.raylibTypeToUmka('Texture2D', 'raygui'), 'raylib::Texture')
+    assert.strictEqual(generator.raylibTypeToUmka('GuiStyleProp', 'raygui'), 'GuiStyleProp')
+    assert.strictEqual(generator.raylibTypeToUmka('Rectangle'), 'Rectangle')
+    assert.match(generator.code, /"import \\"raylib\.um\\"\\n"\n        \/\/ Structures\n        \/\* 0002 \*\/ "type \(\\n"\n        \/\* 0003 \*\/ "  \/\/ NOTE: Used when exporting style/)
+    assert.match(generator.code, /umkaAddModule\(umka, "raygui\.um", moduleCode\)/)
+})
+
+test('raygui maps out-parameters, text lists and text buffers', () => {
+    const declarations = {
+        GuiSlider: 'fn GuiSlider*(bounds: raylib::Rectangle, textLeft: str, textRight: str, value: ^real32, minValue: real32, maxValue: real32): int32',
+        GuiCheckBox: 'fn GuiCheckBox*(bounds: raylib::Rectangle, text: str, checked: ^bool): int32',
+        GuiSpinner: 'fn GuiSpinner*(bounds: raylib::Rectangle, text: str, value: ^int32, minValue: int32, maxValue: int32, editMode: bool): int32',
+        GuiColorPicker: 'fn GuiColorPicker*(bounds: raylib::Rectangle, text: str, color: ^raylib::Color): int32',
+        GuiListViewEx: 'fn GuiListViewEx*(bounds: raylib::Rectangle, text: []str, scrollIndex: ^int32, active: ^int32, focus: ^int32): int32',
+        GuiTabBarEx: 'fn GuiTabBarEx*(bounds: raylib::Rectangle, text: []str, hscroll: ^int32, active: ^int32, focus: ^int32): int32',
+        GuiTextBox: 'fn GuiTextBox*(bounds: raylib::Rectangle, text: []char, editMode: bool): int32',
+        GuiValueBoxFloat: 'fn GuiValueBoxFloat*(bounds: raylib::Rectangle, text: str, textValue: []char, value: ^real32, editMode: bool): int32',
+        GuiLoadIcons: 'fn GuiLoadIcons*(fileName: str, loadIconsName: bool): []str',
+        GuiLoadStyleFromMemory: 'fn GuiLoadStyleFromMemory*(fileData: []uint8)',
+        TextJoin: 'fn TextJoin*(textList: []str, delimiter: str): str',
+    }
+    for (const [name, declaration] of Object.entries(declarations)) {
+        assert.ok(generator.code.includes(`"${declaration}\\n"`), `${name}() declaration`)
+    }
+    assert.match(generator.code, /int textSize = umkaGetDynArrayLen\(textArray\);/)
+    assert.match(generator.code, /text\[textSize - 1\] = '\\0';/)
+})
+
+test('reasings does not import raylib', () => {
+    const start = generator.code.indexOf('static bool umkaAddReasings')
+    const end = generator.code.indexOf('#endif // RAYLIB_UMKA_REASINGS')
+    assert.ok(start > 0 && end > start)
+    assert.ok(!generator.code.slice(start, end).includes('import'))
+})
+
 test('unknown types throw', () => {
     assert.throws(() => generator.raylibTypeToUmka('UnknownType'))
 })

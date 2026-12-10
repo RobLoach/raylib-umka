@@ -1,5 +1,6 @@
 import (
     "raylib.um"
+    "raygui.um"
     "reasings.um"
     "Assert.um"
 )
@@ -120,6 +121,38 @@ fn main() {
     Assert::True(reasings::EaseQuadOut(0.5, 0, 10, 1) == 7.5, "EaseQuadOut()")
     Assert::True(reasings::EaseCubicIn(1, 0, 10, 1) == 10, "EaseCubicIn()")
 
+    // raygui
+    Assert::True(raygui::GuiGetState() == raygui::STATE_NORMAL, "GuiGetState()")
+    raygui::GuiSetState(raygui::STATE_DISABLED)
+    Assert::True(raygui::GuiGetState() == raygui::STATE_DISABLED, "GuiSetState()")
+    raygui::GuiSetState(raygui::STATE_NORMAL)
+    Assert::True(raygui::GuiButton(raylib::Rectangle{10, 10, 100, 30}, "Button") == 0, "GuiButton()")
+    var checked: bool = true
+    raygui::GuiCheckBox(raylib::Rectangle{10, 50, 20, 20}, "Check", &checked)
+    Assert::True(checked, "GuiCheckBox()")
+    var sliderValue: real32 = 0.5
+    raygui::GuiSlider(raylib::Rectangle{10, 80, 100, 20}, "0", "1", &sliderValue, 0, 1)
+    Assert::True(sliderValue == 0.5, "GuiSlider()")
+    var spinnerValue: int32 = 3
+    raygui::GuiSpinner(raylib::Rectangle{10, 110, 100, 20}, "", &spinnerValue, 0, 10, false)
+    Assert::True(spinnerValue == 3, "GuiSpinner()")
+    var scrollIndex: int32 = 0
+    var active: int32 = 1
+    var focus: int32 = -1
+    raygui::GuiListViewEx(raylib::Rectangle{120, 10, 100, 100}, []str{"one", "two", "three"}, &scrollIndex, &active, &focus)
+    Assert::True(active == 1, "GuiListViewEx()")
+    var textBuffer: []char = make([]char, 16)
+    textBuffer[0] = 'h'
+    textBuffer[1] = 'i'
+    raygui::GuiTextBox(raylib::Rectangle{120, 120, 100, 20}, textBuffer, false)
+    Assert::True(str(textBuffer) == "hi", "GuiTextBox()")
+    raygui::GuiSetStyle(raygui::DEFAULT, raygui::TEXT_SIZE, 20)
+    Assert::True(raygui::GuiGetStyle(raygui::DEFAULT, raygui::TEXT_SIZE) == 20, "GuiSetStyle()")
+    raygui::GuiLoadStyleDefault()
+    Assert::True(raygui::GuiGetFont().texture.id > 0, "GuiGetFont()")
+    Assert::True(len(raygui::GuiLoadIcons("missing-file.rgi", true)) == 0, "GuiLoadIcons() missing file")
+    Assert::True(raygui::RAYGUI_VERSION_MAJOR == 5, "RAYGUI_VERSION_MAJOR")
+
     // Arrays
     var colorsImage: raylib::Image = raylib::GenImageColor(2, 2, raylib::RED)
     var colors: []raylib::Color = raylib::LoadImageColors(colorsImage)
@@ -145,6 +178,7 @@ fn main() {
     raylib::UnloadFontData(glyphs)
 
     // String arrays
+    Assert::True(raylib::TextJoin([]str{"a", "b", "c"}, "-") == "a-b-c", "TextJoin()")
     var split: []str = raylib::TextSplit("a,b,c", ',')
     Assert::True(len(split) == 3 && split[0] == "a" && split[1] == "b" && split[2] == "c", "TextSplit()")
     var lines: []str = raylib::LoadTextLines("one\ntwo")

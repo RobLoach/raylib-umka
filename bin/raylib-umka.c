@@ -4,6 +4,8 @@
 #include "umka_api.h"
 
 // Optional modules
+#define RAYLIB_UMKA_RAYGUI
+#define RAYGUI_IMPLEMENTATION
 #define RAYLIB_UMKA_REASINGS
 
 #define RAYLIB_UMKA_IMPLEMENTATION

@@ -43,7 +43,7 @@ raylib-umka core_basic_window.um
 
 - [x] raylib
 - [x] raymath
-- [ ] raygui
+- [x] raygui
 - [x] rcamera
 - [x] reasings
 - [x] rlgl
@@ -73,28 +73,48 @@ Define the following before including `raylib-umka.h` to also register these mod
 
 | Define | Module | Header | Description |
 | ------ | ------ | ------ | ----------- |
+| `RAYLIB_UMKA_RAYGUI` | `raygui.um` | [raygui.h](https://github.com/raysan5/raygui) | Immediate-mode GUI controls, like `raygui::GuiButton()` |
 | `RAYLIB_UMKA_REASINGS` | `reasings.um` | [reasings.h](https://github.com/raysan5/raylib/blob/master/examples/shapes/reasings.h) | Easing functions, like `reasings::EaseQuadIn()` |
 
-The headers are included from the include path, or from `RAYLIB_UMKA_REASINGS_H` when defined.
+The headers are included from the include path, or from `RAYLIB_UMKA_RAYGUI_H` and `RAYLIB_UMKA_REASINGS_H` when defined. Define `RAYGUI_IMPLEMENTATION` in one file to compile raygui along with the bindings.
 
 ``` c
+#define RAYLIB_UMKA_RAYGUI
+#define RAYGUI_IMPLEMENTATION
 #define RAYLIB_UMKA_REASINGS
 #define RAYLIB_UMKA_IMPLEMENTATION
 #include "raylib-umka.h"
 ```
 
+The modules refer to raylib types through `raylib.um`, like `raylib::Rectangle`. raygui controls return `int32`, and take pointers for the values they change. Text lists, like in `GuiListViewEx()`, are `[]str`. Editable text, like in `GuiTextBox()`, is a `[]char` buffer created with `make()`, as its length is the text size, and its last char is kept as the null terminator.
+
 ``` umka
 import (
     "raylib.um"
+    "raygui.um"
     "reasings.um"
 )
 
 fn main() {
-    raylib::TraceLog(raylib::LOG_INFO, sprintf("%v", reasings::EaseQuadIn(0.5, 0, 10, 1)))
+    raylib::InitWindow(400, 200, "raygui")
+    var value: real32 = 0.5
+    text := make([]char, 64)
+    for !raylib::WindowShouldClose() {
+        raylib::BeginDrawing()
+        raylib::ClearBackground(raylib::RAYWHITE)
+        if raygui::GuiButton(raylib::Rectangle{20, 20, 120, 30}, "Reset") != 0 {
+            value = reasings::EaseQuadIn(0.5, 0, 1, 1)
+        }
+        raygui::GuiSlider(raylib::Rectangle{60, 70, 200, 20}, "Min", "Max", &value, 0, 1)
+        raygui::GuiTextBox(raylib::Rectangle{20, 110, 240, 30}, text, true)
+        raylib::DrawText(str(text), 20, 150, 20, raylib::GRAY)
+        raylib::EndDrawing()
+    }
+    raylib::CloseWindow()
 }
 ```
 
-Strings returned from raylib are copied into Umka strings, so `UnloadFileText()` and `UnloadUTF8()` do nothing, and the `*Alloc()` text functions do not need `MemFree()`.
+`TextJoin()` takes a `[]str`. Strings returned from raylib are copied into Umka strings, so `UnloadFileText()` and `UnloadUTF8()` do nothing, and the `*Alloc()` text functions do not need `MemFree()`.
 
 Functions returning C arrays, like `LoadImageColors()`, `LoadFileData()` and `LoadCodepoints()`, return Umka dynamic arrays instead, so use `len()` rather than a count out-parameter. String lists, like `TextSplit()`, `LoadTextLines()` and `LoadDirectoryFiles()`, return `[]str`. Their matching `Unload*()` functions do nothing. Pointer fields within structs, like `Model.meshes` or `Font.glyphs`, remain raw pointers.
 

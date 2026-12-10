@@ -84,6 +84,14 @@ bool umkaAddRaylib(void *umka);
 #endif
 #include RAYLIB_UMKA_RCAMERA_H
 
+// raygui.h
+#if defined(RAYLIB_UMKA_RAYGUI)
+#ifndef RAYLIB_UMKA_RAYGUI_H
+#define RAYLIB_UMKA_RAYGUI_H "raygui.h"
+#endif
+#include RAYLIB_UMKA_RAYGUI_H
+#endif
+
 // reasings.h
 #if defined(RAYLIB_UMKA_REASINGS)
 #ifndef RAYLIB_UMKA_REASINGS_H
@@ -5477,9 +5485,10 @@ void umkaTextInsertAlloc(UmkaStackSlot *params, UmkaStackSlot *result) {
  * @see TextJoin()
  */
 void umkaTextJoin(UmkaStackSlot *params, UmkaStackSlot *result) {
-    char ** textList = (char **)umkaGetParam(params, 0)->ptrVal;
-    int count = umkaGetParam(params, 1)->intVal;
-    const char * delimiter = (const char *)umkaGetParam(params, 2)->ptrVal;
+    UmkaDynArray(char *) *textListArray = (void*)umkaGetParam(params, 0);
+    int count = umkaGetDynArrayLen(textListArray);
+    char ** textList = (char **)textListArray->data;
+    const char * delimiter = (const char *)umkaGetParam(params, 1)->ptrVal;
     Umka *umka = umkaGetInstance(result);
     umkaGetResult(params, result)->ptrVal = umkaMakeStr(umka, TextJoin(textList, count, delimiter));
 }
@@ -10601,6 +10610,1504 @@ void umkaTraceLog(UmkaStackSlot *params, UmkaStackSlot *result) {
     TraceLog(logType, "%s", message);
 }
 
+#if defined(RAYLIB_UMKA_RAYGUI)
+
+#include <stdlib.h>
+
+#ifndef RAYGUI_ICON_MAX_ICONS
+#define RAYGUI_ICON_MAX_ICONS 512
+#endif
+
+/**
+ * Counts the icon names returned from GuiLoadIcons(), which is a null-terminated list.
+ */
+static int umkaGuiIconNamesCount(char **names) {
+    int count = 0;
+    while (count < RAYGUI_ICON_MAX_ICONS && names[count] != NULL) count++;
+    return count;
+}
+
+/**
+ * Frees the icon names returned from GuiLoadIcons().
+ */
+static void umkaGuiUnloadIconNames(char **names) {
+    if (names == NULL) return;
+    for (int i = 0; i < RAYGUI_ICON_MAX_ICONS && names[i] != NULL; i++) {
+#ifdef RAYGUI_FREE
+        RAYGUI_FREE(names[i]);
+#else
+        free(names[i]);
+#endif
+    }
+#ifdef RAYGUI_FREE
+    RAYGUI_FREE(names);
+#else
+    free(names);
+#endif
+}
+
+/**
+ * Umka bindings for GuiEnable().
+ *
+ * @see GuiEnable()
+ */
+void umkaGuiEnable(UmkaStackSlot *params, UmkaStackSlot *result) {
+    GuiEnable();
+}
+
+/**
+ * Umka bindings for GuiDisable().
+ *
+ * @see GuiDisable()
+ */
+void umkaGuiDisable(UmkaStackSlot *params, UmkaStackSlot *result) {
+    GuiDisable();
+}
+
+/**
+ * Umka bindings for GuiLock().
+ *
+ * @see GuiLock()
+ */
+void umkaGuiLock(UmkaStackSlot *params, UmkaStackSlot *result) {
+    GuiLock();
+}
+
+/**
+ * Umka bindings for GuiUnlock().
+ *
+ * @see GuiUnlock()
+ */
+void umkaGuiUnlock(UmkaStackSlot *params, UmkaStackSlot *result) {
+    GuiUnlock();
+}
+
+/**
+ * Umka bindings for GuiIsLocked().
+ *
+ * @see GuiIsLocked()
+ */
+void umkaGuiIsLocked(UmkaStackSlot *params, UmkaStackSlot *result) {
+    umkaGetResult(params, result)->intVal = (int)GuiIsLocked();
+}
+
+/**
+ * Umka bindings for GuiSetAlpha().
+ *
+ * @see GuiSetAlpha()
+ */
+void umkaGuiSetAlpha(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float alpha = umkaGetParam(params, 0)->real32Val;
+    GuiSetAlpha(alpha);
+}
+
+/**
+ * Umka bindings for GuiSetState().
+ *
+ * @see GuiSetState()
+ */
+void umkaGuiSetState(UmkaStackSlot *params, UmkaStackSlot *result) {
+    int state = umkaGetParam(params, 0)->intVal;
+    GuiSetState(state);
+}
+
+/**
+ * Umka bindings for GuiGetState().
+ *
+ * @see GuiGetState()
+ */
+void umkaGuiGetState(UmkaStackSlot *params, UmkaStackSlot *result) {
+    umkaGetResult(params, result)->intVal = GuiGetState();
+}
+
+/**
+ * Umka bindings for GuiSetFont().
+ *
+ * @see GuiSetFont()
+ */
+void umkaGuiSetFont(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Font* font = (Font*)umkaGetParam(params, 0);
+    GuiSetFont(*font);
+}
+
+/**
+ * Umka bindings for GuiGetFont().
+ *
+ * @see GuiGetFont()
+ */
+void umkaGuiGetFont(UmkaStackSlot *params, UmkaStackSlot *result) {
+    *(Font*)umkaGetResult(params, result)->ptrVal = GuiGetFont();
+}
+
+/**
+ * Umka bindings for GuiSetStyle().
+ *
+ * @see GuiSetStyle()
+ */
+void umkaGuiSetStyle(UmkaStackSlot *params, UmkaStackSlot *result) {
+    int control = umkaGetParam(params, 0)->intVal;
+    int property = umkaGetParam(params, 1)->intVal;
+    int value = umkaGetParam(params, 2)->intVal;
+    GuiSetStyle(control, property, value);
+}
+
+/**
+ * Umka bindings for GuiGetStyle().
+ *
+ * @see GuiGetStyle()
+ */
+void umkaGuiGetStyle(UmkaStackSlot *params, UmkaStackSlot *result) {
+    int control = umkaGetParam(params, 0)->intVal;
+    int property = umkaGetParam(params, 1)->intVal;
+    umkaGetResult(params, result)->intVal = GuiGetStyle(control, property);
+}
+
+/**
+ * Umka bindings for GuiLoadStyle().
+ *
+ * @see GuiLoadStyle()
+ */
+void umkaGuiLoadStyle(UmkaStackSlot *params, UmkaStackSlot *result) {
+    const char * fileName = (const char *)umkaGetParam(params, 0)->ptrVal;
+    GuiLoadStyle(fileName);
+}
+
+/**
+ * Umka bindings for GuiLoadStyleFromMemory().
+ *
+ * @see GuiLoadStyleFromMemory()
+ */
+void umkaGuiLoadStyleFromMemory(UmkaStackSlot *params, UmkaStackSlot *result) {
+    UmkaDynArray(const unsigned char) *fileDataArray = (void*)umkaGetParam(params, 0);
+    int dataSize = umkaGetDynArrayLen(fileDataArray);
+    const unsigned char * fileData = (const unsigned char *)fileDataArray->data;
+    GuiLoadStyleFromMemory(fileData, dataSize);
+}
+
+/**
+ * Umka bindings for GuiLoadStyleDefault().
+ *
+ * @see GuiLoadStyleDefault()
+ */
+void umkaGuiLoadStyleDefault(UmkaStackSlot *params, UmkaStackSlot *result) {
+    GuiLoadStyleDefault();
+}
+
+/**
+ * Umka bindings for GuiEnableTooltip().
+ *
+ * @see GuiEnableTooltip()
+ */
+void umkaGuiEnableTooltip(UmkaStackSlot *params, UmkaStackSlot *result) {
+    GuiEnableTooltip();
+}
+
+/**
+ * Umka bindings for GuiDisableTooltip().
+ *
+ * @see GuiDisableTooltip()
+ */
+void umkaGuiDisableTooltip(UmkaStackSlot *params, UmkaStackSlot *result) {
+    GuiDisableTooltip();
+}
+
+/**
+ * Umka bindings for GuiSetTooltip().
+ *
+ * @see GuiSetTooltip()
+ */
+void umkaGuiSetTooltip(UmkaStackSlot *params, UmkaStackSlot *result) {
+    const char * tooltip = (const char *)umkaGetParam(params, 0)->ptrVal;
+    GuiSetTooltip(tooltip);
+}
+
+/**
+ * Umka bindings for GuiIconText().
+ *
+ * @see GuiIconText()
+ */
+void umkaGuiIconText(UmkaStackSlot *params, UmkaStackSlot *result) {
+    int iconId = umkaGetParam(params, 0)->intVal;
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    Umka *umka = umkaGetInstance(result);
+    umkaGetResult(params, result)->ptrVal = umkaMakeStr(umka, GuiIconText(iconId, text));
+}
+
+/**
+ * Umka bindings for GuiSetIconScale().
+ *
+ * @see GuiSetIconScale()
+ */
+void umkaGuiSetIconScale(UmkaStackSlot *params, UmkaStackSlot *result) {
+    int scale = umkaGetParam(params, 0)->intVal;
+    GuiSetIconScale(scale);
+}
+
+/**
+ * Umka bindings for GuiGetIcons().
+ *
+ * @see GuiGetIcons()
+ */
+void umkaGuiGetIcons(UmkaStackSlot *params, UmkaStackSlot *result) {
+    umkaGetResult(params, result)->ptrVal = (void*)GuiGetIcons();
+}
+
+/**
+ * Umka bindings for GuiLoadIcons().
+ *
+ * @see GuiLoadIcons()
+ */
+void umkaGuiLoadIcons(UmkaStackSlot *params, UmkaStackSlot *result) {
+    const char * fileName = (const char *)umkaGetParam(params, 0)->ptrVal;
+    bool loadIconsName = (bool)umkaGetParam(params, 1)->intVal;
+    char ** resultData = GuiLoadIcons(fileName, loadIconsName);
+    int resultLength = resultData != NULL ? (umkaGuiIconNamesCount(resultData)) : 0;
+    Umka *umka = umkaGetInstance(result);
+    UmkaDynArray(char *) *resultArray = umkaGetResult(params, result)->ptrVal;
+    umkaMakeDynArray(umka, resultArray, umkaGetResultType(params, result), resultLength);
+    for (int i = 0; i < resultLength; i++) resultArray->data[i] = umkaMakeStr(umka, resultData[i]);
+    umkaGuiUnloadIconNames(resultData);
+}
+
+/**
+ * Umka bindings for GuiLoadIconsFromMemory().
+ *
+ * @see GuiLoadIconsFromMemory()
+ */
+void umkaGuiLoadIconsFromMemory(UmkaStackSlot *params, UmkaStackSlot *result) {
+    UmkaDynArray(const unsigned char) *fileDataArray = (void*)umkaGetParam(params, 0);
+    int dataSize = umkaGetDynArrayLen(fileDataArray);
+    const unsigned char * fileData = (const unsigned char *)fileDataArray->data;
+    bool loadIconsName = (bool)umkaGetParam(params, 1)->intVal;
+    char ** resultData = GuiLoadIconsFromMemory(fileData, dataSize, loadIconsName);
+    int resultLength = resultData != NULL ? (umkaGuiIconNamesCount(resultData)) : 0;
+    Umka *umka = umkaGetInstance(result);
+    UmkaDynArray(char *) *resultArray = umkaGetResult(params, result)->ptrVal;
+    umkaMakeDynArray(umka, resultArray, umkaGetResultType(params, result), resultLength);
+    for (int i = 0; i < resultLength; i++) resultArray->data[i] = umkaMakeStr(umka, resultData[i]);
+    umkaGuiUnloadIconNames(resultData);
+}
+
+/**
+ * Umka bindings for GuiDrawIcon().
+ *
+ * @see GuiDrawIcon()
+ */
+void umkaGuiDrawIcon(UmkaStackSlot *params, UmkaStackSlot *result) {
+    int iconId = umkaGetParam(params, 0)->intVal;
+    int posX = umkaGetParam(params, 1)->intVal;
+    int posY = umkaGetParam(params, 2)->intVal;
+    int pixelSize = umkaGetParam(params, 3)->intVal;
+    Color* color = (Color*)umkaGetParam(params, 4);
+    GuiDrawIcon(iconId, posX, posY, pixelSize, *color);
+}
+
+/**
+ * Umka bindings for GuiGetTextWidth().
+ *
+ * @see GuiGetTextWidth()
+ */
+void umkaGuiGetTextWidth(UmkaStackSlot *params, UmkaStackSlot *result) {
+    const char * text = (const char *)umkaGetParam(params, 0)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiGetTextWidth(text);
+}
+
+/**
+ * Umka bindings for GuiWindowBox().
+ *
+ * @see GuiWindowBox()
+ */
+void umkaGuiWindowBox(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * title = (const char *)umkaGetParam(params, 1)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiWindowBox(*bounds, title);
+}
+
+/**
+ * Umka bindings for GuiGroupBox().
+ *
+ * @see GuiGroupBox()
+ */
+void umkaGuiGroupBox(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiGroupBox(*bounds, text);
+}
+
+/**
+ * Umka bindings for GuiLine().
+ *
+ * @see GuiLine()
+ */
+void umkaGuiLine(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiLine(*bounds, text);
+}
+
+/**
+ * Umka bindings for GuiPanel().
+ *
+ * @see GuiPanel()
+ */
+void umkaGuiPanel(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiPanel(*bounds, text);
+}
+
+/**
+ * Umka bindings for GuiScrollPanel().
+ *
+ * @see GuiScrollPanel()
+ */
+void umkaGuiScrollPanel(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    Rectangle* content = (Rectangle*)umkaGetParam(params, 2);
+    Vector2 * scroll = (Vector2 *)umkaGetParam(params, 3)->ptrVal;
+    Rectangle * view = (Rectangle *)umkaGetParam(params, 4)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiScrollPanel(*bounds, text, *content, scroll, view);
+}
+
+/**
+ * Umka bindings for GuiLabel().
+ *
+ * @see GuiLabel()
+ */
+void umkaGuiLabel(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiLabel(*bounds, text);
+}
+
+/**
+ * Umka bindings for GuiButton().
+ *
+ * @see GuiButton()
+ */
+void umkaGuiButton(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiButton(*bounds, text);
+}
+
+/**
+ * Umka bindings for GuiLabelButton().
+ *
+ * @see GuiLabelButton()
+ */
+void umkaGuiLabelButton(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiLabelButton(*bounds, text);
+}
+
+/**
+ * Umka bindings for GuiToggle().
+ *
+ * @see GuiToggle()
+ */
+void umkaGuiToggle(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    bool * active = (bool *)umkaGetParam(params, 2)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiToggle(*bounds, text, active);
+}
+
+/**
+ * Umka bindings for GuiToggleGroup().
+ *
+ * @see GuiToggleGroup()
+ */
+void umkaGuiToggleGroup(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    int * active = (int *)umkaGetParam(params, 2)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiToggleGroup(*bounds, text, active);
+}
+
+/**
+ * Umka bindings for GuiToggleSlider().
+ *
+ * @see GuiToggleSlider()
+ */
+void umkaGuiToggleSlider(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    int * active = (int *)umkaGetParam(params, 2)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiToggleSlider(*bounds, text, active);
+}
+
+/**
+ * Umka bindings for GuiCheckBox().
+ *
+ * @see GuiCheckBox()
+ */
+void umkaGuiCheckBox(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    bool * checked = (bool *)umkaGetParam(params, 2)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiCheckBox(*bounds, text, checked);
+}
+
+/**
+ * Umka bindings for GuiComboBox().
+ *
+ * @see GuiComboBox()
+ */
+void umkaGuiComboBox(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    int * active = (int *)umkaGetParam(params, 2)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiComboBox(*bounds, text, active);
+}
+
+/**
+ * Umka bindings for GuiDropdownBox().
+ *
+ * @see GuiDropdownBox()
+ */
+void umkaGuiDropdownBox(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    int * active = (int *)umkaGetParam(params, 2)->ptrVal;
+    bool editMode = (bool)umkaGetParam(params, 3)->intVal;
+    umkaGetResult(params, result)->intVal = GuiDropdownBox(*bounds, text, active, editMode);
+}
+
+/**
+ * Umka bindings for GuiSpinner().
+ *
+ * @see GuiSpinner()
+ */
+void umkaGuiSpinner(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    int * value = (int *)umkaGetParam(params, 2)->ptrVal;
+    int minValue = umkaGetParam(params, 3)->intVal;
+    int maxValue = umkaGetParam(params, 4)->intVal;
+    bool editMode = (bool)umkaGetParam(params, 5)->intVal;
+    umkaGetResult(params, result)->intVal = GuiSpinner(*bounds, text, value, minValue, maxValue, editMode);
+}
+
+/**
+ * Umka bindings for GuiValueBox().
+ *
+ * @see GuiValueBox()
+ */
+void umkaGuiValueBox(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    int * value = (int *)umkaGetParam(params, 2)->ptrVal;
+    int minValue = umkaGetParam(params, 3)->intVal;
+    int maxValue = umkaGetParam(params, 4)->intVal;
+    bool editMode = (bool)umkaGetParam(params, 5)->intVal;
+    umkaGetResult(params, result)->intVal = GuiValueBox(*bounds, text, value, minValue, maxValue, editMode);
+}
+
+/**
+ * Umka bindings for GuiValueBoxFloat().
+ *
+ * @see GuiValueBoxFloat()
+ */
+void umkaGuiValueBoxFloat(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    UmkaDynArray(char) *textValueArray = (void*)umkaGetParam(params, 2);
+    int textValueLength = umkaGetDynArrayLen(textValueArray);
+    char * textValue = (char *)textValueArray->data;
+    if (textValueLength < 32) {
+        TraceLog(LOG_WARNING, "UMKA: GuiValueBoxFloat() requires a textValue buffer of at least 32 chars");
+        umkaGetResult(params, result)->intVal = 0;
+        return;
+    }
+    textValue[textValueLength - 1] = '\0';
+    float * value = (float *)umkaGetParam(params, 3)->ptrVal;
+    bool editMode = (bool)umkaGetParam(params, 4)->intVal;
+    umkaGetResult(params, result)->intVal = GuiValueBoxFloat(*bounds, text, textValue, value, editMode);
+}
+
+/**
+ * Umka bindings for GuiTextBox().
+ *
+ * @see GuiTextBox()
+ */
+void umkaGuiTextBox(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    UmkaDynArray(char) *textArray = (void*)umkaGetParam(params, 1);
+    int textSize = umkaGetDynArrayLen(textArray);
+    char * text = (char *)textArray->data;
+    if (textSize < 1) {
+        TraceLog(LOG_WARNING, "UMKA: GuiTextBox() requires a text buffer of at least 1 chars");
+        umkaGetResult(params, result)->intVal = 0;
+        return;
+    }
+    text[textSize - 1] = '\0';
+    bool editMode = (bool)umkaGetParam(params, 2)->intVal;
+    umkaGetResult(params, result)->intVal = GuiTextBox(*bounds, text, textSize, editMode);
+}
+
+/**
+ * Umka bindings for GuiSlider().
+ *
+ * @see GuiSlider()
+ */
+void umkaGuiSlider(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * textLeft = (const char *)umkaGetParam(params, 1)->ptrVal;
+    const char * textRight = (const char *)umkaGetParam(params, 2)->ptrVal;
+    float * value = (float *)umkaGetParam(params, 3)->ptrVal;
+    float minValue = umkaGetParam(params, 4)->real32Val;
+    float maxValue = umkaGetParam(params, 5)->real32Val;
+    umkaGetResult(params, result)->intVal = GuiSlider(*bounds, textLeft, textRight, value, minValue, maxValue);
+}
+
+/**
+ * Umka bindings for GuiSliderBar().
+ *
+ * @see GuiSliderBar()
+ */
+void umkaGuiSliderBar(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * textLeft = (const char *)umkaGetParam(params, 1)->ptrVal;
+    const char * textRight = (const char *)umkaGetParam(params, 2)->ptrVal;
+    float * value = (float *)umkaGetParam(params, 3)->ptrVal;
+    float minValue = umkaGetParam(params, 4)->real32Val;
+    float maxValue = umkaGetParam(params, 5)->real32Val;
+    umkaGetResult(params, result)->intVal = GuiSliderBar(*bounds, textLeft, textRight, value, minValue, maxValue);
+}
+
+/**
+ * Umka bindings for GuiProgressBar().
+ *
+ * @see GuiProgressBar()
+ */
+void umkaGuiProgressBar(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * textLeft = (const char *)umkaGetParam(params, 1)->ptrVal;
+    const char * textRight = (const char *)umkaGetParam(params, 2)->ptrVal;
+    float * value = (float *)umkaGetParam(params, 3)->ptrVal;
+    float minValue = umkaGetParam(params, 4)->real32Val;
+    float maxValue = umkaGetParam(params, 5)->real32Val;
+    umkaGetResult(params, result)->intVal = GuiProgressBar(*bounds, textLeft, textRight, value, minValue, maxValue);
+}
+
+/**
+ * Umka bindings for GuiStatusBar().
+ *
+ * @see GuiStatusBar()
+ */
+void umkaGuiStatusBar(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiStatusBar(*bounds, text);
+}
+
+/**
+ * Umka bindings for GuiDummyRec().
+ *
+ * @see GuiDummyRec()
+ */
+void umkaGuiDummyRec(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiDummyRec(*bounds, text);
+}
+
+/**
+ * Umka bindings for GuiGrid().
+ *
+ * @see GuiGrid()
+ */
+void umkaGuiGrid(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    float spacing = umkaGetParam(params, 2)->real32Val;
+    int subdivs = umkaGetParam(params, 3)->intVal;
+    Vector2 * mouseCell = (Vector2 *)umkaGetParam(params, 4)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiGrid(*bounds, text, spacing, subdivs, mouseCell);
+}
+
+/**
+ * Umka bindings for GuiListView().
+ *
+ * @see GuiListView()
+ */
+void umkaGuiListView(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    int * scrollIndex = (int *)umkaGetParam(params, 2)->ptrVal;
+    int * active = (int *)umkaGetParam(params, 3)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiListView(*bounds, text, scrollIndex, active);
+}
+
+/**
+ * Umka bindings for GuiListViewEx().
+ *
+ * @see GuiListViewEx()
+ */
+void umkaGuiListViewEx(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    UmkaDynArray(char *) *textArray = (void*)umkaGetParam(params, 1);
+    int count = umkaGetDynArrayLen(textArray);
+    char ** text = (char **)textArray->data;
+    int * scrollIndex = (int *)umkaGetParam(params, 2)->ptrVal;
+    int * active = (int *)umkaGetParam(params, 3)->ptrVal;
+    int * focus = (int *)umkaGetParam(params, 4)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiListViewEx(*bounds, text, count, scrollIndex, active, focus);
+}
+
+/**
+ * Umka bindings for GuiTabBar().
+ *
+ * @see GuiTabBar()
+ */
+void umkaGuiTabBar(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    int * hscroll = (int *)umkaGetParam(params, 2)->ptrVal;
+    int * active = (int *)umkaGetParam(params, 3)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiTabBar(*bounds, text, hscroll, active);
+}
+
+/**
+ * Umka bindings for GuiTabBarEx().
+ *
+ * @see GuiTabBarEx()
+ */
+void umkaGuiTabBarEx(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    UmkaDynArray(char *) *textArray = (void*)umkaGetParam(params, 1);
+    int count = umkaGetDynArrayLen(textArray);
+    char ** text = (char **)textArray->data;
+    int * hscroll = (int *)umkaGetParam(params, 2)->ptrVal;
+    int * active = (int *)umkaGetParam(params, 3)->ptrVal;
+    int * focus = (int *)umkaGetParam(params, 4)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiTabBarEx(*bounds, text, count, hscroll, active, focus);
+}
+
+/**
+ * Umka bindings for GuiMessageBox().
+ *
+ * @see GuiMessageBox()
+ */
+void umkaGuiMessageBox(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * title = (const char *)umkaGetParam(params, 1)->ptrVal;
+    const char * message = (const char *)umkaGetParam(params, 2)->ptrVal;
+    const char * btnText = (const char *)umkaGetParam(params, 3)->ptrVal;
+    int * btnActive = (int *)umkaGetParam(params, 4)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiMessageBox(*bounds, title, message, btnText, btnActive);
+}
+
+/**
+ * Umka bindings for GuiTextInputBox().
+ *
+ * @see GuiTextInputBox()
+ */
+void umkaGuiTextInputBox(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * title = (const char *)umkaGetParam(params, 1)->ptrVal;
+    const char * message = (const char *)umkaGetParam(params, 2)->ptrVal;
+    UmkaDynArray(char) *textArray = (void*)umkaGetParam(params, 3);
+    int textSize = umkaGetDynArrayLen(textArray);
+    char * text = (char *)textArray->data;
+    if (textSize < 1) {
+        TraceLog(LOG_WARNING, "UMKA: GuiTextInputBox() requires a text buffer of at least 1 chars");
+        umkaGetResult(params, result)->intVal = 0;
+        return;
+    }
+    text[textSize - 1] = '\0';
+    const char * btnText = (const char *)umkaGetParam(params, 4)->ptrVal;
+    int * btnActive = (int *)umkaGetParam(params, 5)->ptrVal;
+    bool * secretViewActive = (bool *)umkaGetParam(params, 6)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiTextInputBox(*bounds, title, message, text, textSize, btnText, btnActive, secretViewActive);
+}
+
+/**
+ * Umka bindings for GuiColorPicker().
+ *
+ * @see GuiColorPicker()
+ */
+void umkaGuiColorPicker(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    Color * color = (Color *)umkaGetParam(params, 2)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiColorPicker(*bounds, text, color);
+}
+
+/**
+ * Umka bindings for GuiColorPanel().
+ *
+ * @see GuiColorPanel()
+ */
+void umkaGuiColorPanel(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    Color * color = (Color *)umkaGetParam(params, 2)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiColorPanel(*bounds, text, color);
+}
+
+/**
+ * Umka bindings for GuiColorBarAlpha().
+ *
+ * @see GuiColorBarAlpha()
+ */
+void umkaGuiColorBarAlpha(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    float * alpha = (float *)umkaGetParam(params, 2)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiColorBarAlpha(*bounds, text, alpha);
+}
+
+/**
+ * Umka bindings for GuiColorBarHue().
+ *
+ * @see GuiColorBarHue()
+ */
+void umkaGuiColorBarHue(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    float * value = (float *)umkaGetParam(params, 2)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiColorBarHue(*bounds, text, value);
+}
+
+/**
+ * Umka bindings for GuiColorPickerHSV().
+ *
+ * @see GuiColorPickerHSV()
+ */
+void umkaGuiColorPickerHSV(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    Vector3 * colorHsv = (Vector3 *)umkaGetParam(params, 2)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiColorPickerHSV(*bounds, text, colorHsv);
+}
+
+/**
+ * Umka bindings for GuiColorPanelHSV().
+ *
+ * @see GuiColorPanelHSV()
+ */
+void umkaGuiColorPanelHSV(UmkaStackSlot *params, UmkaStackSlot *result) {
+    Rectangle* bounds = (Rectangle*)umkaGetParam(params, 0);
+    const char * text = (const char *)umkaGetParam(params, 1)->ptrVal;
+    Vector3 * colorHsv = (Vector3 *)umkaGetParam(params, 2)->ptrVal;
+    umkaGetResult(params, result)->intVal = GuiColorPanelHSV(*bounds, text, colorHsv);
+}
+
+/**
+ * Adds the raygui module to the given Umka instance.
+ *
+ * @param umka The Umka environment to add the raygui module to.
+ *
+ * @return TRUE when the raygui module is successfully added, FALSE otherwise.
+ */
+static bool umkaAddRaygui(void *umka) {
+    static const RaylibUmkaFunction functions[] = {
+        {"GuiEnable", &umkaGuiEnable},
+        {"GuiDisable", &umkaGuiDisable},
+        {"GuiLock", &umkaGuiLock},
+        {"GuiUnlock", &umkaGuiUnlock},
+        {"GuiIsLocked", &umkaGuiIsLocked},
+        {"GuiSetAlpha", &umkaGuiSetAlpha},
+        {"GuiSetState", &umkaGuiSetState},
+        {"GuiGetState", &umkaGuiGetState},
+        {"GuiSetFont", &umkaGuiSetFont},
+        {"GuiGetFont", &umkaGuiGetFont},
+        {"GuiSetStyle", &umkaGuiSetStyle},
+        {"GuiGetStyle", &umkaGuiGetStyle},
+        {"GuiLoadStyle", &umkaGuiLoadStyle},
+        {"GuiLoadStyleFromMemory", &umkaGuiLoadStyleFromMemory},
+        {"GuiLoadStyleDefault", &umkaGuiLoadStyleDefault},
+        {"GuiEnableTooltip", &umkaGuiEnableTooltip},
+        {"GuiDisableTooltip", &umkaGuiDisableTooltip},
+        {"GuiSetTooltip", &umkaGuiSetTooltip},
+        {"GuiIconText", &umkaGuiIconText},
+        {"GuiSetIconScale", &umkaGuiSetIconScale},
+        {"GuiGetIcons", &umkaGuiGetIcons},
+        {"GuiLoadIcons", &umkaGuiLoadIcons},
+        {"GuiLoadIconsFromMemory", &umkaGuiLoadIconsFromMemory},
+        {"GuiDrawIcon", &umkaGuiDrawIcon},
+        {"GuiGetTextWidth", &umkaGuiGetTextWidth},
+        {"GuiWindowBox", &umkaGuiWindowBox},
+        {"GuiGroupBox", &umkaGuiGroupBox},
+        {"GuiLine", &umkaGuiLine},
+        {"GuiPanel", &umkaGuiPanel},
+        {"GuiScrollPanel", &umkaGuiScrollPanel},
+        {"GuiLabel", &umkaGuiLabel},
+        {"GuiButton", &umkaGuiButton},
+        {"GuiLabelButton", &umkaGuiLabelButton},
+        {"GuiToggle", &umkaGuiToggle},
+        {"GuiToggleGroup", &umkaGuiToggleGroup},
+        {"GuiToggleSlider", &umkaGuiToggleSlider},
+        {"GuiCheckBox", &umkaGuiCheckBox},
+        {"GuiComboBox", &umkaGuiComboBox},
+        {"GuiDropdownBox", &umkaGuiDropdownBox},
+        {"GuiSpinner", &umkaGuiSpinner},
+        {"GuiValueBox", &umkaGuiValueBox},
+        {"GuiValueBoxFloat", &umkaGuiValueBoxFloat},
+        {"GuiTextBox", &umkaGuiTextBox},
+        {"GuiSlider", &umkaGuiSlider},
+        {"GuiSliderBar", &umkaGuiSliderBar},
+        {"GuiProgressBar", &umkaGuiProgressBar},
+        {"GuiStatusBar", &umkaGuiStatusBar},
+        {"GuiDummyRec", &umkaGuiDummyRec},
+        {"GuiGrid", &umkaGuiGrid},
+        {"GuiListView", &umkaGuiListView},
+        {"GuiListViewEx", &umkaGuiListViewEx},
+        {"GuiTabBar", &umkaGuiTabBar},
+        {"GuiTabBarEx", &umkaGuiTabBarEx},
+        {"GuiMessageBox", &umkaGuiMessageBox},
+        {"GuiTextInputBox", &umkaGuiTextInputBox},
+        {"GuiColorPicker", &umkaGuiColorPicker},
+        {"GuiColorPanel", &umkaGuiColorPanel},
+        {"GuiColorBarAlpha", &umkaGuiColorBarAlpha},
+        {"GuiColorBarHue", &umkaGuiColorBarHue},
+        {"GuiColorPickerHSV", &umkaGuiColorPickerHSV},
+        {"GuiColorPanelHSV", &umkaGuiColorPanelHSV},
+    };
+
+    if (!umkaAddRaylibFunctions(umka, functions, sizeof(functions) / sizeof(functions[0]))) {
+        return false;
+    }
+
+    /**
+     * The code for the raygui umka module.
+     */
+    const char* moduleCode =
+        /* 0001 */ "import \"raylib.um\"\n"
+        // Structures
+        /* 0002 */ "type (\n"
+        /* 0003 */ "  // NOTE: Used when exporting style as code for convenience\n"
+        /* 0004 */ "  GuiStyleProp* = struct {\n"
+        /* 0005 */ "    controlId: uint16\n"
+        /* 0006 */ "    propertyId: uint16\n"
+        /* 0007 */ "    propertyValue: int32\n"
+        /* 0008 */ "  }\n"
+        /* 0009 */ "  // NOTE: Text style is defined by control\n"
+        /* 0010 */ "  GuiTextStyle* = struct {\n"
+        /* 0011 */ "    size: uint32\n"
+        /* 0012 */ "    charSpacing: int32\n"
+        /* 0013 */ "    lineSpacing: int32\n"
+        /* 0014 */ "    alignmentH: int32\n"
+        /* 0015 */ "    alignmentV: int32\n"
+        /* 0016 */ "    padding: int32\n"
+        /* 0017 */ "  }\n"
+        /* 0018 */ ")\n"
+
+        // Function Declarations
+        /* 0019 */ "// Enable gui controls (global state)\n"
+        /* 0020 */ "fn GuiEnable*()\n"
+        /* 0021 */ "// Disable gui controls (global state)\n"
+        /* 0022 */ "fn GuiDisable*()\n"
+        /* 0023 */ "// Lock gui controls (global state)\n"
+        /* 0024 */ "fn GuiLock*()\n"
+        /* 0025 */ "// Unlock gui controls (global state)\n"
+        /* 0026 */ "fn GuiUnlock*()\n"
+        /* 0027 */ "// Check if gui is locked (global state)\n"
+        /* 0028 */ "fn GuiIsLocked*(): bool\n"
+        /* 0029 */ "// Set gui controls alpha (global state), alpha goes from 0.0f to 1.0f\n"
+        /* 0030 */ "fn GuiSetAlpha*(alpha: real32)\n"
+        /* 0031 */ "// Set gui state (global state)\n"
+        /* 0032 */ "fn GuiSetState*(state: int32)\n"
+        /* 0033 */ "// Get gui state (global state)\n"
+        /* 0034 */ "fn GuiGetState*(): int32\n"
+        /* 0035 */ "// Set gui custom font (global state)\n"
+        /* 0036 */ "fn GuiSetFont*(font: raylib::Font)\n"
+        /* 0037 */ "// Get gui custom font (global state)\n"
+        /* 0038 */ "fn GuiGetFont*(): raylib::Font\n"
+        /* 0039 */ "// Set one style property\n"
+        /* 0040 */ "fn GuiSetStyle*(control: int32, property: int32, value: int32)\n"
+        /* 0041 */ "// Get one style property\n"
+        /* 0042 */ "fn GuiGetStyle*(control: int32, property: int32): int32\n"
+        /* 0043 */ "// Load style file over global style variable (.rgs)\n"
+        /* 0044 */ "fn GuiLoadStyle*(fileName: str)\n"
+        /* 0045 */ "// Load style from memory (binary only)\n"
+        /* 0046 */ "fn GuiLoadStyleFromMemory*(fileData: []uint8)\n"
+        /* 0047 */ "// Load style default over global style\n"
+        /* 0048 */ "fn GuiLoadStyleDefault*()\n"
+        /* 0049 */ "// Enable gui tooltips (global state)\n"
+        /* 0050 */ "fn GuiEnableTooltip*()\n"
+        /* 0051 */ "// Disable gui tooltips (global state)\n"
+        /* 0052 */ "fn GuiDisableTooltip*()\n"
+        /* 0053 */ "// Set tooltip string\n"
+        /* 0054 */ "fn GuiSetTooltip*(tooltip: str)\n"
+        /* 0055 */ "// Get text with icon id prepended (if supported)\n"
+        /* 0056 */ "fn GuiIconText*(iconId: int32, text: str): str\n"
+        /* 0057 */ "// Set default icon drawing size\n"
+        /* 0058 */ "fn GuiSetIconScale*(scale: int32)\n"
+        /* 0059 */ "// Get raygui icons data pointer\n"
+        /* 0060 */ "fn GuiGetIcons*(): ^uint32\n"
+        /* 0061 */ "// Load raygui icons file (.rgi) into internal icons data\n"
+        /* 0062 */ "fn GuiLoadIcons*(fileName: str, loadIconsName: bool): []str\n"
+        /* 0063 */ "// Load raygui icons file (.rgi) from memory into internal icons data\n"
+        /* 0064 */ "fn GuiLoadIconsFromMemory*(fileData: []uint8, loadIconsName: bool): []str\n"
+        /* 0065 */ "// Draw icon using pixel size at specified position\n"
+        /* 0066 */ "fn GuiDrawIcon*(iconId: int32, posX: int32, posY: int32, pixelSize: int32, color: raylib::Color)\n"
+        /* 0067 */ "// Get text width considering gui style and icon size (if required)\n"
+        /* 0068 */ "fn GuiGetTextWidth*(text: str): int32\n"
+        /* 0069 */ "// Window Box control, shows a window that can be closed\n"
+        /* 0070 */ "fn GuiWindowBox*(bounds: raylib::Rectangle, title: str): int32\n"
+        /* 0071 */ "// Group Box control with text name\n"
+        /* 0072 */ "fn GuiGroupBox*(bounds: raylib::Rectangle, text: str): int32\n"
+        /* 0073 */ "// Line separator control, could contain text\n"
+        /* 0074 */ "fn GuiLine*(bounds: raylib::Rectangle, text: str): int32\n"
+        /* 0075 */ "// Panel control, useful to group controls\n"
+        /* 0076 */ "fn GuiPanel*(bounds: raylib::Rectangle, text: str): int32\n"
+        /* 0077 */ "// Scroll Panel control\n"
+        /* 0078 */ "fn GuiScrollPanel*(bounds: raylib::Rectangle, text: str, content: raylib::Rectangle, scroll: ^raylib::Vector2, view: ^raylib::Rectangle): int32\n"
+        /* 0079 */ "// Label control\n"
+        /* 0080 */ "fn GuiLabel*(bounds: raylib::Rectangle, text: str): int32\n"
+        /* 0081 */ "// Button control, returns true when clicked\n"
+        /* 0082 */ "fn GuiButton*(bounds: raylib::Rectangle, text: str): int32\n"
+        /* 0083 */ "// Label button control, returns true when clicked\n"
+        /* 0084 */ "fn GuiLabelButton*(bounds: raylib::Rectangle, text: str): int32\n"
+        /* 0085 */ "// Toggle Button control\n"
+        /* 0086 */ "fn GuiToggle*(bounds: raylib::Rectangle, text: str, active: ^bool): int32\n"
+        /* 0087 */ "// Toggle Group control\n"
+        /* 0088 */ "fn GuiToggleGroup*(bounds: raylib::Rectangle, text: str, active: ^int32): int32\n"
+        /* 0089 */ "// Toggle Slider control\n"
+        /* 0090 */ "fn GuiToggleSlider*(bounds: raylib::Rectangle, text: str, active: ^int32): int32\n"
+        /* 0091 */ "// Check Box control, returns true when active\n"
+        /* 0092 */ "fn GuiCheckBox*(bounds: raylib::Rectangle, text: str, checked: ^bool): int32\n"
+        /* 0093 */ "// Combo Box control\n"
+        /* 0094 */ "fn GuiComboBox*(bounds: raylib::Rectangle, text: str, active: ^int32): int32\n"
+        /* 0095 */ "// Dropdown Box control\n"
+        /* 0096 */ "fn GuiDropdownBox*(bounds: raylib::Rectangle, text: str, active: ^int32, editMode: bool): int32\n"
+        /* 0097 */ "// Spinner control\n"
+        /* 0098 */ "fn GuiSpinner*(bounds: raylib::Rectangle, text: str, value: ^int32, minValue: int32, maxValue: int32, editMode: bool): int32\n"
+        /* 0099 */ "// Value Box control, updates input text with numbers\n"
+        /* 0100 */ "fn GuiValueBox*(bounds: raylib::Rectangle, text: str, value: ^int32, minValue: int32, maxValue: int32, editMode: bool): int32\n"
+        /* 0101 */ "// Value box control for float values\n"
+        /* 0102 */ "fn GuiValueBoxFloat*(bounds: raylib::Rectangle, text: str, textValue: []char, value: ^real32, editMode: bool): int32\n"
+        /* 0103 */ "// Text Box control, updates input text\n"
+        /* 0104 */ "fn GuiTextBox*(bounds: raylib::Rectangle, text: []char, editMode: bool): int32\n"
+        /* 0105 */ "// Slider control\n"
+        /* 0106 */ "fn GuiSlider*(bounds: raylib::Rectangle, textLeft: str, textRight: str, value: ^real32, minValue: real32, maxValue: real32): int32\n"
+        /* 0107 */ "// Slider Bar control\n"
+        /* 0108 */ "fn GuiSliderBar*(bounds: raylib::Rectangle, textLeft: str, textRight: str, value: ^real32, minValue: real32, maxValue: real32): int32\n"
+        /* 0109 */ "// Progress Bar control\n"
+        /* 0110 */ "fn GuiProgressBar*(bounds: raylib::Rectangle, textLeft: str, textRight: str, value: ^real32, minValue: real32, maxValue: real32): int32\n"
+        /* 0111 */ "// Status Bar control, shows info text\n"
+        /* 0112 */ "fn GuiStatusBar*(bounds: raylib::Rectangle, text: str): int32\n"
+        /* 0113 */ "// Dummy control for placeholders\n"
+        /* 0114 */ "fn GuiDummyRec*(bounds: raylib::Rectangle, text: str): int32\n"
+        /* 0115 */ "// Grid control\n"
+        /* 0116 */ "fn GuiGrid*(bounds: raylib::Rectangle, text: str, spacing: real32, subdivs: int32, mouseCell: ^raylib::Vector2): int32\n"
+        /* 0117 */ "// List View control\n"
+        /* 0118 */ "fn GuiListView*(bounds: raylib::Rectangle, text: str, scrollIndex: ^int32, active: ^int32): int32\n"
+        /* 0119 */ "// List View control, using text entries list and returning focus entry\n"
+        /* 0120 */ "fn GuiListViewEx*(bounds: raylib::Rectangle, text: []str, scrollIndex: ^int32, active: ^int32, focus: ^int32): int32\n"
+        /* 0121 */ "// Tab Bar control\n"
+        /* 0122 */ "fn GuiTabBar*(bounds: raylib::Rectangle, text: str, hscroll: ^int32, active: ^int32): int32\n"
+        /* 0123 */ "// Tab Bar control, using text entries list and returning focus entry\n"
+        /* 0124 */ "fn GuiTabBarEx*(bounds: raylib::Rectangle, text: []str, hscroll: ^int32, active: ^int32, focus: ^int32): int32\n"
+        /* 0125 */ "// Message Box control, displays a message\n"
+        /* 0126 */ "fn GuiMessageBox*(bounds: raylib::Rectangle, title: str, message: str, btnText: str, btnActive: ^int32): int32\n"
+        /* 0127 */ "// Text Input Box control, ask for text, supports secret\n"
+        /* 0128 */ "fn GuiTextInputBox*(bounds: raylib::Rectangle, title: str, message: str, text: []char, btnText: str, btnActive: ^int32, secretViewActive: ^bool): int32\n"
+        /* 0129 */ "// Color Picker control, includes Color bar controls\n"
+        /* 0130 */ "fn GuiColorPicker*(bounds: raylib::Rectangle, text: str, color: ^raylib::Color): int32\n"
+        /* 0131 */ "// Color Panel control\n"
+        /* 0132 */ "fn GuiColorPanel*(bounds: raylib::Rectangle, text: str, color: ^raylib::Color): int32\n"
+        /* 0133 */ "// Color Bar Alpha control\n"
+        /* 0134 */ "fn GuiColorBarAlpha*(bounds: raylib::Rectangle, text: str, alpha: ^real32): int32\n"
+        /* 0135 */ "// Color Bar Hue control\n"
+        /* 0136 */ "fn GuiColorBarHue*(bounds: raylib::Rectangle, text: str, value: ^real32): int32\n"
+        /* 0137 */ "// Color Picker control, using Hue-Saturation-Value color data, includes Color bar controls\n"
+        /* 0138 */ "fn GuiColorPickerHSV*(bounds: raylib::Rectangle, text: str, colorHsv: ^raylib::Vector3): int32\n"
+        /* 0139 */ "// Color Panel control, using Hue-Saturation-Value color data\n"
+        /* 0140 */ "fn GuiColorPanelHSV*(bounds: raylib::Rectangle, text: str, colorHsv: ^raylib::Vector3): int32\n"
+
+        // Enums
+        /* 0141 */ "// Gui control result\n"
+        /* 0142 */ "type GuiResult* = int32\n"
+        /* 0143 */ "const RESULT_NONE* = 0\n"
+        /* 0144 */ "const RESULT_PRESSED* = 1\n"
+        /* 0145 */ "const RESULT_CHANGED* = 2\n"
+        /* 0146 */ "// GuiTabBar(), tab close request\n"
+        /* 0147 */ "const RESULT_TAB_CLOSE* = 4\n"
+        /* 0148 */ "// Gui control state\n"
+        /* 0149 */ "type GuiState* = int32\n"
+        /* 0150 */ "const STATE_NORMAL* = 0\n"
+        /* 0151 */ "const STATE_FOCUSED* = 1\n"
+        /* 0152 */ "const STATE_PRESSED* = 2\n"
+        /* 0153 */ "const STATE_DISABLED* = 3\n"
+        /* 0154 */ "// Gui control text alignment\n"
+        /* 0155 */ "type GuiTextAlignment* = int32\n"
+        /* 0156 */ "const TEXT_ALIGN_LEFT* = 0\n"
+        /* 0157 */ "const TEXT_ALIGN_CENTER* = 1\n"
+        /* 0158 */ "const TEXT_ALIGN_RIGHT* = 2\n"
+        /* 0159 */ "// Gui control text alignment vertical\n"
+        /* 0160 */ "type GuiTextAlignmentVertical* = int32\n"
+        /* 0161 */ "const TEXT_ALIGN_TOP* = 0\n"
+        /* 0162 */ "const TEXT_ALIGN_MIDDLE* = 1\n"
+        /* 0163 */ "const TEXT_ALIGN_BOTTOM* = 2\n"
+        /* 0164 */ "// Gui control text wrap mode\n"
+        /* 0165 */ "type GuiTextWrapMode* = int32\n"
+        /* 0166 */ "const TEXT_WRAP_NONE* = 0\n"
+        /* 0167 */ "const TEXT_WRAP_CHAR* = 1\n"
+        /* 0168 */ "const TEXT_WRAP_WORD* = 2\n"
+        /* 0169 */ "// Gui controls\n"
+        /* 0170 */ "type GuiControl* = int32\n"
+        /* 0171 */ "const DEFAULT* = 0\n"
+        /* 0172 */ "// Used also for: LABELBUTTON\n"
+        /* 0173 */ "const LABEL* = 1\n"
+        /* 0174 */ "const BUTTON* = 2\n"
+        /* 0175 */ "// Used also for: TOGGLEGROUP\n"
+        /* 0176 */ "const TOGGLE* = 3\n"
+        /* 0177 */ "// Used also for: SLIDERBAR, TOGGLESLIDER\n"
+        /* 0178 */ "const SLIDER* = 4\n"
+        /* 0179 */ "const PROGRESSBAR* = 5\n"
+        /* 0180 */ "const CHECKBOX* = 6\n"
+        /* 0181 */ "const COMBOBOX* = 7\n"
+        /* 0182 */ "const DROPDOWNBOX* = 8\n"
+        /* 0183 */ "// Used also for: TEXTBOXMULTI\n"
+        /* 0184 */ "const TEXTBOX* = 9\n"
+        /* 0185 */ "const VALUEBOX* = 10\n"
+        /* 0186 */ "const TABBAR* = 11\n"
+        /* 0187 */ "const LISTVIEW* = 12\n"
+        /* 0188 */ "const COLORPICKER* = 13\n"
+        /* 0189 */ "const SCROLLBAR* = 14\n"
+        /* 0190 */ "const STATUSBAR* = 15\n"
+        /* 0191 */ "// Controls BASE properties for every control (RAYGUI_MAX_PROPS_BASE = 16)\n"
+        /* 0192 */ "type GuiControlProperty* = int32\n"
+        /* 0193 */ "// Control border color in STATE_NORMAL\n"
+        /* 0194 */ "const BORDER_COLOR_NORMAL* = 0\n"
+        /* 0195 */ "// Control base color in STATE_NORMAL\n"
+        /* 0196 */ "const BASE_COLOR_NORMAL* = 1\n"
+        /* 0197 */ "// Control text color in STATE_NORMAL\n"
+        /* 0198 */ "const TEXT_COLOR_NORMAL* = 2\n"
+        /* 0199 */ "// Control border color in STATE_FOCUSED\n"
+        /* 0200 */ "const BORDER_COLOR_FOCUSED* = 3\n"
+        /* 0201 */ "// Control base color in STATE_FOCUSED\n"
+        /* 0202 */ "const BASE_COLOR_FOCUSED* = 4\n"
+        /* 0203 */ "// Control text color in STATE_FOCUSED\n"
+        /* 0204 */ "const TEXT_COLOR_FOCUSED* = 5\n"
+        /* 0205 */ "// Control border color in STATE_PRESSED\n"
+        /* 0206 */ "const BORDER_COLOR_PRESSED* = 6\n"
+        /* 0207 */ "// Control base color in STATE_PRESSED\n"
+        /* 0208 */ "const BASE_COLOR_PRESSED* = 7\n"
+        /* 0209 */ "// Control text color in STATE_PRESSED\n"
+        /* 0210 */ "const TEXT_COLOR_PRESSED* = 8\n"
+        /* 0211 */ "// Control border color in STATE_DISABLED\n"
+        /* 0212 */ "const BORDER_COLOR_DISABLED* = 9\n"
+        /* 0213 */ "// Control base color in STATE_DISABLED\n"
+        /* 0214 */ "const BASE_COLOR_DISABLED* = 10\n"
+        /* 0215 */ "// Control text color in STATE_DISABLED\n"
+        /* 0216 */ "const TEXT_COLOR_DISABLED* = 11\n"
+        /* 0217 */ "// Control border size, 0 for no border\n"
+        /* 0218 */ "const BORDER_WIDTH* = 12\n"
+        /* 0219 */ "// Control text padding, not considering border\n"
+        /* 0220 */ "const TEXT_PADDING* = 13\n"
+        /* 0221 */ "// Control text horizontal alignment inside control text bound (after border and padding): 0-Left, 1-Center, 2-Right\n"
+        /* 0222 */ "const TEXT_ALIGNMENT* = 14\n"
+        /* 0223 */ "// Not used yet...\n"
+        /* 0224 */ "const BASEPROP16* = 15\n"
+        /* 0225 */ "// DEFAULT control, extended properties\n"
+        /* 0226 */ "type GuiDefaultProperty* = int32\n"
+        /* 0227 */ "// Text size (glyphs max height)\n"
+        /* 0228 */ "const TEXT_SIZE* = 16\n"
+        /* 0229 */ "// Text spacing between glyphs\n"
+        /* 0230 */ "const TEXT_SPACING* = 17\n"
+        /* 0231 */ "// Line control color\n"
+        /* 0232 */ "const LINE_COLOR* = 18\n"
+        /* 0233 */ "// Background color\n"
+        /* 0234 */ "const BACKGROUND_COLOR* = 19\n"
+        /* 0235 */ "// Text spacing between lines\n"
+        /* 0236 */ "const TEXT_LINE_SPACING* = 20\n"
+        /* 0237 */ "// Text vertical alignment inside text bounds (after border and padding): 0-Top, 1-Middle, 2-Bottom\n"
+        /* 0238 */ "const TEXT_ALIGNMENT_VERTICAL* = 21\n"
+        /* 0239 */ "// Text wrap-mode inside text bounds\n"
+        /* 0240 */ "const TEXT_WRAP_MODE* = 22\n"
+        /* 0241 */ "// Not used yet...\n"
+        /* 0242 */ "const EXTPROP08* = 23\n"
+        /* 0243 */ "// Toggle/ToggleGroup\n"
+        /* 0244 */ "type GuiToggleProperty* = int32\n"
+        /* 0245 */ "// ToggleGroup separation between toggles\n"
+        /* 0246 */ "const GROUP_PADDING* = 16\n"
+        /* 0247 */ "// ToggleGroup bounds width considers all items: 0-Width per item, 1-Full width\n"
+        /* 0248 */ "const GROUP_WIDTH_FULL* = 17\n"
+        /* 0249 */ "// Slider/SliderBar\n"
+        /* 0250 */ "type GuiSliderProperty* = int32\n"
+        /* 0251 */ "// Slider size of internal bar\n"
+        /* 0252 */ "const SLIDER_WIDTH* = 16\n"
+        /* 0253 */ "// Slider/SliderBar internal bar padding\n"
+        /* 0254 */ "const SLIDER_PADDING* = 17\n"
+        /* 0255 */ "// ProgressBar\n"
+        /* 0256 */ "type GuiProgressBarProperty* = int32\n"
+        /* 0257 */ "// ProgressBar internal padding\n"
+        /* 0258 */ "const PROGRESS_PADDING* = 16\n"
+        /* 0259 */ "// ProgressBar increment side: 0-Left->Right, 1-Right->Left\n"
+        /* 0260 */ "const PROGRESS_SIDE* = 17\n"
+        /* 0261 */ "// ScrollBar\n"
+        /* 0262 */ "type GuiScrollBarProperty* = int32\n"
+        /* 0263 */ "// ScrollBar arrows size\n"
+        /* 0264 */ "const ARROWS_SIZE* = 16\n"
+        /* 0265 */ "// ScrollBar arrows visible\n"
+        /* 0266 */ "const ARROWS_VISIBLE* = 17\n"
+        /* 0267 */ "// ScrollBar slider internal padding\n"
+        /* 0268 */ "const SCROLL_SLIDER_PADDING* = 18\n"
+        /* 0269 */ "// ScrollBar slider size\n"
+        /* 0270 */ "const SCROLL_SLIDER_SIZE* = 19\n"
+        /* 0271 */ "// ScrollBar scroll padding from arrows\n"
+        /* 0272 */ "const SCROLL_PADDING* = 20\n"
+        /* 0273 */ "// ScrollBar scrolling speed\n"
+        /* 0274 */ "const SCROLL_SPEED* = 21\n"
+        /* 0275 */ "// CheckBox\n"
+        /* 0276 */ "type GuiCheckBoxProperty* = int32\n"
+        /* 0277 */ "// CheckBox internal check padding\n"
+        /* 0278 */ "const CHECK_PADDING* = 16\n"
+        /* 0279 */ "// ComboBox\n"
+        /* 0280 */ "type GuiComboBoxProperty* = int32\n"
+        /* 0281 */ "// ComboBox right button width\n"
+        /* 0282 */ "const COMBO_BUTTON_WIDTH* = 16\n"
+        /* 0283 */ "// ComboBox button separation\n"
+        /* 0284 */ "const COMBO_BUTTON_SPACING* = 17\n"
+        /* 0285 */ "// DropdownBox\n"
+        /* 0286 */ "type GuiDropdownBoxProperty* = int32\n"
+        /* 0287 */ "// DropdownBox arrow separation from border and items\n"
+        /* 0288 */ "const ARROW_PADDING* = 16\n"
+        /* 0289 */ "// DropdownBox items separation\n"
+        /* 0290 */ "const DROPDOWN_ITEMS_SPACING* = 17\n"
+        /* 0291 */ "// DropdownBox arrow hidden\n"
+        /* 0292 */ "const DROPDOWN_ARROW_HIDDEN* = 18\n"
+        /* 0293 */ "// DropdownBox roll up flag: 0-Roll down, 1-Roll up\n"
+        /* 0294 */ "const DROPDOWN_ROLL_UP* = 19\n"
+        /* 0295 */ "// DropdownBox max height, using scrollbar if required, 0-No limit\n"
+        /* 0296 */ "const DROPDOWN_MAX_HEIGHT* = 20\n"
+        /* 0297 */ "// TextBox/TextBoxMulti/ValueBox/Spinner\n"
+        /* 0298 */ "type GuiTextBoxProperty* = int32\n"
+        /* 0299 */ "// TextBox in read-only mode: 0-Text editable, 1-Text read-only\n"
+        /* 0300 */ "const TEXT_READONLY* = 16\n"
+        /* 0301 */ "// ValueBox/Spinner\n"
+        /* 0302 */ "type GuiValueBoxProperty* = int32\n"
+        /* 0303 */ "// Spinner left/right buttons width\n"
+        /* 0304 */ "const SPINNER_BUTTON_WIDTH* = 16\n"
+        /* 0305 */ "// Spinner buttons separation\n"
+        /* 0306 */ "const SPINNER_BUTTON_SPACING* = 17\n"
+        /* 0307 */ "// TabBar\n"
+        /* 0308 */ "type GuiTabBarProperty* = int32\n"
+        /* 0309 */ "// TabBar tab items width\n"
+        /* 0310 */ "const TAB_ITEMS_WIDTH* = 16\n"
+        /* 0311 */ "// TabBar tab close button: 0-Not shown, 1-Shown\n"
+        /* 0312 */ "const TAB_CLOSE_BUTTON* = 17\n"
+        /* 0313 */ "// TabBar tabs side: 0-Bottom, 1-Top\n"
+        /* 0314 */ "const TAB_LINE_SIDE* = 18\n"
+        /* 0315 */ "type GuiListViewProperty* = int32\n"
+        /* 0316 */ "// ListView items height\n"
+        /* 0317 */ "const LIST_ITEMS_HEIGHT* = 16\n"
+        /* 0318 */ "// ListView items separation\n"
+        /* 0319 */ "const LIST_ITEMS_SPACING* = 17\n"
+        /* 0320 */ "// ListView scrollbar size (usually width)\n"
+        /* 0321 */ "const SCROLLBAR_WIDTH* = 18\n"
+        /* 0322 */ "// ListView scrollbar side: 0-Left side, 1-Right Side\n"
+        /* 0323 */ "const SCROLLBAR_SIDE* = 19\n"
+        /* 0324 */ "// ListView items border enabled in normal state\n"
+        /* 0325 */ "const LIST_ITEMS_BORDER_NORMAL* = 20\n"
+        /* 0326 */ "// ListView items border width\n"
+        /* 0327 */ "const LIST_ITEMS_BORDER_WIDTH* = 21\n"
+        /* 0328 */ "// ColorPicker\n"
+        /* 0329 */ "type GuiColorPickerProperty* = int32\n"
+        /* 0330 */ "// ColorPicker selector square size\n"
+        /* 0331 */ "const COLOR_SELECTOR_SIZE* = 16\n"
+        /* 0332 */ "// ColorPicker right hue bar width\n"
+        /* 0333 */ "const HUEBAR_WIDTH* = 17\n"
+        /* 0334 */ "// ColorPicker right hue bar separation from panel\n"
+        /* 0335 */ "const HUEBAR_PADDING* = 18\n"
+        /* 0336 */ "// ColorPicker right hue bar selector height\n"
+        /* 0337 */ "const HUEBAR_SELECTOR_HEIGHT* = 19\n"
+        /* 0338 */ "// ColorPicker right hue bar selector overflow\n"
+        /* 0339 */ "const HUEBAR_SELECTOR_OVERFLOW* = 20\n"
+        /* 0340 */ "type GuiIconName* = int32\n"
+        /* 0341 */ "const ICON_NONE* = 0\n"
+        /* 0342 */ "const ICON_FOLDER_FILE_OPEN* = 1\n"
+        /* 0343 */ "const ICON_FILE_SAVE_CLASSIC* = 2\n"
+        /* 0344 */ "const ICON_FOLDER_OPEN* = 3\n"
+        /* 0345 */ "const ICON_FOLDER_SAVE* = 4\n"
+        /* 0346 */ "const ICON_FILE_OPEN* = 5\n"
+        /* 0347 */ "const ICON_FILE_SAVE* = 6\n"
+        /* 0348 */ "const ICON_FILE_EXPORT* = 7\n"
+        /* 0349 */ "const ICON_FILE_ADD* = 8\n"
+        /* 0350 */ "const ICON_FILE_DELETE* = 9\n"
+        /* 0351 */ "const ICON_FILETYPE_TEXT* = 10\n"
+        /* 0352 */ "const ICON_FILETYPE_AUDIO* = 11\n"
+        /* 0353 */ "const ICON_FILETYPE_IMAGE* = 12\n"
+        /* 0354 */ "const ICON_FILETYPE_PLAY* = 13\n"
+        /* 0355 */ "const ICON_FILETYPE_VIDEO* = 14\n"
+        /* 0356 */ "const ICON_FILETYPE_INFO* = 15\n"
+        /* 0357 */ "const ICON_FILE_COPY* = 16\n"
+        /* 0358 */ "const ICON_FILE_CUT* = 17\n"
+        /* 0359 */ "const ICON_FILE_PASTE* = 18\n"
+        /* 0360 */ "const ICON_CURSOR_HAND* = 19\n"
+        /* 0361 */ "const ICON_CURSOR_POINTER* = 20\n"
+        /* 0362 */ "const ICON_CURSOR_CLASSIC* = 21\n"
+        /* 0363 */ "const ICON_PENCIL* = 22\n"
+        /* 0364 */ "const ICON_PENCIL_BIG* = 23\n"
+        /* 0365 */ "const ICON_BRUSH_CLASSIC* = 24\n"
+        /* 0366 */ "const ICON_BRUSH_PAINTER* = 25\n"
+        /* 0367 */ "const ICON_WATER_DROP* = 26\n"
+        /* 0368 */ "const ICON_COLOR_PICKER* = 27\n"
+        /* 0369 */ "const ICON_RUBBER* = 28\n"
+        /* 0370 */ "const ICON_COLOR_BUCKET* = 29\n"
+        /* 0371 */ "const ICON_TEXT_T* = 30\n"
+        /* 0372 */ "const ICON_TEXT_A* = 31\n"
+        /* 0373 */ "const ICON_SCALE* = 32\n"
+        /* 0374 */ "const ICON_RESIZE* = 33\n"
+        /* 0375 */ "const ICON_FILTER_POINT* = 34\n"
+        /* 0376 */ "const ICON_FILTER_BILINEAR* = 35\n"
+        /* 0377 */ "const ICON_CROP* = 36\n"
+        /* 0378 */ "const ICON_CROP_ALPHA* = 37\n"
+        /* 0379 */ "const ICON_SQUARE_TOGGLE* = 38\n"
+        /* 0380 */ "const ICON_SYMMETRY* = 39\n"
+        /* 0381 */ "const ICON_SYMMETRY_HORIZONTAL* = 40\n"
+        /* 0382 */ "const ICON_SYMMETRY_VERTICAL* = 41\n"
+        /* 0383 */ "const ICON_LENS* = 42\n"
+        /* 0384 */ "const ICON_LENS_BIG* = 43\n"
+        /* 0385 */ "const ICON_EYE_ON* = 44\n"
+        /* 0386 */ "const ICON_EYE_OFF* = 45\n"
+        /* 0387 */ "const ICON_FILTER_TOP* = 46\n"
+        /* 0388 */ "const ICON_FILTER* = 47\n"
+        /* 0389 */ "const ICON_TARGET_POINT* = 48\n"
+        /* 0390 */ "const ICON_TARGET_SMALL* = 49\n"
+        /* 0391 */ "const ICON_TARGET_BIG* = 50\n"
+        /* 0392 */ "const ICON_TARGET_MOVE* = 51\n"
+        /* 0393 */ "const ICON_CURSOR_MOVE* = 52\n"
+        /* 0394 */ "const ICON_CURSOR_SCALE* = 53\n"
+        /* 0395 */ "const ICON_CURSOR_SCALE_RIGHT* = 54\n"
+        /* 0396 */ "const ICON_CURSOR_SCALE_LEFT* = 55\n"
+        /* 0397 */ "const ICON_UNDO* = 56\n"
+        /* 0398 */ "const ICON_REDO* = 57\n"
+        /* 0399 */ "const ICON_REREDO* = 58\n"
+        /* 0400 */ "const ICON_MUTATE* = 59\n"
+        /* 0401 */ "const ICON_ROTATE* = 60\n"
+        /* 0402 */ "const ICON_REPEAT* = 61\n"
+        /* 0403 */ "const ICON_SHUFFLE* = 62\n"
+        /* 0404 */ "const ICON_EMPTYBOX* = 63\n"
+        /* 0405 */ "const ICON_TARGET* = 64\n"
+        /* 0406 */ "const ICON_TARGET_SMALL_FILL* = 65\n"
+        /* 0407 */ "const ICON_TARGET_BIG_FILL* = 66\n"
+        /* 0408 */ "const ICON_TARGET_MOVE_FILL* = 67\n"
+        /* 0409 */ "const ICON_CURSOR_MOVE_FILL* = 68\n"
+        /* 0410 */ "const ICON_CURSOR_SCALE_FILL* = 69\n"
+        /* 0411 */ "const ICON_CURSOR_SCALE_RIGHT_FILL* = 70\n"
+        /* 0412 */ "const ICON_CURSOR_SCALE_LEFT_FILL* = 71\n"
+        /* 0413 */ "const ICON_UNDO_FILL* = 72\n"
+        /* 0414 */ "const ICON_REDO_FILL* = 73\n"
+        /* 0415 */ "const ICON_REREDO_FILL* = 74\n"
+        /* 0416 */ "const ICON_MUTATE_FILL* = 75\n"
+        /* 0417 */ "const ICON_ROTATE_FILL* = 76\n"
+        /* 0418 */ "const ICON_REPEAT_FILL* = 77\n"
+        /* 0419 */ "const ICON_SHUFFLE_FILL* = 78\n"
+        /* 0420 */ "const ICON_EMPTYBOX_SMALL* = 79\n"
+        /* 0421 */ "const ICON_BOX* = 80\n"
+        /* 0422 */ "const ICON_BOX_TOP* = 81\n"
+        /* 0423 */ "const ICON_BOX_TOP_RIGHT* = 82\n"
+        /* 0424 */ "const ICON_BOX_RIGHT* = 83\n"
+        /* 0425 */ "const ICON_BOX_BOTTOM_RIGHT* = 84\n"
+        /* 0426 */ "const ICON_BOX_BOTTOM* = 85\n"
+        /* 0427 */ "const ICON_BOX_BOTTOM_LEFT* = 86\n"
+        /* 0428 */ "const ICON_BOX_LEFT* = 87\n"
+        /* 0429 */ "const ICON_BOX_TOP_LEFT* = 88\n"
+        /* 0430 */ "const ICON_BOX_CENTER* = 89\n"
+        /* 0431 */ "const ICON_BOX_CIRCLE_MASK* = 90\n"
+        /* 0432 */ "const ICON_POT* = 91\n"
+        /* 0433 */ "const ICON_ALPHA_MULTIPLY* = 92\n"
+        /* 0434 */ "const ICON_ALPHA_CLEAR* = 93\n"
+        /* 0435 */ "const ICON_DITHERING* = 94\n"
+        /* 0436 */ "const ICON_MIPMAPS* = 95\n"
+        /* 0437 */ "const ICON_BOX_GRID* = 96\n"
+        /* 0438 */ "const ICON_GRID* = 97\n"
+        /* 0439 */ "const ICON_BOX_CORNERS_SMALL* = 98\n"
+        /* 0440 */ "const ICON_BOX_CORNERS_BIG* = 99\n"
+        /* 0441 */ "const ICON_FOUR_BOXES* = 100\n"
+        /* 0442 */ "const ICON_GRID_FILL* = 101\n"
+        /* 0443 */ "const ICON_BOX_MULTISIZE* = 102\n"
+        /* 0444 */ "const ICON_ZOOM_SMALL* = 103\n"
+        /* 0445 */ "const ICON_ZOOM_MEDIUM* = 104\n"
+        /* 0446 */ "const ICON_ZOOM_BIG* = 105\n"
+        /* 0447 */ "const ICON_ZOOM_ALL* = 106\n"
+        /* 0448 */ "const ICON_ZOOM_CENTER* = 107\n"
+        /* 0449 */ "const ICON_BOX_DOTS_SMALL* = 108\n"
+        /* 0450 */ "const ICON_BOX_DOTS_BIG* = 109\n"
+        /* 0451 */ "const ICON_BOX_CONCENTRIC* = 110\n"
+        /* 0452 */ "const ICON_BOX_GRID_BIG* = 111\n"
+        /* 0453 */ "const ICON_OK_TICK* = 112\n"
+        /* 0454 */ "const ICON_CROSS* = 113\n"
+        /* 0455 */ "const ICON_ARROW_LEFT* = 114\n"
+        /* 0456 */ "const ICON_ARROW_RIGHT* = 115\n"
+        /* 0457 */ "const ICON_ARROW_DOWN* = 116\n"
+        /* 0458 */ "const ICON_ARROW_UP* = 117\n"
+        /* 0459 */ "const ICON_ARROW_LEFT_FILL* = 118\n"
+        /* 0460 */ "const ICON_ARROW_RIGHT_FILL* = 119\n"
+        /* 0461 */ "const ICON_ARROW_DOWN_FILL* = 120\n"
+        /* 0462 */ "const ICON_ARROW_UP_FILL* = 121\n"
+        /* 0463 */ "const ICON_AUDIO* = 122\n"
+        /* 0464 */ "const ICON_FX* = 123\n"
+        /* 0465 */ "const ICON_WAVE* = 124\n"
+        /* 0466 */ "const ICON_WAVE_SINUS* = 125\n"
+        /* 0467 */ "const ICON_WAVE_SQUARE* = 126\n"
+        /* 0468 */ "const ICON_WAVE_TRIANGULAR* = 127\n"
+        /* 0469 */ "const ICON_CROSS_SMALL* = 128\n"
+        /* 0470 */ "const ICON_PLAYER_PREVIOUS* = 129\n"
+        /* 0471 */ "const ICON_PLAYER_PLAY_BACK* = 130\n"
+        /* 0472 */ "const ICON_PLAYER_PLAY* = 131\n"
+        /* 0473 */ "const ICON_PLAYER_PAUSE* = 132\n"
+        /* 0474 */ "const ICON_PLAYER_STOP* = 133\n"
+        /* 0475 */ "const ICON_PLAYER_NEXT* = 134\n"
+        /* 0476 */ "const ICON_PLAYER_RECORD* = 135\n"
+        /* 0477 */ "const ICON_MAGNET* = 136\n"
+        /* 0478 */ "const ICON_LOCK_CLOSE* = 137\n"
+        /* 0479 */ "const ICON_LOCK_OPEN* = 138\n"
+        /* 0480 */ "const ICON_CLOCK* = 139\n"
+        /* 0481 */ "const ICON_TOOLS* = 140\n"
+        /* 0482 */ "const ICON_GEAR* = 141\n"
+        /* 0483 */ "const ICON_GEAR_BIG* = 142\n"
+        /* 0484 */ "const ICON_BIN* = 143\n"
+        /* 0485 */ "const ICON_HAND_POINTER* = 144\n"
+        /* 0486 */ "const ICON_LASER* = 145\n"
+        /* 0487 */ "const ICON_COIN* = 146\n"
+        /* 0488 */ "const ICON_EXPLOSION* = 147\n"
+        /* 0489 */ "const ICON_1UP* = 148\n"
+        /* 0490 */ "const ICON_PLAYER* = 149\n"
+        /* 0491 */ "const ICON_PLAYER_JUMP* = 150\n"
+        /* 0492 */ "const ICON_KEY* = 151\n"
+        /* 0493 */ "const ICON_DEMON* = 152\n"
+        /* 0494 */ "const ICON_TEXT_POPUP* = 153\n"
+        /* 0495 */ "const ICON_GEAR_EX* = 154\n"
+        /* 0496 */ "const ICON_CRACK* = 155\n"
+        /* 0497 */ "const ICON_CRACK_POINTS* = 156\n"
+        /* 0498 */ "const ICON_STAR* = 157\n"
+        /* 0499 */ "const ICON_DOOR* = 158\n"
+        /* 0500 */ "const ICON_EXIT* = 159\n"
+        /* 0501 */ "const ICON_MODE_2D* = 160\n"
+        /* 0502 */ "const ICON_MODE_3D* = 161\n"
+        /* 0503 */ "const ICON_CUBE* = 162\n"
+        /* 0504 */ "const ICON_CUBE_FACE_TOP* = 163\n"
+        /* 0505 */ "const ICON_CUBE_FACE_LEFT* = 164\n"
+        /* 0506 */ "const ICON_CUBE_FACE_FRONT* = 165\n"
+        /* 0507 */ "const ICON_CUBE_FACE_BOTTOM* = 166\n"
+        /* 0508 */ "const ICON_CUBE_FACE_RIGHT* = 167\n"
+        /* 0509 */ "const ICON_CUBE_FACE_BACK* = 168\n"
+        /* 0510 */ "const ICON_CAMERA* = 169\n"
+        /* 0511 */ "const ICON_SPECIAL* = 170\n"
+        /* 0512 */ "const ICON_LINK_NET* = 171\n"
+        /* 0513 */ "const ICON_LINK_BOXES* = 172\n"
+        /* 0514 */ "const ICON_LINK_MULTI* = 173\n"
+        /* 0515 */ "const ICON_LINK* = 174\n"
+        /* 0516 */ "const ICON_LINK_BROKE* = 175\n"
+        /* 0517 */ "const ICON_TEXT_NOTES* = 176\n"
+        /* 0518 */ "const ICON_NOTEBOOK* = 177\n"
+        /* 0519 */ "const ICON_SUITCASE* = 178\n"
+        /* 0520 */ "const ICON_SUITCASE_ZIP* = 179\n"
+        /* 0521 */ "const ICON_MAILBOX* = 180\n"
+        /* 0522 */ "const ICON_MONITOR* = 181\n"
+        /* 0523 */ "const ICON_PRINTER* = 182\n"
+        /* 0524 */ "const ICON_PHOTO_CAMERA* = 183\n"
+        /* 0525 */ "const ICON_PHOTO_CAMERA_FLASH* = 184\n"
+        /* 0526 */ "const ICON_HOUSE* = 185\n"
+        /* 0527 */ "const ICON_HEART* = 186\n"
+        /* 0528 */ "const ICON_CORNER* = 187\n"
+        /* 0529 */ "const ICON_VERTICAL_BARS* = 188\n"
+        /* 0530 */ "const ICON_VERTICAL_BARS_FILL* = 189\n"
+        /* 0531 */ "const ICON_LIFE_BARS* = 190\n"
+        /* 0532 */ "const ICON_INFO* = 191\n"
+        /* 0533 */ "const ICON_CROSSLINE* = 192\n"
+        /* 0534 */ "const ICON_HELP* = 193\n"
+        /* 0535 */ "const ICON_FILETYPE_ALPHA* = 194\n"
+        /* 0536 */ "const ICON_FILETYPE_HOME* = 195\n"
+        /* 0537 */ "const ICON_LAYERS_VISIBLE* = 196\n"
+        /* 0538 */ "const ICON_LAYERS* = 197\n"
+        /* 0539 */ "const ICON_WINDOW* = 198\n"
+        /* 0540 */ "const ICON_HIDPI* = 199\n"
+        /* 0541 */ "const ICON_FILETYPE_BINARY* = 200\n"
+        /* 0542 */ "const ICON_HEX* = 201\n"
+        /* 0543 */ "const ICON_SHIELD* = 202\n"
+        /* 0544 */ "const ICON_FILE_NEW* = 203\n"
+        /* 0545 */ "const ICON_FOLDER_ADD* = 204\n"
+        /* 0546 */ "const ICON_ALARM* = 205\n"
+        /* 0547 */ "const ICON_CPU* = 206\n"
+        /* 0548 */ "const ICON_ROM* = 207\n"
+        /* 0549 */ "const ICON_STEP_OVER* = 208\n"
+        /* 0550 */ "const ICON_STEP_INTO* = 209\n"
+        /* 0551 */ "const ICON_STEP_OUT* = 210\n"
+        /* 0552 */ "const ICON_RESTART* = 211\n"
+        /* 0553 */ "const ICON_BREAKPOINT_ON* = 212\n"
+        /* 0554 */ "const ICON_BREAKPOINT_OFF* = 213\n"
+        /* 0555 */ "const ICON_BURGER_MENU* = 214\n"
+        /* 0556 */ "const ICON_CASE_SENSITIVE* = 215\n"
+        /* 0557 */ "const ICON_REG_EXP* = 216\n"
+        /* 0558 */ "const ICON_FOLDER* = 217\n"
+        /* 0559 */ "const ICON_FILE* = 218\n"
+        /* 0560 */ "const ICON_SAND_TIMER* = 219\n"
+        /* 0561 */ "const ICON_WARNING* = 220\n"
+        /* 0562 */ "const ICON_HELP_BOX* = 221\n"
+        /* 0563 */ "const ICON_INFO_BOX* = 222\n"
+        /* 0564 */ "const ICON_PRIORITY* = 223\n"
+        /* 0565 */ "const ICON_LAYERS_ISO* = 224\n"
+        /* 0566 */ "const ICON_LAYERS2* = 225\n"
+        /* 0567 */ "const ICON_MLAYERS* = 226\n"
+        /* 0568 */ "const ICON_MAPS* = 227\n"
+        /* 0569 */ "const ICON_HOT* = 228\n"
+        /* 0570 */ "const ICON_LABEL* = 229\n"
+        /* 0571 */ "const ICON_NAME_ID* = 230\n"
+        /* 0572 */ "const ICON_SLICING* = 231\n"
+        /* 0573 */ "const ICON_MANUAL_CONTROL* = 232\n"
+        /* 0574 */ "const ICON_COLLISION* = 233\n"
+        /* 0575 */ "const ICON_CIRCLE_ADD* = 234\n"
+        /* 0576 */ "const ICON_CIRCLE_ADD_FILL* = 235\n"
+        /* 0577 */ "const ICON_CIRCLE_WARNING* = 236\n"
+        /* 0578 */ "const ICON_CIRCLE_WARNING_FILL* = 237\n"
+        /* 0579 */ "const ICON_BOX_MORE* = 238\n"
+        /* 0580 */ "const ICON_BOX_MORE_FILL* = 239\n"
+        /* 0581 */ "const ICON_BOX_MINUS* = 240\n"
+        /* 0582 */ "const ICON_BOX_MINUS_FILL* = 241\n"
+        /* 0583 */ "const ICON_UNION* = 242\n"
+        /* 0584 */ "const ICON_INTERSECTION* = 243\n"
+        /* 0585 */ "const ICON_DIFFERENCE* = 244\n"
+        /* 0586 */ "const ICON_SPHERE* = 245\n"
+        /* 0587 */ "const ICON_CYLINDER* = 246\n"
+        /* 0588 */ "const ICON_CONE* = 247\n"
+        /* 0589 */ "const ICON_ELLIPSOID* = 248\n"
+        /* 0590 */ "const ICON_CAPSULE* = 249\n"
+        /* 0591 */ "const ICON_FILETYPE_FONT* = 250\n"
+        /* 0592 */ "const ICON_FILETYPE_3D* = 251\n"
+        /* 0593 */ "const ICON_FILETYPE_CODE_XML* = 252\n"
+        /* 0594 */ "const ICON_FILETYPE_CODE_C* = 253\n"
+        /* 0595 */ "const ICON_FILETYPE_CODE_PYTHON* = 254\n"
+        /* 0596 */ "const ICON_FILETYPE_CODE_JS* = 255\n"
+        /* 0597 */ "const ICON_FILETYPE_ICON* = 256\n"
+
+        // Defines
+        /* 0598 */ "const RAYGUI_VERSION_MAJOR* = 5\n"
+        /* 0599 */ "const RAYGUI_VERSION_MINOR* = 1\n"
+        /* 0600 */ "const RAYGUI_VERSION_PATCH* = 0\n"
+        /* 0601 */ "const RAYGUI_VERSION* = \"5.1-dev\"\n"
+        // Skipped define: RAYGUIAPI
+        // Skipped define: RAYGUI_LOG(...)
+        // Skipped define: GUI_BUTTON_DOWN
+        // Skipped define: GUI_BUTTON_DOWN_ALT
+        // Skipped define: GUI_BUTTON_PRESSED
+        // Skipped define: GUI_BUTTON_PRESSED_MID
+        // Skipped define: GUI_BUTTON_RELEASED
+        // Skipped define: GUI_SCROLL_DELTA
+        // Skipped define: GUI_POINTER_POSITION
+        // Skipped define: GUI_KEY_DOWN(key)
+        // Skipped define: GUI_KEY_PRESSED(key)
+        // Skipped define: GUI_INPUT_KEY
+        /* 0602 */ "const SCROLLBAR_LEFT_SIDE* = 0\n"
+        /* 0603 */ "const SCROLLBAR_RIGHT_SIDE* = 1\n"
+
+        // End of the module.
+        " ";
+
+    return umkaAddModule(umka, "raygui.um", moduleCode);
+}
+
+#endif // RAYLIB_UMKA_RAYGUI
+
 #if defined(RAYLIB_UMKA_REASINGS)
 
 /**
@@ -12020,6 +13527,12 @@ bool umkaAddRaylib(void *umka) {
         return false;
     }
 
+#if defined(RAYLIB_UMKA_RAYGUI)
+    if (!umkaAddRaygui(umka)) {
+        return false;
+    }
+#endif
+
 #if defined(RAYLIB_UMKA_REASINGS)
     if (!umkaAddReasings(umka)) {
         return false;
@@ -13277,7 +14790,7 @@ bool umkaAddRaylib(void *umka) {
         /* 1231 */ "// Insert text in a defined byte position, memory must be MemFree()\n"
         /* 1232 */ "fn TextInsertAlloc*(text: str, insert: str, position: int32): str\n"
         /* 1233 */ "// Join text strings with delimiter\n"
-        /* 1234 */ "fn TextJoin*(textList: ^str, count: int32, delimiter: str): str\n"
+        /* 1234 */ "fn TextJoin*(textList: []str, delimiter: str): str\n"
         /* 1235 */ "// Split text into multiple strings, using MAX_TEXTSPLIT_COUNT static strings\n"
         /* 1236 */ "fn TextSplit*(text: str, delimiter: char): []str\n"
         // Skipping TextAppend

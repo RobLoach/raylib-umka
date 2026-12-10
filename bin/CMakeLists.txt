@@ -1,6 +1,7 @@
 # raylib
 find_package(raylib)
 find_package(umka)
+find_package(raygui)
 
 # raylib-umka
 add_executable(raylib-umka
@@ -9,6 +10,7 @@ add_executable(raylib-umka
 target_link_libraries(raylib-umka PUBLIC
     raylib
     umka
+    raygui
     raylib-umka-h
 )
 
