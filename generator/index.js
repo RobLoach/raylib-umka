@@ -547,6 +547,7 @@ function getEnums(enums) {
 
     for (let enumDetails of enums) {
         output += outputDescription(enumDetails)
+        output += `        /* ${outputLineNumber()} */ "type ${enumDetails.name}* = int32\\n"\n`
         for (let val of enumDetails.values) {
             output += outputDescription(val)
             output += `        /* ${outputLineNumber()} */ "const ${val.name}* = ${val.value}\\n"\n`

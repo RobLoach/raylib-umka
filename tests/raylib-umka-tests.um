@@ -133,6 +133,10 @@ fn main() {
     raylib::UnloadDirectoryFiles(files)
     Assert::True(len(raylib::LoadDroppedFiles()) == 0, "LoadDroppedFiles()")
 
+    // Enums
+    var key: raylib::KeyboardKey = raylib::KEY_A
+    Assert::False(raylib::IsKeyDown(key), "KeyboardKey")
+
     // rlgl
     var version:int = raylib::rlGetVersion()
     Assert::True(version >= 1, "rlGetVersion")
