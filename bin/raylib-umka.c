@@ -3,6 +3,9 @@
 #include "raylib.h"
 #include "umka_api.h"
 
+// Optional modules
+#define RAYLIB_UMKA_REASINGS
+
 #define RAYLIB_UMKA_IMPLEMENTATION
 #include "raylib-umka.h"
 

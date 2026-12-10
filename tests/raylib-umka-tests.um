@@ -1,5 +1,6 @@
 import (
     "raylib.um"
+    "reasings.um"
     "Assert.um"
 )
 
@@ -112,6 +113,12 @@ fn main() {
     raylib::CameraMoveForward(&lookCamera, 2, true)
     Assert::True(lookCamera.position.z == -2 && lookCamera.target.z == -12, "CameraMoveForward()")
     Assert::True(raylib::CAMERA_CULL_DISTANCE_FAR == 4000.0, "CAMERA_CULL_DISTANCE_FAR")
+
+    // reasings
+    Assert::True(reasings::EaseLinearNone(0.5, 0, 10, 1) == 5, "EaseLinearNone()")
+    Assert::True(reasings::EaseQuadIn(0.5, 0, 10, 1) == 2.5, "EaseQuadIn()")
+    Assert::True(reasings::EaseQuadOut(0.5, 0, 10, 1) == 7.5, "EaseQuadOut()")
+    Assert::True(reasings::EaseCubicIn(1, 0, 10, 1) == 10, "EaseCubicIn()")
 
     // Arrays
     var colorsImage: raylib::Image = raylib::GenImageColor(2, 2, raylib::RED)

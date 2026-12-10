@@ -45,7 +45,7 @@ raylib-umka core_basic_window.um
 - [x] raymath
 - [ ] raygui
 - [x] rcamera
-- [ ] reasings
+- [x] reasings
 - [x] rlgl
 
 ## Development
@@ -63,6 +63,35 @@ To integrate the raylib Umka module into your own Umka instance...
 // ...
 
 umkaAddRaylib(umka);
+```
+
+`umkaAddRaylib()` registers the `raylib.um` module, which includes raylib, raymath, rlgl and rcamera.
+
+### Optional Modules
+
+Define the following before including `raylib-umka.h` to also register these modules with `umkaAddRaylib()`:
+
+| Define | Module | Header | Description |
+| ------ | ------ | ------ | ----------- |
+| `RAYLIB_UMKA_REASINGS` | `reasings.um` | [reasings.h](https://github.com/raysan5/raylib/blob/master/examples/shapes/reasings.h) | Easing functions, like `reasings::EaseQuadIn()` |
+
+The headers are included from the include path, or from `RAYLIB_UMKA_REASINGS_H` when defined.
+
+``` c
+#define RAYLIB_UMKA_REASINGS
+#define RAYLIB_UMKA_IMPLEMENTATION
+#include "raylib-umka.h"
+```
+
+``` umka
+import (
+    "raylib.um"
+    "reasings.um"
+)
+
+fn main() {
+    raylib::TraceLog(raylib::LOG_INFO, sprintf("%v", reasings::EaseQuadIn(0.5, 0, 10, 1)))
+}
 ```
 
 Strings returned from raylib are copied into Umka strings, so `UnloadFileText()` and `UnloadUTF8()` do nothing, and the `*Alloc()` text functions do not need `MemFree()`.

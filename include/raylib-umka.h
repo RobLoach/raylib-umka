@@ -42,7 +42,7 @@ extern "C" {
 #endif
 
 /**
- * Adds the raylib module to an Umka instance.
+ * Adds the raylib module to an Umka instance, along with the optional modules that are enabled.
  *
  * @param umka The Umka instance you would like to add the raylib module to.
  *
@@ -84,6 +84,14 @@ bool umkaAddRaylib(void *umka);
 #endif
 #include RAYLIB_UMKA_RCAMERA_H
 
+// reasings.h
+#if defined(RAYLIB_UMKA_REASINGS)
+#ifndef RAYLIB_UMKA_REASINGS_H
+#define RAYLIB_UMKA_REASINGS_H "reasings.h"
+#endif
+#include RAYLIB_UMKA_REASINGS_H
+#endif
+
 // umka_api.h
 #ifndef RAYLIB_UMKA_UMKA_API_H
 #define RAYLIB_UMKA_UMKA_API_H "umka_api.h"
@@ -95,6 +103,27 @@ bool umkaAddRaylib(void *umka);
 #if defined(__cplusplus)
 extern "C" {
 #endif
+
+/**
+ * A function to register to Umka.
+ */
+typedef struct RaylibUmkaFunction {
+    const char *name;
+    UmkaExternFunc func;
+} RaylibUmkaFunction;
+
+/**
+ * Registers the given functions to the Umka instance.
+ */
+static bool umkaAddRaylibFunctions(void *umka, const RaylibUmkaFunction *functions, size_t count) {
+    for (size_t i = 0; i < count; i++) {
+        if (!umkaAddFunc(umka, functions[i].name, functions[i].func)) {
+            TraceLog(LOG_ERROR, "UMKA: Failed to add function %s()", functions[i].name);
+            return false;
+        }
+    }
+    return true;
+}
 
 /**
  * Umka bindings for InitWindow().
@@ -10572,6 +10601,488 @@ void umkaTraceLog(UmkaStackSlot *params, UmkaStackSlot *result) {
     TraceLog(logType, "%s", message);
 }
 
+#if defined(RAYLIB_UMKA_REASINGS)
+
+/**
+ * Umka bindings for EaseLinearNone().
+ *
+ * @see EaseLinearNone()
+ */
+void umkaEaseLinearNone(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseLinearNone(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseLinearIn().
+ *
+ * @see EaseLinearIn()
+ */
+void umkaEaseLinearIn(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseLinearIn(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseLinearOut().
+ *
+ * @see EaseLinearOut()
+ */
+void umkaEaseLinearOut(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseLinearOut(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseLinearInOut().
+ *
+ * @see EaseLinearInOut()
+ */
+void umkaEaseLinearInOut(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseLinearInOut(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseSineIn().
+ *
+ * @see EaseSineIn()
+ */
+void umkaEaseSineIn(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseSineIn(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseSineOut().
+ *
+ * @see EaseSineOut()
+ */
+void umkaEaseSineOut(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseSineOut(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseSineInOut().
+ *
+ * @see EaseSineInOut()
+ */
+void umkaEaseSineInOut(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseSineInOut(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseCircIn().
+ *
+ * @see EaseCircIn()
+ */
+void umkaEaseCircIn(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseCircIn(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseCircOut().
+ *
+ * @see EaseCircOut()
+ */
+void umkaEaseCircOut(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseCircOut(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseCircInOut().
+ *
+ * @see EaseCircInOut()
+ */
+void umkaEaseCircInOut(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseCircInOut(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseCubicIn().
+ *
+ * @see EaseCubicIn()
+ */
+void umkaEaseCubicIn(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseCubicIn(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseCubicOut().
+ *
+ * @see EaseCubicOut()
+ */
+void umkaEaseCubicOut(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseCubicOut(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseCubicInOut().
+ *
+ * @see EaseCubicInOut()
+ */
+void umkaEaseCubicInOut(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseCubicInOut(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseQuadIn().
+ *
+ * @see EaseQuadIn()
+ */
+void umkaEaseQuadIn(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseQuadIn(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseQuadOut().
+ *
+ * @see EaseQuadOut()
+ */
+void umkaEaseQuadOut(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseQuadOut(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseQuadInOut().
+ *
+ * @see EaseQuadInOut()
+ */
+void umkaEaseQuadInOut(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseQuadInOut(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseExpoIn().
+ *
+ * @see EaseExpoIn()
+ */
+void umkaEaseExpoIn(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseExpoIn(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseExpoOut().
+ *
+ * @see EaseExpoOut()
+ */
+void umkaEaseExpoOut(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseExpoOut(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseExpoInOut().
+ *
+ * @see EaseExpoInOut()
+ */
+void umkaEaseExpoInOut(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseExpoInOut(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseBackIn().
+ *
+ * @see EaseBackIn()
+ */
+void umkaEaseBackIn(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseBackIn(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseBackOut().
+ *
+ * @see EaseBackOut()
+ */
+void umkaEaseBackOut(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseBackOut(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseBackInOut().
+ *
+ * @see EaseBackInOut()
+ */
+void umkaEaseBackInOut(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseBackInOut(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseBounceOut().
+ *
+ * @see EaseBounceOut()
+ */
+void umkaEaseBounceOut(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseBounceOut(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseBounceIn().
+ *
+ * @see EaseBounceIn()
+ */
+void umkaEaseBounceIn(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseBounceIn(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseBounceInOut().
+ *
+ * @see EaseBounceInOut()
+ */
+void umkaEaseBounceInOut(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseBounceInOut(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseElasticIn().
+ *
+ * @see EaseElasticIn()
+ */
+void umkaEaseElasticIn(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseElasticIn(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseElasticOut().
+ *
+ * @see EaseElasticOut()
+ */
+void umkaEaseElasticOut(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseElasticOut(t, b, c, d);
+}
+
+/**
+ * Umka bindings for EaseElasticInOut().
+ *
+ * @see EaseElasticInOut()
+ */
+void umkaEaseElasticInOut(UmkaStackSlot *params, UmkaStackSlot *result) {
+    float t = umkaGetParam(params, 0)->real32Val;
+    float b = umkaGetParam(params, 1)->real32Val;
+    float c = umkaGetParam(params, 2)->real32Val;
+    float d = umkaGetParam(params, 3)->real32Val;
+    umkaGetResult(params, result)->realVal = EaseElasticInOut(t, b, c, d);
+}
+
+/**
+ * Adds the reasings module to the given Umka instance.
+ *
+ * @param umka The Umka environment to add the reasings module to.
+ *
+ * @return TRUE when the reasings module is successfully added, FALSE otherwise.
+ */
+static bool umkaAddReasings(void *umka) {
+    static const RaylibUmkaFunction functions[] = {
+        {"EaseLinearNone", &umkaEaseLinearNone},
+        {"EaseLinearIn", &umkaEaseLinearIn},
+        {"EaseLinearOut", &umkaEaseLinearOut},
+        {"EaseLinearInOut", &umkaEaseLinearInOut},
+        {"EaseSineIn", &umkaEaseSineIn},
+        {"EaseSineOut", &umkaEaseSineOut},
+        {"EaseSineInOut", &umkaEaseSineInOut},
+        {"EaseCircIn", &umkaEaseCircIn},
+        {"EaseCircOut", &umkaEaseCircOut},
+        {"EaseCircInOut", &umkaEaseCircInOut},
+        {"EaseCubicIn", &umkaEaseCubicIn},
+        {"EaseCubicOut", &umkaEaseCubicOut},
+        {"EaseCubicInOut", &umkaEaseCubicInOut},
+        {"EaseQuadIn", &umkaEaseQuadIn},
+        {"EaseQuadOut", &umkaEaseQuadOut},
+        {"EaseQuadInOut", &umkaEaseQuadInOut},
+        {"EaseExpoIn", &umkaEaseExpoIn},
+        {"EaseExpoOut", &umkaEaseExpoOut},
+        {"EaseExpoInOut", &umkaEaseExpoInOut},
+        {"EaseBackIn", &umkaEaseBackIn},
+        {"EaseBackOut", &umkaEaseBackOut},
+        {"EaseBackInOut", &umkaEaseBackInOut},
+        {"EaseBounceOut", &umkaEaseBounceOut},
+        {"EaseBounceIn", &umkaEaseBounceIn},
+        {"EaseBounceInOut", &umkaEaseBounceInOut},
+        {"EaseElasticIn", &umkaEaseElasticIn},
+        {"EaseElasticOut", &umkaEaseElasticOut},
+        {"EaseElasticInOut", &umkaEaseElasticInOut},
+    };
+
+    if (!umkaAddRaylibFunctions(umka, functions, sizeof(functions) / sizeof(functions[0]))) {
+        return false;
+    }
+
+    /**
+     * The code for the reasings umka module.
+     */
+    const char* moduleCode =
+        // Function Declarations
+        /* 0001 */ "// Ease: Linear\n"
+        /* 0002 */ "fn EaseLinearNone*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0003 */ "// Ease: Linear In\n"
+        /* 0004 */ "fn EaseLinearIn*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0005 */ "// Ease: Linear Out\n"
+        /* 0006 */ "fn EaseLinearOut*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0007 */ "// Ease: Linear In Out\n"
+        /* 0008 */ "fn EaseLinearInOut*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0009 */ "// Ease: Sine In\n"
+        /* 0010 */ "fn EaseSineIn*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0011 */ "// Ease: Sine Out\n"
+        /* 0012 */ "fn EaseSineOut*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0013 */ "// Ease: Sine Out\n"
+        /* 0014 */ "fn EaseSineInOut*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0015 */ "// Ease: Circular In\n"
+        /* 0016 */ "fn EaseCircIn*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0017 */ "// Ease: Circular Out\n"
+        /* 0018 */ "fn EaseCircOut*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0019 */ "// Ease: Circular In Out\n"
+        /* 0020 */ "fn EaseCircInOut*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0021 */ "// Ease: Cubic In\n"
+        /* 0022 */ "fn EaseCubicIn*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0023 */ "// Ease: Cubic Out\n"
+        /* 0024 */ "fn EaseCubicOut*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0025 */ "// Ease: Cubic In Out\n"
+        /* 0026 */ "fn EaseCubicInOut*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0027 */ "// Ease: Quadratic In\n"
+        /* 0028 */ "fn EaseQuadIn*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0029 */ "// Ease: Quadratic Out\n"
+        /* 0030 */ "fn EaseQuadOut*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0031 */ "// Ease: Quadratic In Out\n"
+        /* 0032 */ "fn EaseQuadInOut*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0033 */ "// Ease: Exponential In\n"
+        /* 0034 */ "fn EaseExpoIn*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0035 */ "// Ease: Exponential Out\n"
+        /* 0036 */ "fn EaseExpoOut*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0037 */ "// Ease: Exponential In Out\n"
+        /* 0038 */ "fn EaseExpoInOut*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0039 */ "// Ease: Back In\n"
+        /* 0040 */ "fn EaseBackIn*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0041 */ "// Ease: Back Out\n"
+        /* 0042 */ "fn EaseBackOut*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0043 */ "// Ease: Back In Out\n"
+        /* 0044 */ "fn EaseBackInOut*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0045 */ "// Ease: Bounce Out\n"
+        /* 0046 */ "fn EaseBounceOut*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0047 */ "// Ease: Bounce In\n"
+        /* 0048 */ "fn EaseBounceIn*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0049 */ "// Ease: Bounce In Out\n"
+        /* 0050 */ "fn EaseBounceInOut*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0051 */ "// Ease: Elastic In\n"
+        /* 0052 */ "fn EaseElasticIn*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0053 */ "// Ease: Elastic Out\n"
+        /* 0054 */ "fn EaseElasticOut*(t: real32, b: real32, c: real32, d: real32): real32\n"
+        /* 0055 */ "// Ease: Elastic In Out\n"
+        /* 0056 */ "fn EaseElasticInOut*(t: real32, b: real32, c: real32, d: real32): real32\n"
+
+        // Defines
+        // Skipped define: EASEDEF
+
+        // End of the module.
+        " ";
+
+    return umkaAddModule(umka, "reasings.um", moduleCode);
+}
+
+#endif // RAYLIB_UMKA_REASINGS
+
 /**
  * Adds the raylib module to the given Umka instance.
  *
@@ -10580,10 +11091,7 @@ void umkaTraceLog(UmkaStackSlot *params, UmkaStackSlot *result) {
  * @return TRUE when the raylib module is successfully added, FALSE otherwise.
  */
 bool umkaAddRaylib(void *umka) {
-    static const struct {
-        const char *name;
-        UmkaExternFunc func;
-    } functions[] = {
+    static const RaylibUmkaFunction functions[] = {
         // TraceLog() -- Manually implemented.
         {"TraceLog", &umkaTraceLog},
         {"InitWindow", &umkaInitWindow},
@@ -11508,12 +12016,15 @@ bool umkaAddRaylib(void *umka) {
         {"GetCameraProjectionMatrix", &umkaGetCameraProjectionMatrix},
     };
 
-    for (size_t i = 0; i < sizeof(functions) / sizeof(functions[0]); i++) {
-        if (!umkaAddFunc(umka, functions[i].name, functions[i].func)) {
-            TraceLog(LOG_ERROR, "UMKA: Failed to add function %s()", functions[i].name);
-            return false;
-        }
+    if (!umkaAddRaylibFunctions(umka, functions, sizeof(functions) / sizeof(functions[0]))) {
+        return false;
     }
+
+#if defined(RAYLIB_UMKA_REASINGS)
+    if (!umkaAddReasings(umka)) {
+        return false;
+    }
+#endif
 
     /**
      * The code for the raylib umka module.

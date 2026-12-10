@@ -6,22 +6,40 @@ const fs = require('fs')
 const outputFile = path.join(__dirname, '..', 'include', 'raylib-umka.h')
 
 /**
- * Retrieves the given API items across all the raylib modules, without duplicates.
+ * The Umka modules to generate, along with the raylib APIs they bind.
+ *
+ * name: The Umka module name, registered as "<name>.um".
+ * apis: The @raylib/api APIs bound within the module.
+ * define: The define that opts into the module at compile time, when it is optional.
+ * header: The default header to include for the module, when it is optional.
+ */
+const modules = [
+    { name: 'raylib', apis: ['raylib', 'raymath', 'rlgl', 'rcamera'] },
+    { name: 'reasings', apis: ['reasings'], define: 'RAYLIB_UMKA_REASINGS', header: 'reasings.h' },
+]
+
+/**
+ * Collects the API items of each module, skipping the ones an earlier module already declares.
+ */
+const apiKeys = ['functions', 'structs', 'aliases', 'callbacks', 'enums', 'defines']
+for (let key of apiKeys) {
+    let names = []
+    for (let module of modules) {
+        module[key] = module.apis.flatMap(api => raylib[api][key]).filter(item => {
+            if (names.includes(item.name)) {
+                return false
+            }
+            names.push(item.name)
+            return true
+        })
+    }
+}
+
+/**
+ * Retrieves the given API items across all modules.
  */
 function getAll(key) {
-    let names = []
-    return [
-        ...raylib.raylib[key],
-        ...raylib.raymath[key],
-        ...raylib.rlgl[key],
-        ...raylib.rcamera[key]
-    ].filter(item => {
-        if (names.includes(item.name)) {
-            return false
-        }
-        names.push(item.name)
-        return true
-    })
+    return modules.flatMap(module => module[key])
 }
 
 const allFunctions = getAll('functions')
@@ -30,6 +48,21 @@ const allAliases = getAll('aliases')
 const allCallbacks = getAll('callbacks')
 const allEnums = getAll('enums')
 const allDefines = getAll('defines')
+
+/**
+ * Retrieves the name of the module declaring the given struct, alias or callback type.
+ */
+function getTypeModule(type) {
+    const module = modules.find(module => ['structs', 'aliases', 'callbacks'].some(key => module[key].some(item => item.name == type)))
+    return module ? module.name : null
+}
+
+/**
+ * Capitalizes the first letter of the given name.
+ */
+function capitalize(name) {
+    return name.charAt(0).toUpperCase() + name.slice(1)
+}
 
 /**
  * Translates raylib parameters into umka values.
@@ -323,7 +356,6 @@ void umka${func.name}(UmkaStackSlot *params, UmkaStackSlot *result) {\n`
     return output
 }
 
-const functionsImplementations = getFunctionImplementations(allFunctions)
 
 /**
  * Writes the table of functions to register to Umka.
@@ -337,14 +369,13 @@ function getFuncCalls(functions) {
     }
     return output
 }
-const umkaAddFuncCalls = getFuncCalls(allFunctions)
 
 /**
- * Translates a raylib type over to an Umka type.
+ * Translates a raylib type over to an Umka type, as referenced from within the given module.
  */
-function raylibTypeToUmka(type) {
+function raylibTypeToUmka(type, moduleName = 'raylib') {
     if (type.startsWith('const ')) {
-        return raylibTypeToUmka(type.substring(6))
+        return raylibTypeToUmka(type.substring(6), moduleName)
     }
 
     switch (type) {
@@ -376,21 +407,22 @@ function raylibTypeToUmka(type) {
 
     const array = type.match(/^(.+)\[(\d+)\]$/)
     if (array) {
-        return `[${array[2]}]${raylibTypeToUmka(array[1])}`
+        return `[${array[2]}]${raylibTypeToUmka(array[1], moduleName)}`
     }
 
     if (type.endsWith('*')) {
-        return '^' + raylibTypeToUmka(type.slice(0, -1).trim())
+        return '^' + raylibTypeToUmka(type.slice(0, -1).trim(), moduleName)
     }
 
     // Aliases resolve to their base type, as Umka treats declared types as distinct.
     const alias = allAliases.find(alias => alias.name == type)
     if (alias) {
-        return raylibTypeToUmka(alias.type)
+        return raylibTypeToUmka(alias.type, moduleName)
     }
 
     if (getIsRaylibStruct(type) || allCallbacks.some(callback => callback.name == type)) {
-        return type
+        const typeModule = getTypeModule(type)
+        return typeModule == moduleName ? type : `${typeModule}::${type}`
     }
 
     throw new Error(`Unknown type ${type}`)
@@ -407,10 +439,6 @@ const structureBlackList = [
     'rlRenderBatch'
 ]
 
-/**
- * Get the structure code.
- */
-const structures = getStructures(allStructs)
 
 const callbacksBlacklist = [
     'TraceLogCallback',
@@ -420,7 +448,11 @@ const callbacksBlacklist = [
     // 'SaveFileTextCallback',
     // 'AudioCallback'
 ]
-function getCallbacks(callbacks) {
+function getCallbacks(module) {
+    const callbacks = module.callbacks
+    if (callbacks.length == 0) {
+        return ''
+    }
     let output = `        /* ${outputLineNumber()} */ "type (\\n"\n`
 
     for (let callback of callbacks) {
@@ -431,19 +463,18 @@ function getCallbacks(callbacks) {
         let params = []
 
         for (let param of callback.params) {
-            params.push(`${getCleanName(param.name)}: ${raylibTypeToUmka(param.type)}`)
+            params.push(`${getCleanName(param.name)}: ${raylibTypeToUmka(param.type, module.name)}`)
         }
-        let returnType = raylibTypeToUmka(callback.returnType)
+        let returnType = raylibTypeToUmka(callback.returnType, module.name)
         returnType = returnType == 'void' ? '' : ': ' + returnType
         output += outputDescription(callback, '    ')
         output += `        /* ${outputLineNumber()} */ "    ${callback.name} = fn(${params.join(', ')})${returnType}\\n"\n`
     }
 
-    output += `        /* ${outputLineNumber()} */ ")\\n"`
-    return output;
+    output += `        /* ${outputLineNumber()} */ ")\\n"\n`
+    return output
 }
 
-const callbacks = getCallbacks(allCallbacks)
 
 /**
  * Renames identifiers that clash with Umka keywords.
@@ -459,9 +490,9 @@ function getCleanName(name) {
 /**
  * Builds the module declarations for the module.
  */
-function getModuleFunctionDeclarations(functions) {
+function getModuleFunctionDeclarations(module) {
     let output = ''
-    for (let func of functions) {
+    for (let func of module.functions) {
         // Blacklist
         if (functionBlackList.includes(func.name)) {
             output += `        // Skipping ${func.name}\n`
@@ -471,19 +502,19 @@ function getModuleFunctionDeclarations(functions) {
         let paramList = []
         for (let [index, param] of getUmkaParams(func).entries()) {
             let paramName = getCleanName(param.name)
-            let paramType = raylibTypeToUmka(param.type)
+            let paramType = raylibTypeToUmka(param.type, module.name)
             if (index == 0 && func.name in arrayParamFunctions) {
-                paramType = '[]' + raylibTypeToUmka(getArrayParamElementType(func))
+                paramType = '[]' + raylibTypeToUmka(getArrayParamElementType(func), module.name)
             }
             paramList.push(`${paramName}: ${paramType}`)
         }
 
         let returnType = ''
         if (arrayFunctions[func.name]) {
-            returnType = `: []${raylibTypeToUmka(getArrayElementType(func))}`
+            returnType = `: []${raylibTypeToUmka(getArrayElementType(func), module.name)}`
         }
         else if (func.returnType && func.returnType != 'void') {
-            returnType = `: ${raylibTypeToUmka(func.returnType)}`
+            returnType = `: ${raylibTypeToUmka(func.returnType, module.name)}`
         }
 
         output += outputDescription(func)
@@ -491,7 +522,6 @@ function getModuleFunctionDeclarations(functions) {
     }
     return output
 }
-const moduleFunctionDeclarations = getModuleFunctionDeclarations(allFunctions)
 
 /**
  * Increases the line number and outputs it in a clean format
@@ -514,10 +544,13 @@ function outputDescription(item, indent = '') {
 /**
  * Translates all structs into a valid Umka code.
  */
-function getStructures(structs) {
+function getStructures(module) {
+    if (module.structs.length == 0 && module.aliases.length == 0) {
+        return ''
+    }
     let output = `        /* ${outputLineNumber()} */ "type (\\n"\n`
 
-    for (let struct of structs) {
+    for (let struct of module.structs) {
         if (structureBlackList.includes(struct.name)) {
             continue
         }
@@ -526,17 +559,17 @@ function getStructures(structs) {
         output += `        /* ${outputLineNumber()} */ "  ${struct.name}* = struct {\\n"\n`
         for (let field of struct.fields) {
             const cleanFieldName = getCleanName(field.name)
-            output += `        /* ${outputLineNumber()} */ "    ${cleanFieldName}: ${raylibTypeToUmka(field.type)}\\n"\n`
+            output += `        /* ${outputLineNumber()} */ "    ${cleanFieldName}: ${raylibTypeToUmka(field.type, module.name)}\\n"\n`
         }
         output += `        /* ${outputLineNumber()} */ "  }\\n"\n`
     }
 
-    for (let alias of allAliases) {
+    for (let alias of module.aliases) {
         output += outputDescription(alias, '  ')
-        output += `        /* ${outputLineNumber()} */ "  ${alias.name}* = ${raylibTypeToUmka(alias.type)}\\n"\n`
+        output += `        /* ${outputLineNumber()} */ "  ${alias.name}* = ${raylibTypeToUmka(alias.type, module.name)}\\n"\n`
     }
 
-    output += `        /* ${outputLineNumber()} */ ")\\n"`
+    output += `        /* ${outputLineNumber()} */ ")\\n"\n`
     return output
 }
 
@@ -556,14 +589,13 @@ function getEnums(enums) {
     }
     return output
 }
-const enums = getEnums(allEnums)
 
 // Blacklist of defines
 const definesBlackList = []
 
-function getDefines(defines) {
+function getDefines(module) {
     let output = ''
-    for (let define of defines) {
+    for (let define of module.defines) {
         // Blacklist
         if (definesBlackList.includes(define.name)) {
             continue
@@ -577,7 +609,7 @@ function getDefines(defines) {
         let value = null
         switch (define.type) {
             case 'COLOR':
-                value = define.value.replace('CLITERAL(Color)', 'Color')
+                value = define.value.replace('CLITERAL(Color)', raylibTypeToUmka('Color', module.name))
                 break
             case 'STRING':
                 value = `\\"${define.value}\\"`
@@ -620,7 +652,118 @@ const knownConstants = [
     ...allEnums.flatMap(e => e.values.map(v => v.name)),
     ...allDefines.map(d => d.name)
 ]
-const defines = getDefines(allDefines)
+
+/**
+ * Builds the Umka source code of the given module, as C string literals.
+ */
+function getModuleCode(module, importRaylib = false) {
+    lineNumber = 1
+    let output = ''
+    if (importRaylib) {
+        output += `        /* ${outputLineNumber()} */ "import \\"raylib.um\\"\\n"\n`
+    }
+    const structures = getStructures(module)
+    if (structures) {
+        output += `        // Structures\n${structures}\n`
+    }
+    const callbacks = getCallbacks(module)
+    if (callbacks) {
+        output += `        // Callbacks\n${callbacks}\n`
+    }
+    output += `        // Function Declarations\n${getModuleFunctionDeclarations(module)}\n`
+    const enums = getEnums(module.enums)
+    if (enums) {
+        output += `        // Enums\n${enums}\n`
+    }
+    const defines = getDefines(module)
+    if (defines) {
+        output += `        // Defines\n${defines}\n`
+    }
+    if (module.name == 'raylib') {
+        output += `        // Custom functions\n        "fn TraceLog*(errorType: int , message: str)\\n"\n\n`
+    }
+    // Modules referring to raylib types need to import it.
+    if (!importRaylib && output.includes('raylib::')) {
+        return getModuleCode(module, true)
+    }
+    return output
+}
+
+/**
+ * Builds the function that adds the given module to an Umka instance.
+ */
+function getModuleAddFunction(module) {
+    const isRaylib = module.name == 'raylib'
+    let output = `/**
+ * Adds the ${module.name} module to the given Umka instance.
+ *
+ * @param umka The Umka environment to add the ${module.name} module to.
+ *
+ * @return TRUE when the ${module.name} module is successfully added, FALSE otherwise.
+ */
+${isRaylib ? '' : 'static '}bool umkaAdd${capitalize(module.name)}(void *umka) {
+    static const RaylibUmkaFunction functions[] = {
+${isRaylib ? '        // TraceLog() -- Manually implemented.\n        {"TraceLog", &umkaTraceLog},\n' : ''}${getFuncCalls(module.functions)}    };
+
+    if (!umkaAddRaylibFunctions(umka, functions, sizeof(functions) / sizeof(functions[0]))) {
+        return false;
+    }
+`
+    if (isRaylib) {
+        for (let extra of modules.slice(1)) {
+            output += `
+#if defined(${extra.define})
+    if (!umkaAdd${capitalize(extra.name)}(umka)) {
+        return false;
+    }
+#endif
+`
+        }
+    }
+    output += `
+    /**
+     * The code for the ${module.name} umka module.
+     */
+    const char* moduleCode =
+${getModuleCode(module)}        // End of the module.
+        " ";
+
+    return umkaAddModule(umka, "${module.name}.um", moduleCode);
+}
+`
+    return output
+}
+
+/**
+ * Builds the header include of an optional module, which is only included when its define is set.
+ */
+function getOptionalModuleInclude(module) {
+    const headerDefine = `${module.define}_H`
+    return `// ${module.header}
+#if defined(${module.define})
+#ifndef ${headerDefine}
+#define ${headerDefine} "${module.header}"
+#endif
+#include ${headerDefine}
+#endif
+
+`
+}
+
+/**
+ * Builds the implementation of an optional module, which is only compiled when its define is set.
+ */
+function getOptionalModule(module) {
+    return `#if defined(${module.define})
+
+${getFunctionImplementations(module.functions)}${getModuleAddFunction(module)}
+#endif // ${module.define}
+
+`
+}
+
+const raylibModule = modules[0]
+const optionalModules = modules.slice(1)
 
 const pkg = require('../package.json')
 let code =
@@ -668,7 +811,7 @@ extern "C" {
 #endif
 
 /**
- * Adds the raylib module to an Umka instance.
+ * Adds the raylib module to an Umka instance, along with the optional modules that are enabled.
  *
  * @param umka The Umka instance you would like to add the raylib module to.
  *
@@ -710,7 +853,7 @@ bool umkaAddRaylib(void *umka);
 #endif
 #include RAYLIB_UMKA_RCAMERA_H
 
-// umka_api.h
+${optionalModules.map(getOptionalModuleInclude).join('')}// umka_api.h
 #ifndef RAYLIB_UMKA_UMKA_API_H
 #define RAYLIB_UMKA_UMKA_API_H "umka_api.h"
 #endif
@@ -722,7 +865,28 @@ bool umkaAddRaylib(void *umka);
 extern "C" {
 #endif
 
-${functionsImplementations}
+/**
+ * A function to register to Umka.
+ */
+typedef struct RaylibUmkaFunction {
+    const char *name;
+    UmkaExternFunc func;
+} RaylibUmkaFunction;
+
+/**
+ * Registers the given functions to the Umka instance.
+ */
+static bool umkaAddRaylibFunctions(void *umka, const RaylibUmkaFunction *functions, size_t count) {
+    for (size_t i = 0; i < count; i++) {
+        if (!umkaAddFunc(umka, functions[i].name, functions[i].func)) {
+            TraceLog(LOG_ERROR, "UMKA: Failed to add function %s()", functions[i].name);
+            return false;
+        }
+    }
+    return true;
+}
+
+${getFunctionImplementations(raylibModule.functions)}
 /**
  * Umka implementation for TraceLog(). This is manually implemented.
  *
@@ -734,54 +898,7 @@ void umkaTraceLog(UmkaStackSlot *params, UmkaStackSlot *result) {
     TraceLog(logType, "%s", message);
 }
 
-/**
- * Adds the raylib module to the given Umka instance.
- *
- * @param umka The Umka environment to add the raylib module to.
- *
- * @return TRUE when the raylib module is successfully added, FALSE otherwise.
- */
-bool umkaAddRaylib(void *umka) {
-    static const struct {
-        const char *name;
-        UmkaExternFunc func;
-    } functions[] = {
-        // TraceLog() -- Manually implemented.
-        {"TraceLog", &umkaTraceLog},
-${umkaAddFuncCalls}    };
-
-    for (size_t i = 0; i < sizeof(functions) / sizeof(functions[0]); i++) {
-        if (!umkaAddFunc(umka, functions[i].name, functions[i].func)) {
-            TraceLog(LOG_ERROR, "UMKA: Failed to add function %s()", functions[i].name);
-            return false;
-        }
-    }
-
-    /**
-     * The code for the raylib umka module.
-     */
-    const char* moduleCode =
-        // Structures
-${structures}
-
-        // Callbacks
-${callbacks}
-
-        // Function Declarations
-${moduleFunctionDeclarations}
-        // Enums
-${enums}
-        // Defines
-${defines}
-        // Custom functions
-        "fn TraceLog*(errorType: int , message: str)\\n"
-
-        // End of the module.
-        " ";
-
-    return umkaAddModule(umka, "raylib.um", moduleCode);
-}
-
+${optionalModules.map(getOptionalModule).join('')}${getModuleAddFunction(raylibModule)}
 #if defined(__cplusplus)
 }
 #endif
@@ -796,6 +913,7 @@ if (require.main === module) {
 
 module.exports = {
     code,
+    modules,
     allFunctions,
     allStructs,
     allCallbacks,

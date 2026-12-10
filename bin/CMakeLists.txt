@@ -12,6 +12,11 @@ target_link_libraries(raylib-umka PUBLIC
     raylib-umka-h
 )
 
+# reasings.h is shipped within raylib's examples.
+target_include_directories(raylib-umka PRIVATE
+    ${raylib_SOURCE_DIR}/examples/shapes
+)
+
 # Web Configurations
 if ("${PLATFORM}" STREQUAL "Web")
     # Embed the examples into /examples for the playground's example picker.
