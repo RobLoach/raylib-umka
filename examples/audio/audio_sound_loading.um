@@ -1,0 +1,74 @@
+/*******************************************************************************************
+*
+*   raylib-umka [audio] example - sound loading
+*
+*   Resources sound.wav (@raysan5) and target.ogg (@emegeme) are licensed under CC0
+*
+*   Example originally created with raylib 1.1, last time updated with raylib 3.5
+*
+*   Example licensed under an unmodified zlib/libpng license, which is an OSI-certified,
+*   BSD-like license that allows static linking with closed source software
+*
+*   Copyright (c) 2014-2025 Ramon Santamaria (@raysan5), Rob Loach (@RobLoach)
+*
+*******************************************************************************************/
+
+import "raylib.um"
+
+const screenWidth = 800
+const screenHeight = 450
+
+var fxWav:raylib::Sound
+var fxOgg:raylib::Sound
+
+//------------------------------------------------------------------------------------
+// Program main entry point
+//------------------------------------------------------------------------------------
+fn init() {
+    // Initialization
+    //--------------------------------------------------------------------------------------
+    raylib::InitWindow(screenWidth, screenHeight, "raylib-umka [audio] example - sound loading")
+
+    raylib::InitAudioDevice()      // Initialize audio device
+
+    fxWav = raylib::LoadSound("resources/sound.wav")         // Load WAV audio file
+    fxOgg = raylib::LoadSound("resources/target.ogg")        // Load OGG audio file
+
+    raylib::SetTargetFPS(60)               // Set our game to run at 60 frames-per-second
+    //--------------------------------------------------------------------------------------
+}
+
+// Main game loop
+fn update() {
+    // Update
+    //----------------------------------------------------------------------------------
+    if raylib::IsKeyPressed(raylib::KEY_SPACE) { raylib::PlaySound(fxWav) }      // Play WAV sound
+    if raylib::IsKeyPressed(raylib::KEY_ENTER) { raylib::PlaySound(fxOgg) }      // Play OGG sound
+    //----------------------------------------------------------------------------------
+
+    // Draw
+    //----------------------------------------------------------------------------------
+    raylib::BeginDrawing()
+
+        raylib::ClearBackground(raylib::RAYWHITE)
+
+        raylib::DrawText("Press SPACE to PLAY the WAV sound!", 200, 180, 20, raylib::LIGHTGRAY)
+        raylib::DrawText("Press ENTER to PLAY the OGG sound!", 200, 220, 20, raylib::LIGHTGRAY)
+
+    raylib::EndDrawing()
+    //----------------------------------------------------------------------------------
+}
+
+fn close() {
+    // De-Initialization
+    //--------------------------------------------------------------------------------------
+    raylib::UnloadSound(fxWav)     // Unload sound data
+    raylib::UnloadSound(fxOgg)     // Unload sound data
+
+    raylib::CloseAudioDevice()     // Close audio device
+
+    raylib::CloseWindow()          // Close window and OpenGL context
+    //--------------------------------------------------------------------------------------
+}
+
+fn main() {}
