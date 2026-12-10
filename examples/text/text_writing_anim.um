@@ -1,0 +1,72 @@
+/*******************************************************************************************
+*
+*   raylib-umka [text] example - writing anim
+*
+*   Example originally created with raylib 1.4, last time updated with raylib 1.4
+*
+*   Example licensed under an unmodified zlib/libpng license, which is an OSI-certified,
+*   BSD-like license that allows static linking with closed source software
+*
+*   Copyright (c) 2016-2025 Ramon Santamaria (@raysan5), Rob Loach (@RobLoach)
+*
+*******************************************************************************************/
+
+import "raylib.um"
+
+const screenWidth = 800
+const screenHeight = 450
+
+const message = "This sample illustrates a text writing\nanimation effect! Check it out! ;)"
+
+var framesCounter:int
+
+//------------------------------------------------------------------------------------
+// Program main entry point
+//------------------------------------------------------------------------------------
+fn init() {
+    // Initialization
+    //--------------------------------------------------------------------------------------
+    raylib::InitWindow(screenWidth, screenHeight, "raylib-umka [text] example - writing anim")
+
+    framesCounter = 0
+
+    raylib::SetTargetFPS(60)               // Set our game to run at 60 frames-per-second
+    //--------------------------------------------------------------------------------------
+}
+
+// Main game loop
+fn update() {
+    // Update
+    //----------------------------------------------------------------------------------
+    if raylib::IsKeyDown(raylib::KEY_SPACE) {
+        framesCounter += 8
+    } else {
+        framesCounter++
+    }
+
+    if raylib::IsKeyPressed(raylib::KEY_ENTER) { framesCounter = 0 }
+    //----------------------------------------------------------------------------------
+
+    // Draw
+    //----------------------------------------------------------------------------------
+    raylib::BeginDrawing()
+
+        raylib::ClearBackground(raylib::RAYWHITE)
+
+        raylib::DrawText(raylib::TextSubtext(message, 0, framesCounter/10), 210, 160, 20, raylib::MAROON)
+
+        raylib::DrawText("PRESS [ENTER] to RESTART!", 240, 260, 20, raylib::LIGHTGRAY)
+        raylib::DrawText("HOLD [SPACE] to SPEED UP!", 239, 300, 20, raylib::LIGHTGRAY)
+
+    raylib::EndDrawing()
+    //----------------------------------------------------------------------------------
+}
+
+fn close() {
+    // De-Initialization
+    //--------------------------------------------------------------------------------------
+    raylib::CloseWindow()        // Close window and OpenGL context
+    //--------------------------------------------------------------------------------------
+}
+
+fn main() {}
