@@ -87,6 +87,17 @@ fn main() {
     Assert::True(raylib::RL_TRIANGLES == 4, "RL_TRIANGLES")
     Assert::True(raylib::RL_CULL_DISTANCE_FAR == 4000.0, "RL_CULL_DISTANCE_FAR")
 
+    // Aliases
+    var camera: raylib::Camera = raylib::Camera{fovy: 45, projection: raylib::CAMERA_PERSPECTIVE}
+    Assert::True(camera.fovy == 45, "Camera")
+    var image: raylib::Image = raylib::GenImageColor(2, 2, raylib::RED)
+    var texture: raylib::Texture2D = raylib::Texture2D(raylib::LoadTextureFromImage(image))
+    raylib::UnloadImage(image)
+    Assert::True(texture.width == 2, "Texture2D")
+    raylib::UnloadTexture(raylib::Texture(texture))
+    var rotation: raylib::Quaternion = raylib::Quaternion(raylib::QuaternionIdentity())
+    Assert::True(rotation.w == 1, "Quaternion")
+
     // rlgl
     var version:int = raylib::rlGetVersion()
     Assert::True(version >= 1, "rlGetVersion")

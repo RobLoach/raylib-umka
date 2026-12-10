@@ -284,15 +284,6 @@ function raylibTypeToUmka(type) {
             return 'str'
         case 'float *':
             return '^real32'
-        case 'Camera':
-            return 'Camera3D'
-        case 'Texture2D':
-        case 'TextureCubemap':
-            return 'Texture'
-        case 'ModelAnimPose':
-            return '^Transform'
-        case 'RenderTexture2D':
-            return 'RenderTexture'
         case 'rAudioBuffer *':
         case 'rAudioProcessor *':
             return '^void'
@@ -333,8 +324,6 @@ function raylibTypeToUmka(type) {
             return '^void'
         case 'char[32]':
             return '[32]char'
-        case 'Quaternion':
-            return 'Vector4'
         case 'Rectangle *':
             return '^Rectangle'
         case 'Matrix[2]':
@@ -345,7 +334,31 @@ function raylibTypeToUmka(type) {
         return '^' + raylibTypeToUmka(type.replace(' *', ''))
     }
 
+    // Aliases resolve to their base type, as Umka treats declared types as distinct.
+    const alias = getAllAliases().find(alias => alias.name == type)
+    if (alias) {
+        return raylibTypeToUmka(alias.type)
+    }
+
     return `${type}`
+}
+
+/**
+ * Retrieve all type aliases across all the raylib modules.
+ */
+function getAllAliases() {
+    let names = []
+    return [
+        ...raylib.raylib.aliases,
+        ...raylib.raymath.aliases,
+        ...raylib.rlgl.aliases
+    ].filter(alias => {
+        if (names.includes(alias.name)) {
+            return false
+        }
+        names.push(alias.name)
+        return true
+    })
 }
 
 // Track the line number for the module code.
@@ -512,6 +525,10 @@ function getStructures(structs) {
             output += `        /* ${outputLineNumber()} */ "    ${cleanFieldName}: ${raylibTypeToUmka(field.type)}\\n"\n`
         }
         output += `        /* ${outputLineNumber()} */ "  }\\n"\n`
+    }
+
+    for (let alias of getAllAliases()) {
+        output += `        /* ${outputLineNumber()} */ "  ${alias.name}* = ${raylibTypeToUmka(alias.type)}\\n"\n`
     }
 
     output += `        /* ${outputLineNumber()} */ ")\\n"`

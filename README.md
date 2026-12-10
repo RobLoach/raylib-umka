@@ -66,6 +66,8 @@ umkaAddRaylib(umka);
 
 Strings returned from raylib are copied into Umka strings, so `UnloadFileText()` and `UnloadUTF8()` do nothing, and the `*Alloc()` text functions do not need `MemFree()`.
 
+Type aliases like `Texture2D`, `Camera` and `Quaternion` are available, but Umka treats them as distinct types. Functions use the base types (`Texture`, `Camera3D`, `Vector4`), so convert explicitly when needed: `raylib::Texture(texture2D)`.
+
 ### Generator
 
 The [raylib-umka.h](include/raylib-umka.h) file is generated automatically via [Node.js](https://nodejs.org):
