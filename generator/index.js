@@ -460,6 +460,7 @@ function getCallbacks(callbacks) {
         }
         let returnType = raylibTypeToUmka(callback.returnType)
         returnType = returnType == 'void' ? '' : ': ' + returnType
+        output += outputDescription(callback, '    ')
         output += `        /* ${outputLineNumber()} */ "    ${callback.name} = fn(${params.join(', ')})${returnType}\\n"\n`
     }
 
@@ -534,6 +535,7 @@ function getModuleFunctionDeclarations(functions) {
             returnType = `: ${raylibTypeToUmka(func.returnType)}`
         }
 
+        output += outputDescription(func)
         output += `        /* ${outputLineNumber()} */ "fn ${func.name}*(${paramList.join(', ')})${returnType}\\n"\n`
     }
     return output
@@ -548,6 +550,17 @@ function outputLineNumber() {
 }
 
 /**
+ * Outputs the description of the given API item as an Umka comment.
+ */
+function outputDescription(item, indent = '') {
+    if (!item.description) {
+        return ''
+    }
+    const description = item.description.replace(/\\/g, '\\\\').replace(/"/g, '\\"')
+    return `        /* ${outputLineNumber()} */ "${indent}// ${description}\\n"\n`
+}
+
+/**
  * Translates all structs into a valid Umka code.
  */
 function getStructures(structs) {
@@ -558,6 +571,7 @@ function getStructures(structs) {
             continue
         }
 
+        output += outputDescription(struct, '  ')
         output += `        /* ${outputLineNumber()} */ "  ${struct.name}* = struct {\\n"\n`
         for (let field of struct.fields) {
             const cleanFieldName = getCleanName(field.name)
@@ -567,6 +581,7 @@ function getStructures(structs) {
     }
 
     for (let alias of getAllAliases()) {
+        output += outputDescription(alias, '  ')
         output += `        /* ${outputLineNumber()} */ "  ${alias.name}* = ${raylibTypeToUmka(alias.type)}\\n"\n`
     }
 
@@ -598,14 +613,16 @@ function getAllEnums() {
  * Creates Umka code for all the given enums.
  */
 function getEnums(enums) {
-    let output = []
+    let output = ''
 
-    for (let define of enums) {
-        for (let val of define.values) {
-            output.push(`        /* ${outputLineNumber()} */ "const ${val.name}* = ${val.value}\\n"`)
+    for (let enumDetails of enums) {
+        output += outputDescription(enumDetails)
+        for (let val of enumDetails.values) {
+            output += outputDescription(val)
+            output += `        /* ${outputLineNumber()} */ "const ${val.name}* = ${val.value}\\n"\n`
         }
     }
-    return output.join('\n')
+    return output
 }
 const enums = getEnums(getAllEnums())
 
@@ -625,37 +642,40 @@ function getDefines(defines) {
             continue
         }
 
-        // Manually handle the colors.
-        if (define.type == 'COLOR') {
-            output += `        /* ${outputLineNumber()} */ "${define.name}* := ${define.value.replace('CLITERAL(Color)', 'Color')}\\n"\n`
-            continue
+        let value = null
+        switch (define.type) {
+            case 'COLOR':
+                value = define.value.replace('CLITERAL(Color)', 'Color')
+                break
+            case 'STRING':
+                value = `\\"${define.value}\\"`
+                break
+            case 'DOUBLE':
+                value = Number.isInteger(define.value) ? define.value.toFixed(1) : define.value
+                break
+            case 'FLOAT':
+            case 'INT':
+                value = define.value
+                break
+            case 'FLOAT_MATH':
+                value = define.value.replace(/(\d+\.\d+)f\b/g, '$1')
+                break
+            case 'UNKNOWN':
+                // Aliases of other constants
+                if (knownConstants.includes(define.value)) {
+                    value = define.value
+                }
+                break
         }
 
-        if (define.type == 'STRING') {
-            output += `        /* ${outputLineNumber()} */ "const ${define.name}* = \\"${define.value}\\"\\n"\n`
-            continue
-        }
-
-        if (define.type == 'DOUBLE') {
-            const value = Number.isInteger(define.value) ? define.value.toFixed(1) : define.value
-            output += `        /* ${outputLineNumber()} */ "const ${define.name}* = ${value}\\n"\n`
-            continue
-        }
-
-        if (define.type == 'FLOAT' || define.type == 'INT') {
-            output += `        /* ${outputLineNumber()} */ "const ${define.name}* = ${define.value}\\n"\n`
-            continue
-        }
-
-        if (define.type == 'FLOAT_MATH') {
-            const value = define.value.replace(/(\d+\.\d+)f\b/g, '$1')
-            output += `        /* ${outputLineNumber()} */ "const ${define.name}* = ${value}\\n"\n`
-            continue
-        }
-
-        // Aliases of other constants
-        if (define.type == 'UNKNOWN' && knownConstants.includes(define.value)) {
-            output += `        /* ${outputLineNumber()} */ "const ${define.name}* = ${define.value}\\n"\n`
+        if (value !== null) {
+            output += outputDescription(define)
+            if (define.type == 'COLOR') {
+                output += `        /* ${outputLineNumber()} */ "${define.name}* := ${value}\\n"\n`
+            }
+            else {
+                output += `        /* ${outputLineNumber()} */ "const ${define.name}* = ${value}\\n"\n`
+            }
             continue
         }
 
@@ -828,7 +848,6 @@ ${callbacks}
 ${moduleFunctionDeclarations}
         // Enums
 ${enums}
-
         // Defines
 ${defines}
         // Custom functions
