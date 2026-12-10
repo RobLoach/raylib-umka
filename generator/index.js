@@ -101,12 +101,78 @@ const allocatedStringFunctions = {
 }
 
 /**
- * Functions that do nothing in Umka, as their strings are owned by Umka.
+ * Functions returning C arrays, which are copied into Umka dynamic arrays.
+ *
+ * length: The C expression for the array length. When it names an `int *` parameter, that parameter is an out-parameter hidden from Umka.
+ * free: How the C buffer is freed after copying it into Umka.
+ */
+const arrayFunctions = {
+    LoadRandomSequence: { length: 'count', free: 'UnloadRandomSequence' },
+    LoadFileData: { length: 'dataSize', free: 'UnloadFileData' },
+    CompressData: { length: 'compDataSize', free: 'MemFree' },
+    DecompressData: { length: 'dataSize', free: 'MemFree' },
+    DecodeDataBase64: { length: 'outputSize', free: 'MemFree' },
+    ComputeMD5: { length: '4' },
+    ComputeSHA1: { length: '5' },
+    ComputeSHA256: { length: '8' },
+    ExportImageToMemory: { length: 'fileSize', free: 'MemFree' },
+    LoadImageColors: { length: 'image->width*image->height', free: 'UnloadImageColors' },
+    LoadImagePalette: { length: 'colorCount', free: 'UnloadImagePalette' },
+    LoadFontData: { length: 'glyphCount', free: 'MemFree' },
+    LoadCodepoints: { length: 'count', free: 'UnloadCodepoints' },
+    LoadMaterials: { length: 'materialCount', free: 'MemFree' },
+    LoadModelAnimations: { length: 'animCount', free: 'MemFree' },
+    LoadWaveSamples: { length: 'wave->frameCount*wave->channels', free: 'UnloadWaveSamples' },
+    rlReadScreenPixels: { length: 'width*height*4', free: 'MemFree' },
+}
+
+/**
+ * Functions freeing arrays returned by arrayFunctions, which take an Umka dynamic array instead.
+ */
+const arrayFreeFunctions = Object.values(arrayFunctions)
+    .map(details => details.free)
+    .filter(name => name && name != 'MemFree')
+
+/**
+ * Functions unloading the contents of an array, mapped to their length parameter. They take an Umka dynamic array instead.
+ */
+const arrayUnloadFunctions = {
+    UnloadFontData: 'glyphCount',
+    UnloadModelAnimations: 'animCount',
+}
+
+/**
+ * Functions that do nothing in Umka, as their strings and arrays are owned by Umka.
  */
 const noopFunctions = [
     'UnloadFileText',
     'UnloadUTF8',
+    ...arrayFreeFunctions,
 ]
+
+/**
+ * Retrieves the element type of an array returning function.
+ */
+function getArrayElementType(func) {
+    return func.returnType.replace(/ \*$/, '')
+}
+
+/**
+ * Whether or not the parameter is an out-parameter hidden from Umka.
+ */
+function getIsHiddenParam(func, param) {
+    if (arrayFunctions[func.name]) {
+        return param.type == 'int *' && param.name == arrayFunctions[func.name].length
+    }
+    return arrayUnloadFunctions[func.name] == param.name
+}
+
+/**
+ * Retrieves the parameters of the function that are exposed to Umka.
+ */
+function getUmkaParams(func) {
+    return (func.params || []).filter(param => !getIsHiddenParam(func, param))
+}
 
 /**
  * Handles how to format the umka return values from raylib numbers.
@@ -136,6 +202,17 @@ function buildFunctionReturn(func) {
             return ['', '']
     }
 
+    if (arrayFunctions[func.name]) {
+        const elementType = getArrayElementType(func)
+        const details = arrayFunctions[func.name]
+        return [`${func.returnType} resultData = `, `;
+    int resultLength = resultData != NULL ? (${details.length}) : 0;
+    Umka *umka = umkaGetInstance(result);
+    UmkaDynArray(${elementType}) *resultArray = umkaGetResult(params, result)->ptrVal;
+    umkaMakeDynArray(umka, resultArray, umkaGetResultType(params, result), resultLength);
+    if (resultLength > 0) memcpy(resultArray->data, resultData, resultLength * sizeof(${elementType}))${details.free ? `;\n    ${details.free}(resultData)` : ''}`]
+    }
+
     if (func.returnType.endsWith('*')) {
         return ['umkaGetResult(params, result)->ptrVal = (void*)', '']
     }
@@ -158,7 +235,6 @@ const functionBlackList = [
     'SetSaveFileDataCallback',
     'SetLoadFileTextCallback',
     'SetSaveFileTextCallback',
-    'LoadFontData',
     'SetAudioStreamCallback',
     'AttachAudioMixedProcessor',
     'DetachAudioMixedProcessor',
@@ -192,19 +268,39 @@ function getFunctionImplementations(functions) {
  */
 void umka${func.name}(UmkaStackSlot *params, UmkaStackSlot *result) {\n`
         if (noopFunctions.includes(func.name)) {
-            output += '    // Umka manages the memory of its strings.\n}\n\n'
+            output += '    // Umka manages the memory of its strings and arrays.\n}\n\n'
             continue
         }
 
         let paramsInFunction = []
         if (func.params) {
-            for (let [index, param] of func.params.entries()) {
-                if (getIsRaylibStruct(param.type)) {
-                    output += `    ${param.type}* ${param.name} = (${param.type}*)umkaGetParam(params, ${index});\n`
+            let index = 0
+            for (let param of func.params) {
+                if (getIsHiddenParam(func, param)) {
+                    if (!arrayUnloadFunctions[func.name]) {
+                        output += `    int ${param.name} = 0;\n`
+                        paramsInFunction.push('&' + param.name)
+                    }
+                    else {
+                        paramsInFunction.push(param.name)
+                    }
+                    continue
+                }
+                if (arrayUnloadFunctions[func.name] && index == 0) {
+                    const elementType = param.type.replace(/ \*$/, '')
+                    const lengthName = arrayUnloadFunctions[func.name]
+                    output += `    UmkaDynArray(${elementType}) *${param.name}Array = (void*)umkaGetParam(params, ${index++});\n`
+                    output += `    int ${lengthName} = umkaGetDynArrayLen(${param.name}Array);\n`
+                    output += `    ${param.type} ${param.name} = (${param.type})MemAlloc(${lengthName} * sizeof(${elementType}));\n`
+                    output += `    if (${lengthName} > 0) memcpy(${param.name}, ${param.name}Array->data, ${lengthName} * sizeof(${elementType}));\n`
+                    paramsInFunction.push(param.name)
+                }
+                else if (getIsRaylibStruct(param.type)) {
+                    output += `    ${param.type}* ${param.name} = (${param.type}*)umkaGetParam(params, ${index++});\n`
                     paramsInFunction.push('*' + param.name)
                 }
                 else {
-                    output += `    ${param.type} ${param.name} = ${buildParamType(func, param, index)};\n`
+                    output += `    ${param.type} ${param.name} = ${buildParamType(func, param, index++)};\n`
                     paramsInFunction.push(param.name)
                 }
             }
@@ -473,15 +569,20 @@ function getModuleFunctionDeclarations(functions) {
         }
 
         let paramList = []
-        if (func.params) {
-            for (let param of func.params) {
-                let paramName = getModuleFunctionDeclarationsCleanParamName(param.name)
-                paramList.push(`${paramName}: ${raylibTypeToUmka(param.type)}`)
+        for (let [index, param] of getUmkaParams(func).entries()) {
+            let paramName = getModuleFunctionDeclarationsCleanParamName(param.name)
+            let paramType = raylibTypeToUmka(param.type)
+            if (index == 0 && (arrayUnloadFunctions[func.name] || arrayFreeFunctions.includes(func.name))) {
+                paramType = '[]' + raylibTypeToUmka(param.type.replace(/ \*$/, ''))
             }
+            paramList.push(`${paramName}: ${paramType}`)
         }
 
         let returnType = ''
-        if (func.returnType && func.returnType != 'void') {
+        if (arrayFunctions[func.name]) {
+            returnType = `: []${raylibTypeToUmka(getArrayElementType(func))}`
+        }
+        else if (func.returnType && func.returnType != 'void') {
             returnType = `: ${raylibTypeToUmka(func.returnType)}`
         }
 
@@ -742,6 +843,8 @@ bool umkaAddRaylib(void *umka);
 #define RAYLIB_UMKA_UMKA_API_H "umka_api.h"
 #endif
 #include RAYLIB_UMKA_UMKA_API_H
+
+#include <string.h>
 
 #if defined(__cplusplus)
 extern "C" {
