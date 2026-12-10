@@ -6,6 +6,31 @@ const fs = require('fs')
 const outputFile = path.join(__dirname, '..', 'include', 'raylib-umka.h')
 
 /**
+ * Retrieves the given API items across all the raylib modules, without duplicates.
+ */
+function getAll(key) {
+    let names = []
+    return [
+        ...raylib.raylib[key],
+        ...raylib.raymath[key],
+        ...raylib.rlgl[key]
+    ].filter(item => {
+        if (names.includes(item.name)) {
+            return false
+        }
+        names.push(item.name)
+        return true
+    })
+}
+
+const allFunctions = getAll('functions')
+const allStructs = getAll('structs')
+const allAliases = getAll('aliases')
+const allCallbacks = getAll('callbacks')
+const allEnums = getAll('enums')
+const allDefines = getAll('defines')
+
+/**
  * Translates raylib parameters into umka values.
  */
 function buildParamType(func, param, key) {
@@ -37,8 +62,8 @@ function buildParamType(func, param, key) {
  */
 function getIsRaylibStruct(type) {
     type = type.replace(/^const /, '')
-    return getAllStructs().some(struct => struct.name == type) ||
-        getAllAliases().some(alias => alias.name == type && !alias.type.endsWith('*'))
+    return allStructs.some(struct => struct.name == type) ||
+        allAliases.some(alias => alias.name == type && !alias.type.endsWith('*'))
 }
 
 /**
@@ -121,7 +146,7 @@ function getArrayElementType(func) {
  * Retrieves the C element type of the dynamic array parameter of a function from arrayParamFunctions.
  */
 function getArrayParamElementType(func) {
-    const loader = getAllFunctions().find(loader => arrayFunctions[loader.name] && arrayFunctions[loader.name].free == func.name)
+    const loader = allFunctions.find(loader => arrayFunctions[loader.name] && arrayFunctions[loader.name].free == func.name)
     if (loader) {
         return getArrayElementType(loader)
     }
@@ -297,13 +322,7 @@ void umka${func.name}(UmkaStackSlot *params, UmkaStackSlot *result) {\n`
     return output
 }
 
-function getAllFunctions() {
-    return raylib.raylib.functions
-        .concat(raylib.raymath.functions)
-        .concat(raylib.rlgl.functions)
-}
-
-const functionsImplementations = getFunctionImplementations(getAllFunctions())
+const functionsImplementations = getFunctionImplementations(allFunctions)
 
 /**
  * Writes the table of functions to register to Umka.
@@ -317,7 +336,7 @@ function getFuncCalls(functions) {
     }
     return output
 }
-const umkaAddFuncCalls = getFuncCalls(getAllFunctions())
+const umkaAddFuncCalls = getFuncCalls(allFunctions)
 
 /**
  * Translates a raylib type over to an Umka type.
@@ -364,34 +383,16 @@ function raylibTypeToUmka(type) {
     }
 
     // Aliases resolve to their base type, as Umka treats declared types as distinct.
-    const alias = getAllAliases().find(alias => alias.name == type)
+    const alias = allAliases.find(alias => alias.name == type)
     if (alias) {
         return raylibTypeToUmka(alias.type)
     }
 
-    if (getIsRaylibStruct(type) || getAllCallbacks().some(callback => callback.name == type)) {
+    if (getIsRaylibStruct(type) || allCallbacks.some(callback => callback.name == type)) {
         return type
     }
 
     throw new Error(`Unknown type ${type}`)
-}
-
-/**
- * Retrieve all type aliases across all the raylib modules.
- */
-function getAllAliases() {
-    let names = []
-    return [
-        ...raylib.raylib.aliases,
-        ...raylib.raymath.aliases,
-        ...raylib.rlgl.aliases
-    ].filter(alias => {
-        if (names.includes(alias.name)) {
-            return false
-        }
-        names.push(alias.name)
-        return true
-    })
 }
 
 // Track the line number for the module code.
@@ -405,30 +406,10 @@ const structureBlackList = [
     'rlRenderBatch'
 ]
 
-function getAllStructs() {
-    // Grab all the structs across all libraries
-    let structs = [
-        ...raylib.raylib.structs,
-        ...raylib.raymath.structs,
-        ...raylib.rlgl.structs
-    ]
-
-    // Remove duplicate structs.
-    let names = []
-    structs = structs.filter(struct => {
-        if (names.includes(struct.name)) {
-            return false
-        }
-        names.push(struct.name)
-        return true
-    })
-    return structs
-}
-
 /**
  * Get the structure code.
  */
-const structures = getStructures(getAllStructs())
+const structures = getStructures(allStructs)
 
 const callbacksBlacklist = [
     'TraceLogCallback',
@@ -461,31 +442,7 @@ function getCallbacks(callbacks) {
     return output;
 }
 
-
-/**
- * Retrieve all callbacks across all the raylib modules.
- */
-function getAllCallbacks() {
-
-    let callbackNames = []
-
-    let allCallbacks = [
-        ...raylib.raylib.callbacks,
-        ...raylib.raymath.callbacks,
-        ...raylib.rlgl.callbacks
-    ]
-
-    allCallbacks = allCallbacks.filter(details => {
-        if (callbackNames.includes(details.name)) {
-            return false
-        }
-        callbackNames.push(details.name)
-        return true
-    })
-
-    return allCallbacks
-}
-const callbacks = getCallbacks(getAllCallbacks())
+const callbacks = getCallbacks(allCallbacks)
 
 /**
  * Renames identifiers that clash with Umka keywords.
@@ -533,7 +490,7 @@ function getModuleFunctionDeclarations(functions) {
     }
     return output
 }
-const moduleFunctionDeclarations = getModuleFunctionDeclarations(getAllFunctions())
+const moduleFunctionDeclarations = getModuleFunctionDeclarations(allFunctions)
 
 /**
  * Increases the line number and outputs it in a clean format
@@ -573,33 +530,13 @@ function getStructures(structs) {
         output += `        /* ${outputLineNumber()} */ "  }\\n"\n`
     }
 
-    for (let alias of getAllAliases()) {
+    for (let alias of allAliases) {
         output += outputDescription(alias, '  ')
         output += `        /* ${outputLineNumber()} */ "  ${alias.name}* = ${raylibTypeToUmka(alias.type)}\\n"\n`
     }
 
     output += `        /* ${outputLineNumber()} */ ")\\n"`
     return output
-}
-
-function getAllEnums() {
-    let enumNames = []
-
-    let allEnums = [
-        ...raylib.raylib.enums,
-        ...raylib.raymath.enums,
-        ...raylib.rlgl.enums
-    ]
-
-    allEnums = allEnums.filter(enumDetails => {
-        if (enumNames.includes(enumDetails.name)) {
-            return false
-        }
-        enumNames.push(enumDetails.name)
-        return true
-    })
-
-    return allEnums
 }
 
 /**
@@ -617,7 +554,7 @@ function getEnums(enums) {
     }
     return output
 }
-const enums = getEnums(getAllEnums())
+const enums = getEnums(allEnums)
 
 // Blacklist of defines
 const definesBlackList = []
@@ -677,35 +614,11 @@ function getDefines(defines) {
     return output
 }
 
-/**
- * Retrieve all defines across all the raylib modules.
- */
-function getAllDefines() {
-
-    let defineNames = []
-
-    let allDefines = [
-        ...raylib.raylib.defines,
-        ...raylib.raymath.defines,
-        ...raylib.rlgl.defines
-    ]
-
-    allDefines = allDefines.filter(defineDetails => {
-        if (defineNames.includes(defineDetails.name)) {
-            return false
-        }
-        defineNames.push(defineDetails.name)
-        return true
-    })
-
-    return allDefines
-}
-
 const knownConstants = [
-    ...getAllEnums().flatMap(e => e.values.map(v => v.name)),
-    ...getAllDefines().map(d => d.name)
+    ...allEnums.flatMap(e => e.values.map(v => v.name)),
+    ...allDefines.map(d => d.name)
 ]
-const defines = getDefines(getAllDefines())
+const defines = getDefines(allDefines)
 
 const pkg = require('../package.json')
 let code =
