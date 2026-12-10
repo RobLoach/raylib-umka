@@ -1,0 +1,89 @@
+/*******************************************************************************************
+*
+*   raylib-umka [models] example - geometric shapes
+*
+*   Example originally created with raylib 1.0, last time updated with raylib 3.5
+*
+*   Example licensed under an unmodified zlib/libpng license, which is an OSI-certified,
+*   BSD-like license that allows static linking with closed source software
+*
+*   Copyright (c) 2014-2025 Ramon Santamaria (@raysan5), Rob Loach (@RobLoach)
+*
+*******************************************************************************************/
+
+import "raylib.um"
+
+const screenWidth = 800
+const screenHeight = 450
+
+var camera:raylib::Camera3D
+
+//------------------------------------------------------------------------------------
+// Program main entry point
+//------------------------------------------------------------------------------------
+fn init() {
+    // Initialization
+    //--------------------------------------------------------------------------------------
+    raylib::InitWindow(screenWidth, screenHeight, "raylib-umka [models] example - geometric shapes")
+
+    // Define the camera to look into our 3d world
+    camera.position = raylib::Vector3{ 0.0, 10.0, 10.0 }
+    camera.target = raylib::Vector3{ 0.0, 0.0, 0.0 }
+    camera.up = raylib::Vector3{ 0.0, 1.0, 0.0 }
+    camera.fovy = 45.0
+    camera.projection = raylib::CAMERA_PERSPECTIVE
+
+    raylib::SetTargetFPS(60)               // Set our game to run at 60 frames-per-second
+    //--------------------------------------------------------------------------------------
+}
+
+// Main game loop
+fn update() {
+    // Update
+    //----------------------------------------------------------------------------------
+    // TODO: Update your variables here
+    //----------------------------------------------------------------------------------
+
+    // Draw
+    //----------------------------------------------------------------------------------
+    raylib::BeginDrawing()
+
+        raylib::ClearBackground(raylib::RAYWHITE)
+
+        raylib::BeginMode3D(camera)
+
+            raylib::DrawCube(raylib::Vector3{ -4.0, 0.0, 2.0 }, 2.0, 5.0, 2.0, raylib::RED)
+            raylib::DrawCubeWires(raylib::Vector3{ -4.0, 0.0, 2.0 }, 2.0, 5.0, 2.0, raylib::GOLD)
+            raylib::DrawCubeWires(raylib::Vector3{ -4.0, 0.0, -2.0 }, 3.0, 6.0, 2.0, raylib::MAROON)
+
+            raylib::DrawSphere(raylib::Vector3{ -1.0, 0.0, -2.0 }, 1.0, raylib::GREEN)
+            raylib::DrawSphereWires(raylib::Vector3{ 1.0, 0.0, 2.0 }, 2.0, 16, 16, raylib::LIME)
+
+            raylib::DrawCylinder(raylib::Vector3{ 4.0, 0.0, -2.0 }, 1.0, 2.0, 3.0, 4, raylib::SKYBLUE)
+            raylib::DrawCylinderWires(raylib::Vector3{ 4.0, 0.0, -2.0 }, 1.0, 2.0, 3.0, 4, raylib::DARKBLUE)
+            raylib::DrawCylinderWires(raylib::Vector3{ 4.5, -1.0, 2.0 }, 1.0, 1.0, 2.0, 6, raylib::BROWN)
+
+            raylib::DrawCylinder(raylib::Vector3{ 1.0, 0.0, -4.0 }, 0.0, 1.5, 3.0, 8, raylib::GOLD)
+            raylib::DrawCylinderWires(raylib::Vector3{ 1.0, 0.0, -4.0 }, 0.0, 1.5, 3.0, 8, raylib::PINK)
+
+            raylib::DrawCapsule(raylib::Vector3{ -3.0, 1.5, -4.0 }, raylib::Vector3{ -4.0, -1.0, -4.0 }, 1.2, 8, 8, raylib::VIOLET)
+            raylib::DrawCapsuleWires(raylib::Vector3{ -3.0, 1.5, -4.0 }, raylib::Vector3{ -4.0, -1.0, -4.0 }, 1.2, 8, 8, raylib::PURPLE)
+
+            raylib::DrawGrid(10, 1.0)        // Draw a grid
+
+        raylib::EndMode3D()
+
+        raylib::DrawFPS(10, 10)
+
+    raylib::EndDrawing()
+    //----------------------------------------------------------------------------------
+}
+
+fn close() {
+    // De-Initialization
+    //--------------------------------------------------------------------------------------
+    raylib::CloseWindow()        // Close window and OpenGL context
+    //--------------------------------------------------------------------------------------
+}
+
+fn main() {}
