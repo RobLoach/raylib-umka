@@ -17,8 +17,6 @@ function buildParamType(func, param, key) {
         case 'unsigned int':
         case 'char':
         case 'unsigned char':
-        case 'unsigned long long':
-        case 'unsigned long':
             return `umkaGetParam(params, ${key})->uintVal`
         case 'int':
         case 'long':
@@ -35,57 +33,12 @@ function buildParamType(func, param, key) {
 }
 
 /**
- * Sees whether the given type is a reserved raylib type.
- *
- * TODO: Have getIsRaylibStruct be dynamic?
+ * Sees whether the given type is a raylib struct, or an alias of one, passed by value.
  */
 function getIsRaylibStruct(type) {
-    return [
-        'rlRenderBatch',
-        'Color',
-        'Vector2',
-        'Vector3',
-        'const Vector3',
-        'Vector4',
-        'Quaternion',
-        'Matrix',
-        'Rectangle',
-        'Texture2D',
-        'TextureCubemap',
-        'AutomationEventList',
-        'AutomationEvent',
-        'Image',
-        'Texture',
-        'RenderTexture',
-        'RenderTexture2D',
-        'NPatchInfo',
-        'GlyphInfo',
-        'Font',
-        'Camera',
-        'Camera3D',
-        'Camera2D',
-        'Mesh',
-        'Shader',
-        'MaterialMap',
-        'Material',
-        'Transform',
-        'BoneInfo',
-        'Model',
-        'ModelAnimation',
-        'Ray',
-        'RayCollision',
-        'BoundingBox',
-        'Wave',
-        'AudioStream',
-        'Sound',
-        'Music',
-        'VrDeviceInfo',
-        'VrStereoConfig',
-        'FilePathList',
-        'rAudioProcessor',
-        'float3',
-        'float16'
-    ].includes(type)
+    type = type.replace(/^const /, '')
+    return getAllStructs().some(struct => struct.name == type) ||
+        getAllAliases().some(alias => alias.name == type && !alias.type.endsWith('*'))
 }
 
 /**
@@ -203,8 +156,6 @@ function buildFunctionReturn(func) {
         case 'long':
             return [`umkaGetResult(params, result)->intVal = `, '']
         case 'unsigned int':
-        case 'unsigned long long':
-        case 'unsigned long':
             return [`umkaGetResult(params, result)->uintVal = `, '']
         case 'float':
         case 'double':
@@ -379,85 +330,44 @@ const umkaAddFuncCalls = getFuncCalls(getAllFunctions())
  * Translates a raylib type over to an Umka type.
  */
 function raylibTypeToUmka(type) {
-    switch (type) {
-        case 'double':
-            return 'real'
-        case 'unsigned int':
-            return 'uint32'
-        case 'char **':
-            return '^str'
-        case 'Rectangle **':
-            return '^void'
-        case 'const Vector3':
-            return 'Vector3'
-        case 'const Vector2 *':
-            return '^Vector2'
-        case 'const Matrix *':
-            return '^Matrix'
-        case 'const float *':
-            return '^real32'
-        case 'const GlyphInfo *':
-            return '^void'
-        case 'const int *':
-            return '^int32'
-        case 'const char **':
-            return '^str'
-        case 'int':
-            return 'int32'
-        case 'char':
-            return 'char'
-        case 'char *':
-            return 'str'
-        case 'float *':
-            return '^real32'
-        case 'rAudioBuffer *':
-        case 'rAudioProcessor *':
-            return '^void'
-        case 'float[2]':
-            return '[2]real32'
-        case 'float[3]':
-            return '[3]real32'
-        case 'float[4]':
-            return '[4]real32'
-        case 'float[16]':
-            return '[16]real32'
-        case 'int[4]':
-            return '[4]int32'
-        case 'unsigned char':
-            return 'uint8'
-        case 'Transform **':
-            return '^void'
-        case 'float':
-            return 'real32'
-        case 'bool':
-            return 'bool'
-        case 'const char *':
-            return 'str'
-        case 'unsigned char *':
-        case 'const unsigned char *':
-            return '^uint8'
-        case 'unsigned short *':
-            return '^uint16'
-        case 'unsigned int *':
-            return '^uint32'
-        case 'long':
-            return 'int'
-        case 'unsigned long':
-        case 'unsigned long long':
-            return 'uint'
-        case 'void *':
-        case 'const void *':
-            return '^void'
-        case 'char[32]':
-            return '[32]char'
-        case 'Rectangle *':
-            return '^Rectangle'
-        case 'Matrix[2]':
-            return '[2]Matrix'
+    if (type.startsWith('const ')) {
+        return raylibTypeToUmka(type.substring(6))
     }
 
-    if (type.endsWith(' *')) {
-        return '^' + raylibTypeToUmka(type.replace(' *', ''))
+    switch (type) {
+        case 'void':
+        case 'bool':
+        case 'char':
+            return type
+        case 'char *':
+            return 'str'
+        case 'unsigned char':
+            return 'uint8'
+        case 'unsigned short':
+            return 'uint16'
+        case 'int':
+            return 'int32'
+        case 'unsigned int':
+            return 'uint32'
+        case 'long':
+            return 'int'
+        case 'float':
+            return 'real32'
+        case 'double':
+            return 'real'
+        // Opaque types
+        case 'rAudioBuffer':
+        case 'rAudioProcessor':
+            return 'void'
+    }
+
+    const array = type.match(/^(.+)\[(\d+)\]$/)
+    if (array) {
+        return `[${array[2]}]${raylibTypeToUmka(array[1])}`
+    }
+
+    if (type.endsWith('*')) {
+        return '^' + raylibTypeToUmka(type.slice(0, -1).trim())
     }
 
     // Aliases resolve to their base type, as Umka treats declared types as distinct.
@@ -466,7 +376,11 @@ function raylibTypeToUmka(type) {
         return raylibTypeToUmka(alias.type)
     }
 
-    return `${type}`
+    if (getIsRaylibStruct(type) || getAllCallbacks().some(callback => callback.name == type)) {
+        return type
+    }
+
+    throw new Error(`Unknown type ${type}`)
 }
 
 /**
@@ -542,7 +456,7 @@ function getCallbacks(callbacks) {
         let params = []
 
         for (let param of callback.params) {
-            params.push(`${param.name}: ${raylibTypeToUmka(param.type)}`)
+            params.push(`${getCleanName(param.name)}: ${raylibTypeToUmka(param.type)}`)
         }
         let returnType = raylibTypeToUmka(callback.returnType)
         returnType = returnType == 'void' ? '' : ': ' + returnType
@@ -579,11 +493,15 @@ function getAllCallbacks() {
 }
 const callbacks = getCallbacks(getAllCallbacks())
 
-function getModuleFunctionDeclarationsCleanParamName(name) {
-    if (name == 'type') {
-        return name + 'Input'
-    }
-    return name
+/**
+ * Renames identifiers that clash with Umka keywords.
+ */
+function getCleanName(name) {
+    const keywords = [
+        'break', 'case', 'const', 'continue', 'default', 'else', 'enum', 'fn', 'for', 'import',
+        'interface', 'if', 'in', 'map', 'return', 'str', 'struct', 'switch', 'type', 'var', 'weak'
+    ]
+    return keywords.includes(name) ? '_' + name : name
 }
 
 /**
@@ -600,7 +518,7 @@ function getModuleFunctionDeclarations(functions) {
 
         let paramList = []
         for (let [index, param] of getUmkaParams(func).entries()) {
-            let paramName = getModuleFunctionDeclarationsCleanParamName(param.name)
+            let paramName = getCleanName(param.name)
             let paramType = raylibTypeToUmka(param.type)
             if (index == 0 && func.name in arrayParamFunctions) {
                 paramType = '[]' + raylibTypeToUmka(getArrayParamElementType(func))
@@ -629,16 +547,6 @@ function outputLineNumber() {
     return String(lineNumber++).padStart(4, '0')
 }
 
-function getStructuresCleanFieldName(name) {
-    // Protect against claimed Umka keywords
-    switch (name) {
-        case 'type': return '_type'
-        case 'map': return '_map'
-        case 'interface': return '_interface'
-    }
-    return name;
-}
-
 /**
  * Translates all structs into a valid Umka code.
  */
@@ -652,7 +560,7 @@ function getStructures(structs) {
 
         output += `        /* ${outputLineNumber()} */ "  ${struct.name}* = struct {\\n"\n`
         for (let field of struct.fields) {
-            const cleanFieldName = getStructuresCleanFieldName(field.name)
+            const cleanFieldName = getCleanName(field.name)
             output += `        /* ${outputLineNumber()} */ "    ${cleanFieldName}: ${raylibTypeToUmka(field.type)}\\n"\n`
         }
         output += `        /* ${outputLineNumber()} */ "  }\\n"\n`
