@@ -306,21 +306,14 @@ function getAllFunctions() {
 const functionsImplementations = getFunctionImplementations(getAllFunctions())
 
 /**
- * Writes the code to register the functions to Umka.
+ * Writes the table of functions to register to Umka.
  */
 function getFuncCalls(functions) {
     let output = ''
     for (let func of functions) {
-        // Blacklist
-        if (functionBlackList.includes(func.name)) {
-            output += `    // Skipping ${func.name}\n`
-            continue
+        if (!functionBlackList.includes(func.name)) {
+            output += `        {"${func.name}", &umka${func.name}},\n`
         }
-
-        output += `    // ${func.name}()\n    if (!umkaAddFunc(umka, "${func.name}", &umka${func.name})) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ${func.name}()");
-        return false;
-    }\n`
     }
     return output
 }
@@ -828,12 +821,21 @@ void umkaTraceLog(UmkaStackSlot *params, UmkaStackSlot *result) {
  * @return TRUE when the raylib module is successfully added, FALSE otherwise.
  */
 bool umkaAddRaylib(void *umka) {
-    // TraceLog() -- Manually implemented.
-    if (!umkaAddFunc(umka, "TraceLog", &umkaTraceLog)) {
-        return false;
+    static const struct {
+        const char *name;
+        UmkaExternFunc func;
+    } functions[] = {
+        // TraceLog() -- Manually implemented.
+        {"TraceLog", &umkaTraceLog},
+${umkaAddFuncCalls}    };
+
+    for (size_t i = 0; i < sizeof(functions) / sizeof(functions[0]); i++) {
+        if (!umkaAddFunc(umka, functions[i].name, functions[i].func)) {
+            TraceLog(LOG_ERROR, "UMKA: Failed to add function %s()", functions[i].name);
+            return false;
+        }
     }
 
-${umkaAddFuncCalls}
     /**
      * The code for the raylib umka module.
      */

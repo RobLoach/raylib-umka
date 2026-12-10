@@ -10440,4570 +10440,927 @@ void umkaTraceLog(UmkaStackSlot *params, UmkaStackSlot *result) {
  * @return TRUE when the raylib module is successfully added, FALSE otherwise.
  */
 bool umkaAddRaylib(void *umka) {
-    // TraceLog() -- Manually implemented.
-    if (!umkaAddFunc(umka, "TraceLog", &umkaTraceLog)) {
-        return false;
-    }
+    static const struct {
+        const char *name;
+        UmkaExternFunc func;
+    } functions[] = {
+        // TraceLog() -- Manually implemented.
+        {"TraceLog", &umkaTraceLog},
+        {"InitWindow", &umkaInitWindow},
+        {"CloseWindow", &umkaCloseWindow},
+        {"WindowShouldClose", &umkaWindowShouldClose},
+        {"IsWindowReady", &umkaIsWindowReady},
+        {"IsWindowFullscreen", &umkaIsWindowFullscreen},
+        {"IsWindowHidden", &umkaIsWindowHidden},
+        {"IsWindowMinimized", &umkaIsWindowMinimized},
+        {"IsWindowMaximized", &umkaIsWindowMaximized},
+        {"IsWindowFocused", &umkaIsWindowFocused},
+        {"IsWindowResized", &umkaIsWindowResized},
+        {"IsWindowState", &umkaIsWindowState},
+        {"SetWindowState", &umkaSetWindowState},
+        {"ClearWindowState", &umkaClearWindowState},
+        {"ToggleFullscreen", &umkaToggleFullscreen},
+        {"ToggleBorderlessWindowed", &umkaToggleBorderlessWindowed},
+        {"MaximizeWindow", &umkaMaximizeWindow},
+        {"MinimizeWindow", &umkaMinimizeWindow},
+        {"RestoreWindow", &umkaRestoreWindow},
+        {"SetWindowIcon", &umkaSetWindowIcon},
+        {"SetWindowIcons", &umkaSetWindowIcons},
+        {"SetWindowTitle", &umkaSetWindowTitle},
+        {"SetWindowPosition", &umkaSetWindowPosition},
+        {"SetWindowMonitor", &umkaSetWindowMonitor},
+        {"SetWindowMinSize", &umkaSetWindowMinSize},
+        {"SetWindowMaxSize", &umkaSetWindowMaxSize},
+        {"SetWindowSize", &umkaSetWindowSize},
+        {"SetWindowOpacity", &umkaSetWindowOpacity},
+        {"SetWindowFocused", &umkaSetWindowFocused},
+        {"GetWindowHandle", &umkaGetWindowHandle},
+        {"GetScreenWidth", &umkaGetScreenWidth},
+        {"GetScreenHeight", &umkaGetScreenHeight},
+        {"GetRenderWidth", &umkaGetRenderWidth},
+        {"GetRenderHeight", &umkaGetRenderHeight},
+        {"GetMonitorCount", &umkaGetMonitorCount},
+        {"GetCurrentMonitor", &umkaGetCurrentMonitor},
+        {"GetMonitorPosition", &umkaGetMonitorPosition},
+        {"GetMonitorWidth", &umkaGetMonitorWidth},
+        {"GetMonitorHeight", &umkaGetMonitorHeight},
+        {"GetMonitorPhysicalWidth", &umkaGetMonitorPhysicalWidth},
+        {"GetMonitorPhysicalHeight", &umkaGetMonitorPhysicalHeight},
+        {"GetMonitorRefreshRate", &umkaGetMonitorRefreshRate},
+        {"GetWindowPosition", &umkaGetWindowPosition},
+        {"GetWindowScaleDPI", &umkaGetWindowScaleDPI},
+        {"GetMonitorName", &umkaGetMonitorName},
+        {"SetClipboardText", &umkaSetClipboardText},
+        {"GetClipboardText", &umkaGetClipboardText},
+        {"GetClipboardImage", &umkaGetClipboardImage},
+        {"EnableEventWaiting", &umkaEnableEventWaiting},
+        {"DisableEventWaiting", &umkaDisableEventWaiting},
+        {"ShowCursor", &umkaShowCursor},
+        {"HideCursor", &umkaHideCursor},
+        {"IsCursorHidden", &umkaIsCursorHidden},
+        {"EnableCursor", &umkaEnableCursor},
+        {"DisableCursor", &umkaDisableCursor},
+        {"IsCursorOnScreen", &umkaIsCursorOnScreen},
+        {"ClearBackground", &umkaClearBackground},
+        {"BeginDrawing", &umkaBeginDrawing},
+        {"EndDrawing", &umkaEndDrawing},
+        {"BeginMode2D", &umkaBeginMode2D},
+        {"EndMode2D", &umkaEndMode2D},
+        {"BeginMode3D", &umkaBeginMode3D},
+        {"EndMode3D", &umkaEndMode3D},
+        {"BeginTextureMode", &umkaBeginTextureMode},
+        {"EndTextureMode", &umkaEndTextureMode},
+        {"BeginShaderMode", &umkaBeginShaderMode},
+        {"EndShaderMode", &umkaEndShaderMode},
+        {"BeginBlendMode", &umkaBeginBlendMode},
+        {"EndBlendMode", &umkaEndBlendMode},
+        {"BeginScissorMode", &umkaBeginScissorMode},
+        {"EndScissorMode", &umkaEndScissorMode},
+        {"BeginVrStereoMode", &umkaBeginVrStereoMode},
+        {"EndVrStereoMode", &umkaEndVrStereoMode},
+        {"LoadVrStereoConfig", &umkaLoadVrStereoConfig},
+        {"UnloadVrStereoConfig", &umkaUnloadVrStereoConfig},
+        {"LoadShader", &umkaLoadShader},
+        {"LoadShaderFromMemory", &umkaLoadShaderFromMemory},
+        {"IsShaderValid", &umkaIsShaderValid},
+        {"GetShaderLocation", &umkaGetShaderLocation},
+        {"GetShaderLocationAttrib", &umkaGetShaderLocationAttrib},
+        {"SetShaderValue", &umkaSetShaderValue},
+        {"SetShaderValueV", &umkaSetShaderValueV},
+        {"SetShaderValueMatrix", &umkaSetShaderValueMatrix},
+        {"SetShaderValueTexture", &umkaSetShaderValueTexture},
+        {"UnloadShader", &umkaUnloadShader},
+        {"GetScreenToWorldRay", &umkaGetScreenToWorldRay},
+        {"GetScreenToWorldRayEx", &umkaGetScreenToWorldRayEx},
+        {"GetWorldToScreen", &umkaGetWorldToScreen},
+        {"GetWorldToScreenEx", &umkaGetWorldToScreenEx},
+        {"GetWorldToScreen2D", &umkaGetWorldToScreen2D},
+        {"GetScreenToWorld2D", &umkaGetScreenToWorld2D},
+        {"GetCameraMatrix", &umkaGetCameraMatrix},
+        {"GetCameraMatrix2D", &umkaGetCameraMatrix2D},
+        {"SetTargetFPS", &umkaSetTargetFPS},
+        {"GetFrameTime", &umkaGetFrameTime},
+        {"GetTime", &umkaGetTime},
+        {"GetFPS", &umkaGetFPS},
+        {"SwapScreenBuffer", &umkaSwapScreenBuffer},
+        {"PollInputEvents", &umkaPollInputEvents},
+        {"WaitTime", &umkaWaitTime},
+        {"SetRandomSeed", &umkaSetRandomSeed},
+        {"GetRandomValue", &umkaGetRandomValue},
+        {"LoadRandomSequence", &umkaLoadRandomSequence},
+        {"UnloadRandomSequence", &umkaUnloadRandomSequence},
+        {"TakeScreenshot", &umkaTakeScreenshot},
+        {"SetConfigFlags", &umkaSetConfigFlags},
+        {"OpenURL", &umkaOpenURL},
+        {"SetTraceLogLevel", &umkaSetTraceLogLevel},
+        {"MemAlloc", &umkaMemAlloc},
+        {"MemRealloc", &umkaMemRealloc},
+        {"MemFree", &umkaMemFree},
+        {"LoadFileData", &umkaLoadFileData},
+        {"UnloadFileData", &umkaUnloadFileData},
+        {"SaveFileData", &umkaSaveFileData},
+        {"ExportDataAsCode", &umkaExportDataAsCode},
+        {"LoadFileText", &umkaLoadFileText},
+        {"UnloadFileText", &umkaUnloadFileText},
+        {"SaveFileText", &umkaSaveFileText},
+        {"FileRename", &umkaFileRename},
+        {"FileRemove", &umkaFileRemove},
+        {"FileCopy", &umkaFileCopy},
+        {"FileMove", &umkaFileMove},
+        {"FileTextReplace", &umkaFileTextReplace},
+        {"FileTextFindIndex", &umkaFileTextFindIndex},
+        {"FileExists", &umkaFileExists},
+        {"DirectoryExists", &umkaDirectoryExists},
+        {"IsFileExtension", &umkaIsFileExtension},
+        {"IsFileHidden", &umkaIsFileHidden},
+        {"GetFileLength", &umkaGetFileLength},
+        {"GetFileModTime", &umkaGetFileModTime},
+        {"GetFileExtension", &umkaGetFileExtension},
+        {"GetFileName", &umkaGetFileName},
+        {"GetFileNameWithoutExt", &umkaGetFileNameWithoutExt},
+        {"GetDirectoryPath", &umkaGetDirectoryPath},
+        {"GetPrevDirectoryPath", &umkaGetPrevDirectoryPath},
+        {"GetWorkingDirectory", &umkaGetWorkingDirectory},
+        {"GetApplicationDirectory", &umkaGetApplicationDirectory},
+        {"MakeDirectory", &umkaMakeDirectory},
+        {"ChangeDirectory", &umkaChangeDirectory},
+        {"IsPathFile", &umkaIsPathFile},
+        {"IsPathDirectory", &umkaIsPathDirectory},
+        {"IsPathAbsolute", &umkaIsPathAbsolute},
+        {"IsFileNameValid", &umkaIsFileNameValid},
+        {"LoadDirectoryFiles", &umkaLoadDirectoryFiles},
+        {"LoadDirectoryFilesEx", &umkaLoadDirectoryFilesEx},
+        {"UnloadDirectoryFiles", &umkaUnloadDirectoryFiles},
+        {"IsFileDropped", &umkaIsFileDropped},
+        {"LoadDroppedFiles", &umkaLoadDroppedFiles},
+        {"UnloadDroppedFiles", &umkaUnloadDroppedFiles},
+        {"GetDirectoryFileCount", &umkaGetDirectoryFileCount},
+        {"GetDirectoryFileCountEx", &umkaGetDirectoryFileCountEx},
+        {"CompressData", &umkaCompressData},
+        {"DecompressData", &umkaDecompressData},
+        {"EncodeDataBase64", &umkaEncodeDataBase64},
+        {"DecodeDataBase64", &umkaDecodeDataBase64},
+        {"ComputeCRC32", &umkaComputeCRC32},
+        {"ComputeMD5", &umkaComputeMD5},
+        {"ComputeSHA1", &umkaComputeSHA1},
+        {"ComputeSHA256", &umkaComputeSHA256},
+        {"LoadAutomationEventList", &umkaLoadAutomationEventList},
+        {"UnloadAutomationEventList", &umkaUnloadAutomationEventList},
+        {"ExportAutomationEventList", &umkaExportAutomationEventList},
+        {"SetAutomationEventList", &umkaSetAutomationEventList},
+        {"SetAutomationEventBaseFrame", &umkaSetAutomationEventBaseFrame},
+        {"StartAutomationEventRecording", &umkaStartAutomationEventRecording},
+        {"StopAutomationEventRecording", &umkaStopAutomationEventRecording},
+        {"PlayAutomationEvent", &umkaPlayAutomationEvent},
+        {"IsKeyPressed", &umkaIsKeyPressed},
+        {"IsKeyPressedRepeat", &umkaIsKeyPressedRepeat},
+        {"IsKeyDown", &umkaIsKeyDown},
+        {"IsKeyReleased", &umkaIsKeyReleased},
+        {"IsKeyUp", &umkaIsKeyUp},
+        {"GetKeyPressed", &umkaGetKeyPressed},
+        {"GetCharPressed", &umkaGetCharPressed},
+        {"GetKeyName", &umkaGetKeyName},
+        {"SetExitKey", &umkaSetExitKey},
+        {"IsGamepadAvailable", &umkaIsGamepadAvailable},
+        {"GetGamepadName", &umkaGetGamepadName},
+        {"IsGamepadButtonPressed", &umkaIsGamepadButtonPressed},
+        {"IsGamepadButtonDown", &umkaIsGamepadButtonDown},
+        {"IsGamepadButtonReleased", &umkaIsGamepadButtonReleased},
+        {"IsGamepadButtonUp", &umkaIsGamepadButtonUp},
+        {"GetGamepadButtonPressed", &umkaGetGamepadButtonPressed},
+        {"GetGamepadAxisCount", &umkaGetGamepadAxisCount},
+        {"GetGamepadAxisMovement", &umkaGetGamepadAxisMovement},
+        {"SetGamepadMappings", &umkaSetGamepadMappings},
+        {"SetGamepadVibration", &umkaSetGamepadVibration},
+        {"IsMouseButtonPressed", &umkaIsMouseButtonPressed},
+        {"IsMouseButtonDown", &umkaIsMouseButtonDown},
+        {"IsMouseButtonReleased", &umkaIsMouseButtonReleased},
+        {"IsMouseButtonUp", &umkaIsMouseButtonUp},
+        {"GetMouseX", &umkaGetMouseX},
+        {"GetMouseY", &umkaGetMouseY},
+        {"GetMousePosition", &umkaGetMousePosition},
+        {"GetMouseDelta", &umkaGetMouseDelta},
+        {"SetMousePosition", &umkaSetMousePosition},
+        {"SetMouseOffset", &umkaSetMouseOffset},
+        {"SetMouseScale", &umkaSetMouseScale},
+        {"GetMouseWheelMove", &umkaGetMouseWheelMove},
+        {"GetMouseWheelMoveV", &umkaGetMouseWheelMoveV},
+        {"SetMouseCursor", &umkaSetMouseCursor},
+        {"GetTouchX", &umkaGetTouchX},
+        {"GetTouchY", &umkaGetTouchY},
+        {"GetTouchPosition", &umkaGetTouchPosition},
+        {"GetTouchPointId", &umkaGetTouchPointId},
+        {"GetTouchPointCount", &umkaGetTouchPointCount},
+        {"SetGesturesEnabled", &umkaSetGesturesEnabled},
+        {"IsGestureDetected", &umkaIsGestureDetected},
+        {"GetGestureDetected", &umkaGetGestureDetected},
+        {"GetGestureHoldDuration", &umkaGetGestureHoldDuration},
+        {"GetGestureDragVector", &umkaGetGestureDragVector},
+        {"GetGestureDragAngle", &umkaGetGestureDragAngle},
+        {"GetGesturePinchVector", &umkaGetGesturePinchVector},
+        {"GetGesturePinchAngle", &umkaGetGesturePinchAngle},
+        {"UpdateCamera", &umkaUpdateCamera},
+        {"UpdateCameraPro", &umkaUpdateCameraPro},
+        {"SetShapesTexture", &umkaSetShapesTexture},
+        {"GetShapesTexture", &umkaGetShapesTexture},
+        {"GetShapesTextureRectangle", &umkaGetShapesTextureRectangle},
+        {"DrawPixel", &umkaDrawPixel},
+        {"DrawPixelV", &umkaDrawPixelV},
+        {"DrawLine", &umkaDrawLine},
+        {"DrawLineV", &umkaDrawLineV},
+        {"DrawLineEx", &umkaDrawLineEx},
+        {"DrawLineStrip", &umkaDrawLineStrip},
+        {"DrawLineBezier", &umkaDrawLineBezier},
+        {"DrawLineDashed", &umkaDrawLineDashed},
+        {"DrawTriangle", &umkaDrawTriangle},
+        {"DrawTriangleGradient", &umkaDrawTriangleGradient},
+        {"DrawTriangleLines", &umkaDrawTriangleLines},
+        {"DrawTriangleLinesEx", &umkaDrawTriangleLinesEx},
+        {"DrawTriangleFan", &umkaDrawTriangleFan},
+        {"DrawTriangleStrip", &umkaDrawTriangleStrip},
+        {"DrawRectangle", &umkaDrawRectangle},
+        {"DrawRectangleV", &umkaDrawRectangleV},
+        {"DrawRectangleRec", &umkaDrawRectangleRec},
+        {"DrawRectanglePro", &umkaDrawRectanglePro},
+        {"DrawRectangleGradientV", &umkaDrawRectangleGradientV},
+        {"DrawRectangleGradientH", &umkaDrawRectangleGradientH},
+        {"DrawRectangleGradientEx", &umkaDrawRectangleGradientEx},
+        {"DrawRectangleLines", &umkaDrawRectangleLines},
+        {"DrawRectangleLinesEx", &umkaDrawRectangleLinesEx},
+        {"DrawRectangleRounded", &umkaDrawRectangleRounded},
+        {"DrawRectangleRoundedLines", &umkaDrawRectangleRoundedLines},
+        {"DrawRectangleRoundedLinesEx", &umkaDrawRectangleRoundedLinesEx},
+        {"DrawPoly", &umkaDrawPoly},
+        {"DrawPolyLines", &umkaDrawPolyLines},
+        {"DrawPolyLinesEx", &umkaDrawPolyLinesEx},
+        {"DrawCircle", &umkaDrawCircle},
+        {"DrawCircleV", &umkaDrawCircleV},
+        {"DrawCircleGradient", &umkaDrawCircleGradient},
+        {"DrawCircleSector", &umkaDrawCircleSector},
+        {"DrawCircleSectorLines", &umkaDrawCircleSectorLines},
+        {"DrawCircleSectorLinesEx", &umkaDrawCircleSectorLinesEx},
+        {"DrawCircleLines", &umkaDrawCircleLines},
+        {"DrawCircleLinesV", &umkaDrawCircleLinesV},
+        {"DrawCircleLinesEx", &umkaDrawCircleLinesEx},
+        {"DrawEllipse", &umkaDrawEllipse},
+        {"DrawEllipseV", &umkaDrawEllipseV},
+        {"DrawEllipseLines", &umkaDrawEllipseLines},
+        {"DrawEllipseLinesV", &umkaDrawEllipseLinesV},
+        {"DrawEllipseLinesEx", &umkaDrawEllipseLinesEx},
+        {"DrawRing", &umkaDrawRing},
+        {"DrawRingLines", &umkaDrawRingLines},
+        {"DrawRingLinesEx", &umkaDrawRingLinesEx},
+        {"DrawSplineLinear", &umkaDrawSplineLinear},
+        {"DrawSplineBasis", &umkaDrawSplineBasis},
+        {"DrawSplineCatmullRom", &umkaDrawSplineCatmullRom},
+        {"DrawSplineBezierQuadratic", &umkaDrawSplineBezierQuadratic},
+        {"DrawSplineBezierCubic", &umkaDrawSplineBezierCubic},
+        {"DrawSplineSegmentLinear", &umkaDrawSplineSegmentLinear},
+        {"DrawSplineSegmentBasis", &umkaDrawSplineSegmentBasis},
+        {"DrawSplineSegmentCatmullRom", &umkaDrawSplineSegmentCatmullRom},
+        {"DrawSplineSegmentBezierQuadratic", &umkaDrawSplineSegmentBezierQuadratic},
+        {"DrawSplineSegmentBezierCubic", &umkaDrawSplineSegmentBezierCubic},
+        {"GetSplinePointLinear", &umkaGetSplinePointLinear},
+        {"GetSplinePointBasis", &umkaGetSplinePointBasis},
+        {"GetSplinePointCatmullRom", &umkaGetSplinePointCatmullRom},
+        {"GetSplinePointBezierQuadratic", &umkaGetSplinePointBezierQuadratic},
+        {"GetSplinePointBezierCubic", &umkaGetSplinePointBezierCubic},
+        {"CheckCollisionRecs", &umkaCheckCollisionRecs},
+        {"CheckCollisionCircles", &umkaCheckCollisionCircles},
+        {"CheckCollisionCircleRec", &umkaCheckCollisionCircleRec},
+        {"CheckCollisionCircleLine", &umkaCheckCollisionCircleLine},
+        {"CheckCollisionPointRec", &umkaCheckCollisionPointRec},
+        {"CheckCollisionPointCircle", &umkaCheckCollisionPointCircle},
+        {"CheckCollisionPointTriangle", &umkaCheckCollisionPointTriangle},
+        {"CheckCollisionPointLine", &umkaCheckCollisionPointLine},
+        {"CheckCollisionPointPoly", &umkaCheckCollisionPointPoly},
+        {"CheckCollisionLines", &umkaCheckCollisionLines},
+        {"GetCollisionRec", &umkaGetCollisionRec},
+        {"LoadImage", &umkaLoadImage},
+        {"LoadImageRaw", &umkaLoadImageRaw},
+        {"LoadImageAnim", &umkaLoadImageAnim},
+        {"LoadImageAnimFromMemory", &umkaLoadImageAnimFromMemory},
+        {"LoadImageFromMemory", &umkaLoadImageFromMemory},
+        {"LoadImageFromTexture", &umkaLoadImageFromTexture},
+        {"LoadImageFromScreen", &umkaLoadImageFromScreen},
+        {"IsImageValid", &umkaIsImageValid},
+        {"UnloadImage", &umkaUnloadImage},
+        {"ExportImage", &umkaExportImage},
+        {"ExportImageToMemory", &umkaExportImageToMemory},
+        {"ExportImageAsCode", &umkaExportImageAsCode},
+        {"GenImageColor", &umkaGenImageColor},
+        {"GenImageGradientLinear", &umkaGenImageGradientLinear},
+        {"GenImageGradientRadial", &umkaGenImageGradientRadial},
+        {"GenImageGradientSquare", &umkaGenImageGradientSquare},
+        {"GenImageChecked", &umkaGenImageChecked},
+        {"GenImageWhiteNoise", &umkaGenImageWhiteNoise},
+        {"GenImagePerlinNoise", &umkaGenImagePerlinNoise},
+        {"GenImageCellular", &umkaGenImageCellular},
+        {"GenImageText", &umkaGenImageText},
+        {"ImageCopy", &umkaImageCopy},
+        {"ImageFromImage", &umkaImageFromImage},
+        {"ImageFromChannel", &umkaImageFromChannel},
+        {"ImageText", &umkaImageText},
+        {"ImageTextEx", &umkaImageTextEx},
+        {"ImageFormat", &umkaImageFormat},
+        {"ImageToPOT", &umkaImageToPOT},
+        {"ImageCrop", &umkaImageCrop},
+        {"ImageAlphaCrop", &umkaImageAlphaCrop},
+        {"ImageAlphaClear", &umkaImageAlphaClear},
+        {"ImageAlphaMask", &umkaImageAlphaMask},
+        {"ImageAlphaPremultiply", &umkaImageAlphaPremultiply},
+        {"ImageBlurGaussian", &umkaImageBlurGaussian},
+        {"ImageKernelConvolution", &umkaImageKernelConvolution},
+        {"ImageResize", &umkaImageResize},
+        {"ImageResizeNN", &umkaImageResizeNN},
+        {"ImageResizeCanvas", &umkaImageResizeCanvas},
+        {"ImageMipmaps", &umkaImageMipmaps},
+        {"ImageDither", &umkaImageDither},
+        {"ImageFlipVertical", &umkaImageFlipVertical},
+        {"ImageFlipHorizontal", &umkaImageFlipHorizontal},
+        {"ImageRotate", &umkaImageRotate},
+        {"ImageRotateCW", &umkaImageRotateCW},
+        {"ImageRotateCCW", &umkaImageRotateCCW},
+        {"ImageColorTint", &umkaImageColorTint},
+        {"ImageColorInvert", &umkaImageColorInvert},
+        {"ImageColorGrayscale", &umkaImageColorGrayscale},
+        {"ImageColorContrast", &umkaImageColorContrast},
+        {"ImageColorBrightness", &umkaImageColorBrightness},
+        {"ImageColorReplace", &umkaImageColorReplace},
+        {"LoadImageColors", &umkaLoadImageColors},
+        {"LoadImagePalette", &umkaLoadImagePalette},
+        {"UnloadImageColors", &umkaUnloadImageColors},
+        {"UnloadImagePalette", &umkaUnloadImagePalette},
+        {"GetImageAlphaBorder", &umkaGetImageAlphaBorder},
+        {"GetImageColor", &umkaGetImageColor},
+        {"ImageClearBackground", &umkaImageClearBackground},
+        {"ImageDrawPixel", &umkaImageDrawPixel},
+        {"ImageDrawPixelV", &umkaImageDrawPixelV},
+        {"ImageDrawLine", &umkaImageDrawLine},
+        {"ImageDrawLineV", &umkaImageDrawLineV},
+        {"ImageDrawLineEx", &umkaImageDrawLineEx},
+        {"ImageDrawLineStrip", &umkaImageDrawLineStrip},
+        {"ImageDrawTriangle", &umkaImageDrawTriangle},
+        {"ImageDrawTriangleGradient", &umkaImageDrawTriangleGradient},
+        {"ImageDrawTriangleLines", &umkaImageDrawTriangleLines},
+        {"ImageDrawTriangleFan", &umkaImageDrawTriangleFan},
+        {"ImageDrawTriangleStrip", &umkaImageDrawTriangleStrip},
+        {"ImageDrawRectangle", &umkaImageDrawRectangle},
+        {"ImageDrawRectangleV", &umkaImageDrawRectangleV},
+        {"ImageDrawRectangleRec", &umkaImageDrawRectangleRec},
+        {"ImageDrawRectanglePro", &umkaImageDrawRectanglePro},
+        {"ImageDrawRectangleLines", &umkaImageDrawRectangleLines},
+        {"ImageDrawRectangleLinesEx", &umkaImageDrawRectangleLinesEx},
+        {"ImageDrawRectangleGradientEx", &umkaImageDrawRectangleGradientEx},
+        {"ImageDrawCircle", &umkaImageDrawCircle},
+        {"ImageDrawCircleV", &umkaImageDrawCircleV},
+        {"ImageDrawCircleLines", &umkaImageDrawCircleLines},
+        {"ImageDrawCircleLinesV", &umkaImageDrawCircleLinesV},
+        {"ImageDrawCircleGradient", &umkaImageDrawCircleGradient},
+        {"ImageDrawImage", &umkaImageDrawImage},
+        {"ImageDrawImageEx", &umkaImageDrawImageEx},
+        {"ImageDrawImageRec", &umkaImageDrawImageRec},
+        {"ImageDrawImagePro", &umkaImageDrawImagePro},
+        {"ImageDrawText", &umkaImageDrawText},
+        {"ImageDrawTextEx", &umkaImageDrawTextEx},
+        {"ImageDrawTextPro", &umkaImageDrawTextPro},
+        {"LoadTexture", &umkaLoadTexture},
+        {"LoadTextureFromImage", &umkaLoadTextureFromImage},
+        {"LoadTextureCubemap", &umkaLoadTextureCubemap},
+        {"LoadRenderTexture", &umkaLoadRenderTexture},
+        {"LoadRenderTextureEx", &umkaLoadRenderTextureEx},
+        {"IsTextureValid", &umkaIsTextureValid},
+        {"UnloadTexture", &umkaUnloadTexture},
+        {"IsRenderTextureValid", &umkaIsRenderTextureValid},
+        {"UnloadRenderTexture", &umkaUnloadRenderTexture},
+        {"UpdateTexture", &umkaUpdateTexture},
+        {"UpdateTextureRec", &umkaUpdateTextureRec},
+        {"GenTextureMipmaps", &umkaGenTextureMipmaps},
+        {"SetTextureFilter", &umkaSetTextureFilter},
+        {"SetTextureWrap", &umkaSetTextureWrap},
+        {"DrawTexture", &umkaDrawTexture},
+        {"DrawTextureV", &umkaDrawTextureV},
+        {"DrawTextureEx", &umkaDrawTextureEx},
+        {"DrawTextureRec", &umkaDrawTextureRec},
+        {"DrawTexturePro", &umkaDrawTexturePro},
+        {"DrawTextureNPatch", &umkaDrawTextureNPatch},
+        {"ColorIsEqual", &umkaColorIsEqual},
+        {"Fade", &umkaFade},
+        {"ColorToInt", &umkaColorToInt},
+        {"ColorNormalize", &umkaColorNormalize},
+        {"ColorFromNormalized", &umkaColorFromNormalized},
+        {"ColorToHSV", &umkaColorToHSV},
+        {"ColorFromHSV", &umkaColorFromHSV},
+        {"ColorTint", &umkaColorTint},
+        {"ColorBrightness", &umkaColorBrightness},
+        {"ColorContrast", &umkaColorContrast},
+        {"ColorAlpha", &umkaColorAlpha},
+        {"ColorAlphaBlend", &umkaColorAlphaBlend},
+        {"ColorLerp", &umkaColorLerp},
+        {"GetColor", &umkaGetColor},
+        {"GetPixelColor", &umkaGetPixelColor},
+        {"SetPixelColor", &umkaSetPixelColor},
+        {"GetPixelDataSize", &umkaGetPixelDataSize},
+        {"GetFontDefault", &umkaGetFontDefault},
+        {"LoadFont", &umkaLoadFont},
+        {"LoadFontEx", &umkaLoadFontEx},
+        {"LoadFontFromImage", &umkaLoadFontFromImage},
+        {"LoadFontFromMemory", &umkaLoadFontFromMemory},
+        {"IsFontValid", &umkaIsFontValid},
+        {"LoadFontData", &umkaLoadFontData},
+        {"GenImageFontAtlas", &umkaGenImageFontAtlas},
+        {"UnloadFontData", &umkaUnloadFontData},
+        {"UnloadFont", &umkaUnloadFont},
+        {"ExportFontAsCode", &umkaExportFontAsCode},
+        {"DrawFPS", &umkaDrawFPS},
+        {"DrawText", &umkaDrawText},
+        {"DrawTextEx", &umkaDrawTextEx},
+        {"DrawTextPro", &umkaDrawTextPro},
+        {"DrawTextCodepoint", &umkaDrawTextCodepoint},
+        {"DrawTextCodepoints", &umkaDrawTextCodepoints},
+        {"SetTextLineSpacing", &umkaSetTextLineSpacing},
+        {"MeasureText", &umkaMeasureText},
+        {"MeasureTextEx", &umkaMeasureTextEx},
+        {"MeasureTextCodepoints", &umkaMeasureTextCodepoints},
+        {"GetGlyphIndex", &umkaGetGlyphIndex},
+        {"GetGlyphInfo", &umkaGetGlyphInfo},
+        {"GetGlyphAtlasRec", &umkaGetGlyphAtlasRec},
+        {"LoadUTF8", &umkaLoadUTF8},
+        {"UnloadUTF8", &umkaUnloadUTF8},
+        {"LoadCodepoints", &umkaLoadCodepoints},
+        {"UnloadCodepoints", &umkaUnloadCodepoints},
+        {"GetCodepointCount", &umkaGetCodepointCount},
+        {"GetCodepoint", &umkaGetCodepoint},
+        {"GetCodepointNext", &umkaGetCodepointNext},
+        {"GetCodepointPrevious", &umkaGetCodepointPrevious},
+        {"CodepointToUTF8", &umkaCodepointToUTF8},
+        {"LoadTextLines", &umkaLoadTextLines},
+        {"UnloadTextLines", &umkaUnloadTextLines},
+        {"TextIsEqual", &umkaTextIsEqual},
+        {"TextLength", &umkaTextLength},
+        {"TextSubtext", &umkaTextSubtext},
+        {"TextRemoveSpaces", &umkaTextRemoveSpaces},
+        {"GetTextBetween", &umkaGetTextBetween},
+        {"TextReplace", &umkaTextReplace},
+        {"TextReplaceAlloc", &umkaTextReplaceAlloc},
+        {"TextReplaceBetween", &umkaTextReplaceBetween},
+        {"TextReplaceBetweenAlloc", &umkaTextReplaceBetweenAlloc},
+        {"TextInsert", &umkaTextInsert},
+        {"TextInsertAlloc", &umkaTextInsertAlloc},
+        {"TextJoin", &umkaTextJoin},
+        {"TextSplit", &umkaTextSplit},
+        {"TextFindIndex", &umkaTextFindIndex},
+        {"TextToUpper", &umkaTextToUpper},
+        {"TextToLower", &umkaTextToLower},
+        {"TextToPascal", &umkaTextToPascal},
+        {"TextToSnake", &umkaTextToSnake},
+        {"TextToCamel", &umkaTextToCamel},
+        {"TextToInteger", &umkaTextToInteger},
+        {"TextToFloat", &umkaTextToFloat},
+        {"DrawLine3D", &umkaDrawLine3D},
+        {"DrawPoint3D", &umkaDrawPoint3D},
+        {"DrawCircle3D", &umkaDrawCircle3D},
+        {"DrawTriangle3D", &umkaDrawTriangle3D},
+        {"DrawTriangleStrip3D", &umkaDrawTriangleStrip3D},
+        {"DrawCube", &umkaDrawCube},
+        {"DrawCubeV", &umkaDrawCubeV},
+        {"DrawCubeWires", &umkaDrawCubeWires},
+        {"DrawCubeWiresV", &umkaDrawCubeWiresV},
+        {"DrawSphere", &umkaDrawSphere},
+        {"DrawSphereEx", &umkaDrawSphereEx},
+        {"DrawSphereWires", &umkaDrawSphereWires},
+        {"DrawCylinder", &umkaDrawCylinder},
+        {"DrawCylinderEx", &umkaDrawCylinderEx},
+        {"DrawCylinderWires", &umkaDrawCylinderWires},
+        {"DrawCylinderWiresEx", &umkaDrawCylinderWiresEx},
+        {"DrawCapsule", &umkaDrawCapsule},
+        {"DrawCapsuleWires", &umkaDrawCapsuleWires},
+        {"DrawPlane", &umkaDrawPlane},
+        {"DrawRay", &umkaDrawRay},
+        {"DrawGrid", &umkaDrawGrid},
+        {"LoadModel", &umkaLoadModel},
+        {"LoadModelFromMesh", &umkaLoadModelFromMesh},
+        {"IsModelValid", &umkaIsModelValid},
+        {"UnloadModel", &umkaUnloadModel},
+        {"GetModelBoundingBox", &umkaGetModelBoundingBox},
+        {"DrawModel", &umkaDrawModel},
+        {"DrawModelEx", &umkaDrawModelEx},
+        {"DrawModelWires", &umkaDrawModelWires},
+        {"DrawModelWiresEx", &umkaDrawModelWiresEx},
+        {"DrawBoundingBox", &umkaDrawBoundingBox},
+        {"DrawBillboard", &umkaDrawBillboard},
+        {"DrawBillboardRec", &umkaDrawBillboardRec},
+        {"DrawBillboardPro", &umkaDrawBillboardPro},
+        {"UploadMesh", &umkaUploadMesh},
+        {"UpdateMeshBuffer", &umkaUpdateMeshBuffer},
+        {"UnloadMesh", &umkaUnloadMesh},
+        {"DrawMesh", &umkaDrawMesh},
+        {"DrawMeshInstanced", &umkaDrawMeshInstanced},
+        {"GetMeshBoundingBox", &umkaGetMeshBoundingBox},
+        {"GenMeshTangents", &umkaGenMeshTangents},
+        {"ExportMesh", &umkaExportMesh},
+        {"ExportMeshAsCode", &umkaExportMeshAsCode},
+        {"GenMeshPoly", &umkaGenMeshPoly},
+        {"GenMeshPlane", &umkaGenMeshPlane},
+        {"GenMeshCube", &umkaGenMeshCube},
+        {"GenMeshSphere", &umkaGenMeshSphere},
+        {"GenMeshHemiSphere", &umkaGenMeshHemiSphere},
+        {"GenMeshCylinder", &umkaGenMeshCylinder},
+        {"GenMeshCone", &umkaGenMeshCone},
+        {"GenMeshTorus", &umkaGenMeshTorus},
+        {"GenMeshKnot", &umkaGenMeshKnot},
+        {"GenMeshHeightmap", &umkaGenMeshHeightmap},
+        {"GenMeshCubicmap", &umkaGenMeshCubicmap},
+        {"LoadMaterials", &umkaLoadMaterials},
+        {"LoadMaterialDefault", &umkaLoadMaterialDefault},
+        {"IsMaterialValid", &umkaIsMaterialValid},
+        {"UnloadMaterial", &umkaUnloadMaterial},
+        {"SetMaterialTexture", &umkaSetMaterialTexture},
+        {"SetModelMeshMaterial", &umkaSetModelMeshMaterial},
+        {"LoadModelAnimations", &umkaLoadModelAnimations},
+        {"UpdateModelAnimation", &umkaUpdateModelAnimation},
+        {"UpdateModelAnimationEx", &umkaUpdateModelAnimationEx},
+        {"UnloadModelAnimations", &umkaUnloadModelAnimations},
+        {"IsModelAnimationValid", &umkaIsModelAnimationValid},
+        {"CheckCollisionSpheres", &umkaCheckCollisionSpheres},
+        {"CheckCollisionBoxes", &umkaCheckCollisionBoxes},
+        {"CheckCollisionBoxSphere", &umkaCheckCollisionBoxSphere},
+        {"GetRayCollisionSphere", &umkaGetRayCollisionSphere},
+        {"GetRayCollisionBox", &umkaGetRayCollisionBox},
+        {"GetRayCollisionMesh", &umkaGetRayCollisionMesh},
+        {"GetRayCollisionTriangle", &umkaGetRayCollisionTriangle},
+        {"GetRayCollisionQuad", &umkaGetRayCollisionQuad},
+        {"InitAudioDevice", &umkaInitAudioDevice},
+        {"CloseAudioDevice", &umkaCloseAudioDevice},
+        {"IsAudioDeviceReady", &umkaIsAudioDeviceReady},
+        {"SetMasterVolume", &umkaSetMasterVolume},
+        {"GetMasterVolume", &umkaGetMasterVolume},
+        {"LoadWave", &umkaLoadWave},
+        {"LoadWaveFromMemory", &umkaLoadWaveFromMemory},
+        {"IsWaveValid", &umkaIsWaveValid},
+        {"LoadSound", &umkaLoadSound},
+        {"LoadSoundFromWave", &umkaLoadSoundFromWave},
+        {"LoadSoundAlias", &umkaLoadSoundAlias},
+        {"IsSoundValid", &umkaIsSoundValid},
+        {"UpdateSound", &umkaUpdateSound},
+        {"UnloadWave", &umkaUnloadWave},
+        {"UnloadSound", &umkaUnloadSound},
+        {"UnloadSoundAlias", &umkaUnloadSoundAlias},
+        {"ExportWave", &umkaExportWave},
+        {"ExportWaveAsCode", &umkaExportWaveAsCode},
+        {"PlaySound", &umkaPlaySound},
+        {"StopSound", &umkaStopSound},
+        {"PauseSound", &umkaPauseSound},
+        {"ResumeSound", &umkaResumeSound},
+        {"IsSoundPlaying", &umkaIsSoundPlaying},
+        {"SetSoundVolume", &umkaSetSoundVolume},
+        {"SetSoundPitch", &umkaSetSoundPitch},
+        {"SetSoundPan", &umkaSetSoundPan},
+        {"WaveCopy", &umkaWaveCopy},
+        {"WaveCrop", &umkaWaveCrop},
+        {"WaveFormat", &umkaWaveFormat},
+        {"LoadWaveSamples", &umkaLoadWaveSamples},
+        {"UnloadWaveSamples", &umkaUnloadWaveSamples},
+        {"LoadMusicStream", &umkaLoadMusicStream},
+        {"LoadMusicStreamFromMemory", &umkaLoadMusicStreamFromMemory},
+        {"IsMusicValid", &umkaIsMusicValid},
+        {"UnloadMusicStream", &umkaUnloadMusicStream},
+        {"PlayMusicStream", &umkaPlayMusicStream},
+        {"IsMusicStreamPlaying", &umkaIsMusicStreamPlaying},
+        {"UpdateMusicStream", &umkaUpdateMusicStream},
+        {"StopMusicStream", &umkaStopMusicStream},
+        {"PauseMusicStream", &umkaPauseMusicStream},
+        {"ResumeMusicStream", &umkaResumeMusicStream},
+        {"SeekMusicStream", &umkaSeekMusicStream},
+        {"SetMusicVolume", &umkaSetMusicVolume},
+        {"SetMusicPitch", &umkaSetMusicPitch},
+        {"SetMusicPan", &umkaSetMusicPan},
+        {"GetMusicTimeLength", &umkaGetMusicTimeLength},
+        {"GetMusicTimePlayed", &umkaGetMusicTimePlayed},
+        {"LoadAudioStream", &umkaLoadAudioStream},
+        {"IsAudioStreamValid", &umkaIsAudioStreamValid},
+        {"UnloadAudioStream", &umkaUnloadAudioStream},
+        {"UpdateAudioStream", &umkaUpdateAudioStream},
+        {"IsAudioStreamProcessed", &umkaIsAudioStreamProcessed},
+        {"PlayAudioStream", &umkaPlayAudioStream},
+        {"PauseAudioStream", &umkaPauseAudioStream},
+        {"ResumeAudioStream", &umkaResumeAudioStream},
+        {"IsAudioStreamPlaying", &umkaIsAudioStreamPlaying},
+        {"StopAudioStream", &umkaStopAudioStream},
+        {"SetAudioStreamVolume", &umkaSetAudioStreamVolume},
+        {"SetAudioStreamPitch", &umkaSetAudioStreamPitch},
+        {"SetAudioStreamPan", &umkaSetAudioStreamPan},
+        {"SetAudioStreamBufferSizeDefault", &umkaSetAudioStreamBufferSizeDefault},
+        {"Clamp", &umkaClamp},
+        {"Lerp", &umkaLerp},
+        {"Normalize", &umkaNormalize},
+        {"Remap", &umkaRemap},
+        {"Wrap", &umkaWrap},
+        {"FloatEquals", &umkaFloatEquals},
+        {"Vector2Zero", &umkaVector2Zero},
+        {"Vector2One", &umkaVector2One},
+        {"Vector2Add", &umkaVector2Add},
+        {"Vector2AddValue", &umkaVector2AddValue},
+        {"Vector2Subtract", &umkaVector2Subtract},
+        {"Vector2SubtractValue", &umkaVector2SubtractValue},
+        {"Vector2Length", &umkaVector2Length},
+        {"Vector2LengthSqr", &umkaVector2LengthSqr},
+        {"Vector2DotProduct", &umkaVector2DotProduct},
+        {"Vector2CrossProduct", &umkaVector2CrossProduct},
+        {"Vector2Distance", &umkaVector2Distance},
+        {"Vector2DistanceSqr", &umkaVector2DistanceSqr},
+        {"Vector2Angle", &umkaVector2Angle},
+        {"Vector2LineAngle", &umkaVector2LineAngle},
+        {"Vector2Scale", &umkaVector2Scale},
+        {"Vector2Multiply", &umkaVector2Multiply},
+        {"Vector2Negate", &umkaVector2Negate},
+        {"Vector2Divide", &umkaVector2Divide},
+        {"Vector2Normalize", &umkaVector2Normalize},
+        {"Vector2Transform", &umkaVector2Transform},
+        {"Vector2Lerp", &umkaVector2Lerp},
+        {"Vector2Reflect", &umkaVector2Reflect},
+        {"Vector2Min", &umkaVector2Min},
+        {"Vector2Max", &umkaVector2Max},
+        {"Vector2Rotate", &umkaVector2Rotate},
+        {"Vector2MoveTowards", &umkaVector2MoveTowards},
+        {"Vector2Invert", &umkaVector2Invert},
+        {"Vector2Clamp", &umkaVector2Clamp},
+        {"Vector2ClampValue", &umkaVector2ClampValue},
+        {"Vector2Equals", &umkaVector2Equals},
+        {"Vector2Refract", &umkaVector2Refract},
+        {"Vector3Zero", &umkaVector3Zero},
+        {"Vector3One", &umkaVector3One},
+        {"Vector3Add", &umkaVector3Add},
+        {"Vector3AddValue", &umkaVector3AddValue},
+        {"Vector3Subtract", &umkaVector3Subtract},
+        {"Vector3SubtractValue", &umkaVector3SubtractValue},
+        {"Vector3Scale", &umkaVector3Scale},
+        {"Vector3Multiply", &umkaVector3Multiply},
+        {"Vector3CrossProduct", &umkaVector3CrossProduct},
+        {"Vector3Perpendicular", &umkaVector3Perpendicular},
+        {"Vector3Length", &umkaVector3Length},
+        {"Vector3LengthSqr", &umkaVector3LengthSqr},
+        {"Vector3DotProduct", &umkaVector3DotProduct},
+        {"Vector3Distance", &umkaVector3Distance},
+        {"Vector3DistanceSqr", &umkaVector3DistanceSqr},
+        {"Vector3Angle", &umkaVector3Angle},
+        {"Vector3Negate", &umkaVector3Negate},
+        {"Vector3Divide", &umkaVector3Divide},
+        {"Vector3Normalize", &umkaVector3Normalize},
+        {"Vector3Project", &umkaVector3Project},
+        {"Vector3Reject", &umkaVector3Reject},
+        {"Vector3OrthoNormalize", &umkaVector3OrthoNormalize},
+        {"Vector3Transform", &umkaVector3Transform},
+        {"Vector3RotateByQuaternion", &umkaVector3RotateByQuaternion},
+        {"Vector3RotateByAxisAngle", &umkaVector3RotateByAxisAngle},
+        {"Vector3MoveTowards", &umkaVector3MoveTowards},
+        {"Vector3Lerp", &umkaVector3Lerp},
+        {"Vector3CubicHermite", &umkaVector3CubicHermite},
+        {"Vector3Reflect", &umkaVector3Reflect},
+        {"Vector3Min", &umkaVector3Min},
+        {"Vector3Max", &umkaVector3Max},
+        {"Vector3Barycenter", &umkaVector3Barycenter},
+        {"Vector3Unproject", &umkaVector3Unproject},
+        {"Vector3ToFloatV", &umkaVector3ToFloatV},
+        {"Vector3Invert", &umkaVector3Invert},
+        {"Vector3Clamp", &umkaVector3Clamp},
+        {"Vector3ClampValue", &umkaVector3ClampValue},
+        {"Vector3Equals", &umkaVector3Equals},
+        {"Vector3Refract", &umkaVector3Refract},
+        {"Vector4Zero", &umkaVector4Zero},
+        {"Vector4One", &umkaVector4One},
+        {"Vector4Add", &umkaVector4Add},
+        {"Vector4AddValue", &umkaVector4AddValue},
+        {"Vector4Subtract", &umkaVector4Subtract},
+        {"Vector4SubtractValue", &umkaVector4SubtractValue},
+        {"Vector4Length", &umkaVector4Length},
+        {"Vector4LengthSqr", &umkaVector4LengthSqr},
+        {"Vector4DotProduct", &umkaVector4DotProduct},
+        {"Vector4Distance", &umkaVector4Distance},
+        {"Vector4DistanceSqr", &umkaVector4DistanceSqr},
+        {"Vector4Scale", &umkaVector4Scale},
+        {"Vector4Multiply", &umkaVector4Multiply},
+        {"Vector4Negate", &umkaVector4Negate},
+        {"Vector4Divide", &umkaVector4Divide},
+        {"Vector4Normalize", &umkaVector4Normalize},
+        {"Vector4Min", &umkaVector4Min},
+        {"Vector4Max", &umkaVector4Max},
+        {"Vector4Lerp", &umkaVector4Lerp},
+        {"Vector4MoveTowards", &umkaVector4MoveTowards},
+        {"Vector4Invert", &umkaVector4Invert},
+        {"Vector4Equals", &umkaVector4Equals},
+        {"MatrixDeterminant", &umkaMatrixDeterminant},
+        {"MatrixTrace", &umkaMatrixTrace},
+        {"MatrixTranspose", &umkaMatrixTranspose},
+        {"MatrixInvert", &umkaMatrixInvert},
+        {"MatrixIdentity", &umkaMatrixIdentity},
+        {"MatrixAdd", &umkaMatrixAdd},
+        {"MatrixSubtract", &umkaMatrixSubtract},
+        {"MatrixMultiply", &umkaMatrixMultiply},
+        {"MatrixMultiplyValue", &umkaMatrixMultiplyValue},
+        {"MatrixTranslate", &umkaMatrixTranslate},
+        {"MatrixRotate", &umkaMatrixRotate},
+        {"MatrixRotateX", &umkaMatrixRotateX},
+        {"MatrixRotateY", &umkaMatrixRotateY},
+        {"MatrixRotateZ", &umkaMatrixRotateZ},
+        {"MatrixRotateXYZ", &umkaMatrixRotateXYZ},
+        {"MatrixRotateZYX", &umkaMatrixRotateZYX},
+        {"MatrixScale", &umkaMatrixScale},
+        {"MatrixFrustum", &umkaMatrixFrustum},
+        {"MatrixPerspective", &umkaMatrixPerspective},
+        {"MatrixOrtho", &umkaMatrixOrtho},
+        {"MatrixLookAt", &umkaMatrixLookAt},
+        {"MatrixToFloatV", &umkaMatrixToFloatV},
+        {"QuaternionAdd", &umkaQuaternionAdd},
+        {"QuaternionAddValue", &umkaQuaternionAddValue},
+        {"QuaternionSubtract", &umkaQuaternionSubtract},
+        {"QuaternionSubtractValue", &umkaQuaternionSubtractValue},
+        {"QuaternionIdentity", &umkaQuaternionIdentity},
+        {"QuaternionLength", &umkaQuaternionLength},
+        {"QuaternionNormalize", &umkaQuaternionNormalize},
+        {"QuaternionInvert", &umkaQuaternionInvert},
+        {"QuaternionMultiply", &umkaQuaternionMultiply},
+        {"QuaternionScale", &umkaQuaternionScale},
+        {"QuaternionDivide", &umkaQuaternionDivide},
+        {"QuaternionLerp", &umkaQuaternionLerp},
+        {"QuaternionNlerp", &umkaQuaternionNlerp},
+        {"QuaternionSlerp", &umkaQuaternionSlerp},
+        {"QuaternionCubicHermiteSpline", &umkaQuaternionCubicHermiteSpline},
+        {"QuaternionFromVector3ToVector3", &umkaQuaternionFromVector3ToVector3},
+        {"QuaternionFromMatrix", &umkaQuaternionFromMatrix},
+        {"QuaternionToMatrix", &umkaQuaternionToMatrix},
+        {"QuaternionFromAxisAngle", &umkaQuaternionFromAxisAngle},
+        {"QuaternionToAxisAngle", &umkaQuaternionToAxisAngle},
+        {"QuaternionFromEuler", &umkaQuaternionFromEuler},
+        {"QuaternionToEuler", &umkaQuaternionToEuler},
+        {"QuaternionTransform", &umkaQuaternionTransform},
+        {"QuaternionEquals", &umkaQuaternionEquals},
+        {"MatrixCompose", &umkaMatrixCompose},
+        {"MatrixDecompose", &umkaMatrixDecompose},
+        {"rlMatrixMode", &umkarlMatrixMode},
+        {"rlPushMatrix", &umkarlPushMatrix},
+        {"rlPopMatrix", &umkarlPopMatrix},
+        {"rlLoadIdentity", &umkarlLoadIdentity},
+        {"rlTranslatef", &umkarlTranslatef},
+        {"rlRotatef", &umkarlRotatef},
+        {"rlScalef", &umkarlScalef},
+        {"rlMultMatrixf", &umkarlMultMatrixf},
+        {"rlFrustum", &umkarlFrustum},
+        {"rlOrtho", &umkarlOrtho},
+        {"rlViewport", &umkarlViewport},
+        {"rlSetClipPlanes", &umkarlSetClipPlanes},
+        {"rlGetCullDistanceNear", &umkarlGetCullDistanceNear},
+        {"rlGetCullDistanceFar", &umkarlGetCullDistanceFar},
+        {"rlBegin", &umkarlBegin},
+        {"rlEnd", &umkarlEnd},
+        {"rlVertex2i", &umkarlVertex2i},
+        {"rlVertex2f", &umkarlVertex2f},
+        {"rlVertex3f", &umkarlVertex3f},
+        {"rlTexCoord2f", &umkarlTexCoord2f},
+        {"rlNormal3f", &umkarlNormal3f},
+        {"rlColor4ub", &umkarlColor4ub},
+        {"rlColor3f", &umkarlColor3f},
+        {"rlColor4f", &umkarlColor4f},
+        {"rlEnableVertexArray", &umkarlEnableVertexArray},
+        {"rlDisableVertexArray", &umkarlDisableVertexArray},
+        {"rlEnableVertexBuffer", &umkarlEnableVertexBuffer},
+        {"rlDisableVertexBuffer", &umkarlDisableVertexBuffer},
+        {"rlEnableVertexBufferElement", &umkarlEnableVertexBufferElement},
+        {"rlDisableVertexBufferElement", &umkarlDisableVertexBufferElement},
+        {"rlEnableVertexAttribute", &umkarlEnableVertexAttribute},
+        {"rlDisableVertexAttribute", &umkarlDisableVertexAttribute},
+        {"rlActiveTextureSlot", &umkarlActiveTextureSlot},
+        {"rlEnableTexture", &umkarlEnableTexture},
+        {"rlDisableTexture", &umkarlDisableTexture},
+        {"rlEnableTextureCubemap", &umkarlEnableTextureCubemap},
+        {"rlDisableTextureCubemap", &umkarlDisableTextureCubemap},
+        {"rlTextureParameters", &umkarlTextureParameters},
+        {"rlCubemapParameters", &umkarlCubemapParameters},
+        {"rlEnableShader", &umkarlEnableShader},
+        {"rlDisableShader", &umkarlDisableShader},
+        {"rlEnableFramebuffer", &umkarlEnableFramebuffer},
+        {"rlDisableFramebuffer", &umkarlDisableFramebuffer},
+        {"rlGetActiveFramebuffer", &umkarlGetActiveFramebuffer},
+        {"rlActiveDrawBuffers", &umkarlActiveDrawBuffers},
+        {"rlBlitFramebuffer", &umkarlBlitFramebuffer},
+        {"rlBindFramebuffer", &umkarlBindFramebuffer},
+        {"rlEnableColorBlend", &umkarlEnableColorBlend},
+        {"rlDisableColorBlend", &umkarlDisableColorBlend},
+        {"rlEnableDepthTest", &umkarlEnableDepthTest},
+        {"rlDisableDepthTest", &umkarlDisableDepthTest},
+        {"rlEnableDepthMask", &umkarlEnableDepthMask},
+        {"rlDisableDepthMask", &umkarlDisableDepthMask},
+        {"rlEnableBackfaceCulling", &umkarlEnableBackfaceCulling},
+        {"rlDisableBackfaceCulling", &umkarlDisableBackfaceCulling},
+        {"rlColorMask", &umkarlColorMask},
+        {"rlSetCullFace", &umkarlSetCullFace},
+        {"rlEnableScissorTest", &umkarlEnableScissorTest},
+        {"rlDisableScissorTest", &umkarlDisableScissorTest},
+        {"rlScissor", &umkarlScissor},
+        {"rlEnablePointMode", &umkarlEnablePointMode},
+        {"rlDisablePointMode", &umkarlDisablePointMode},
+        {"rlSetPointSize", &umkarlSetPointSize},
+        {"rlGetPointSize", &umkarlGetPointSize},
+        {"rlEnableWireMode", &umkarlEnableWireMode},
+        {"rlDisableWireMode", &umkarlDisableWireMode},
+        {"rlSetLineWidth", &umkarlSetLineWidth},
+        {"rlGetLineWidth", &umkarlGetLineWidth},
+        {"rlEnableSmoothLines", &umkarlEnableSmoothLines},
+        {"rlDisableSmoothLines", &umkarlDisableSmoothLines},
+        {"rlEnableStereoRender", &umkarlEnableStereoRender},
+        {"rlDisableStereoRender", &umkarlDisableStereoRender},
+        {"rlIsStereoRenderEnabled", &umkarlIsStereoRenderEnabled},
+        {"rlClearColor", &umkarlClearColor},
+        {"rlClearScreenBuffers", &umkarlClearScreenBuffers},
+        {"rlCheckErrors", &umkarlCheckErrors},
+        {"rlSetBlendMode", &umkarlSetBlendMode},
+        {"rlSetBlendFactors", &umkarlSetBlendFactors},
+        {"rlSetBlendFactorsSeparate", &umkarlSetBlendFactorsSeparate},
+        {"rlglInit", &umkarlglInit},
+        {"rlglClose", &umkarlglClose},
+        {"rlLoadExtensions", &umkarlLoadExtensions},
+        {"rlGetProcAddress", &umkarlGetProcAddress},
+        {"rlGetVersion", &umkarlGetVersion},
+        {"rlSetFramebufferWidth", &umkarlSetFramebufferWidth},
+        {"rlGetFramebufferWidth", &umkarlGetFramebufferWidth},
+        {"rlSetFramebufferHeight", &umkarlSetFramebufferHeight},
+        {"rlGetFramebufferHeight", &umkarlGetFramebufferHeight},
+        {"rlGetTextureIdDefault", &umkarlGetTextureIdDefault},
+        {"rlGetShaderIdDefault", &umkarlGetShaderIdDefault},
+        {"rlGetShaderLocsDefault", &umkarlGetShaderLocsDefault},
+        {"rlDrawRenderBatchActive", &umkarlDrawRenderBatchActive},
+        {"rlCheckRenderBatchLimit", &umkarlCheckRenderBatchLimit},
+        {"rlSetTexture", &umkarlSetTexture},
+        {"rlLoadVertexArray", &umkarlLoadVertexArray},
+        {"rlLoadVertexBuffer", &umkarlLoadVertexBuffer},
+        {"rlLoadVertexBufferElement", &umkarlLoadVertexBufferElement},
+        {"rlUpdateVertexBuffer", &umkarlUpdateVertexBuffer},
+        {"rlUpdateVertexBufferElements", &umkarlUpdateVertexBufferElements},
+        {"rlUnloadVertexArray", &umkarlUnloadVertexArray},
+        {"rlUnloadVertexBuffer", &umkarlUnloadVertexBuffer},
+        {"rlSetVertexAttribute", &umkarlSetVertexAttribute},
+        {"rlSetVertexAttributeDivisor", &umkarlSetVertexAttributeDivisor},
+        {"rlSetVertexAttributeDefault", &umkarlSetVertexAttributeDefault},
+        {"rlDrawVertexArray", &umkarlDrawVertexArray},
+        {"rlDrawVertexArrayElements", &umkarlDrawVertexArrayElements},
+        {"rlDrawVertexArrayInstanced", &umkarlDrawVertexArrayInstanced},
+        {"rlDrawVertexArrayElementsInstanced", &umkarlDrawVertexArrayElementsInstanced},
+        {"rlLoadTexture", &umkarlLoadTexture},
+        {"rlLoadTextureDepth", &umkarlLoadTextureDepth},
+        {"rlLoadTextureCubemap", &umkarlLoadTextureCubemap},
+        {"rlUpdateTexture", &umkarlUpdateTexture},
+        {"rlGetGlTextureFormats", &umkarlGetGlTextureFormats},
+        {"rlGetPixelFormatName", &umkarlGetPixelFormatName},
+        {"rlUnloadTexture", &umkarlUnloadTexture},
+        {"rlGenTextureMipmaps", &umkarlGenTextureMipmaps},
+        {"rlReadTexturePixels", &umkarlReadTexturePixels},
+        {"rlReadScreenPixels", &umkarlReadScreenPixels},
+        {"rlLoadFramebuffer", &umkarlLoadFramebuffer},
+        {"rlFramebufferAttach", &umkarlFramebufferAttach},
+        {"rlFramebufferComplete", &umkarlFramebufferComplete},
+        {"rlUnloadFramebuffer", &umkarlUnloadFramebuffer},
+        {"rlCopyFramebuffer", &umkarlCopyFramebuffer},
+        {"rlResizeFramebuffer", &umkarlResizeFramebuffer},
+        {"rlLoadShader", &umkarlLoadShader},
+        {"rlLoadShaderProgram", &umkarlLoadShaderProgram},
+        {"rlLoadShaderProgramEx", &umkarlLoadShaderProgramEx},
+        {"rlLoadShaderProgramCompute", &umkarlLoadShaderProgramCompute},
+        {"rlUnloadShader", &umkarlUnloadShader},
+        {"rlUnloadShaderProgram", &umkarlUnloadShaderProgram},
+        {"rlGetLocationUniform", &umkarlGetLocationUniform},
+        {"rlGetLocationAttrib", &umkarlGetLocationAttrib},
+        {"rlSetUniform", &umkarlSetUniform},
+        {"rlSetUniformMatrix", &umkarlSetUniformMatrix},
+        {"rlSetUniformMatrices", &umkarlSetUniformMatrices},
+        {"rlSetUniformSampler", &umkarlSetUniformSampler},
+        {"rlSetShader", &umkarlSetShader},
+        {"rlComputeShaderDispatch", &umkarlComputeShaderDispatch},
+        {"rlLoadShaderBuffer", &umkarlLoadShaderBuffer},
+        {"rlUnloadShaderBuffer", &umkarlUnloadShaderBuffer},
+        {"rlUpdateShaderBuffer", &umkarlUpdateShaderBuffer},
+        {"rlBindShaderBuffer", &umkarlBindShaderBuffer},
+        {"rlReadShaderBuffer", &umkarlReadShaderBuffer},
+        {"rlCopyShaderBuffer", &umkarlCopyShaderBuffer},
+        {"rlGetShaderBufferSize", &umkarlGetShaderBufferSize},
+        {"rlBindImageTexture", &umkarlBindImageTexture},
+        {"rlGetMatrixModelview", &umkarlGetMatrixModelview},
+        {"rlGetMatrixProjection", &umkarlGetMatrixProjection},
+        {"rlGetMatrixTransform", &umkarlGetMatrixTransform},
+        {"rlGetMatrixProjectionStereo", &umkarlGetMatrixProjectionStereo},
+        {"rlGetMatrixViewOffsetStereo", &umkarlGetMatrixViewOffsetStereo},
+        {"rlSetMatrixProjection", &umkarlSetMatrixProjection},
+        {"rlSetMatrixModelview", &umkarlSetMatrixModelview},
+        {"rlSetMatrixProjectionStereo", &umkarlSetMatrixProjectionStereo},
+        {"rlSetMatrixViewOffsetStereo", &umkarlSetMatrixViewOffsetStereo},
+        {"rlLoadDrawCube", &umkarlLoadDrawCube},
+        {"rlLoadDrawQuad", &umkarlLoadDrawQuad},
+    };
 
-    // InitWindow()
-    if (!umkaAddFunc(umka, "InitWindow", &umkaInitWindow)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function InitWindow()");
-        return false;
-    }
-    // CloseWindow()
-    if (!umkaAddFunc(umka, "CloseWindow", &umkaCloseWindow)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function CloseWindow()");
-        return false;
-    }
-    // WindowShouldClose()
-    if (!umkaAddFunc(umka, "WindowShouldClose", &umkaWindowShouldClose)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function WindowShouldClose()");
-        return false;
-    }
-    // IsWindowReady()
-    if (!umkaAddFunc(umka, "IsWindowReady", &umkaIsWindowReady)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsWindowReady()");
-        return false;
-    }
-    // IsWindowFullscreen()
-    if (!umkaAddFunc(umka, "IsWindowFullscreen", &umkaIsWindowFullscreen)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsWindowFullscreen()");
-        return false;
-    }
-    // IsWindowHidden()
-    if (!umkaAddFunc(umka, "IsWindowHidden", &umkaIsWindowHidden)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsWindowHidden()");
-        return false;
-    }
-    // IsWindowMinimized()
-    if (!umkaAddFunc(umka, "IsWindowMinimized", &umkaIsWindowMinimized)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsWindowMinimized()");
-        return false;
-    }
-    // IsWindowMaximized()
-    if (!umkaAddFunc(umka, "IsWindowMaximized", &umkaIsWindowMaximized)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsWindowMaximized()");
-        return false;
-    }
-    // IsWindowFocused()
-    if (!umkaAddFunc(umka, "IsWindowFocused", &umkaIsWindowFocused)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsWindowFocused()");
-        return false;
-    }
-    // IsWindowResized()
-    if (!umkaAddFunc(umka, "IsWindowResized", &umkaIsWindowResized)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsWindowResized()");
-        return false;
-    }
-    // IsWindowState()
-    if (!umkaAddFunc(umka, "IsWindowState", &umkaIsWindowState)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsWindowState()");
-        return false;
-    }
-    // SetWindowState()
-    if (!umkaAddFunc(umka, "SetWindowState", &umkaSetWindowState)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetWindowState()");
-        return false;
-    }
-    // ClearWindowState()
-    if (!umkaAddFunc(umka, "ClearWindowState", &umkaClearWindowState)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ClearWindowState()");
-        return false;
-    }
-    // ToggleFullscreen()
-    if (!umkaAddFunc(umka, "ToggleFullscreen", &umkaToggleFullscreen)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ToggleFullscreen()");
-        return false;
-    }
-    // ToggleBorderlessWindowed()
-    if (!umkaAddFunc(umka, "ToggleBorderlessWindowed", &umkaToggleBorderlessWindowed)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ToggleBorderlessWindowed()");
-        return false;
-    }
-    // MaximizeWindow()
-    if (!umkaAddFunc(umka, "MaximizeWindow", &umkaMaximizeWindow)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MaximizeWindow()");
-        return false;
-    }
-    // MinimizeWindow()
-    if (!umkaAddFunc(umka, "MinimizeWindow", &umkaMinimizeWindow)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MinimizeWindow()");
-        return false;
-    }
-    // RestoreWindow()
-    if (!umkaAddFunc(umka, "RestoreWindow", &umkaRestoreWindow)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function RestoreWindow()");
-        return false;
-    }
-    // SetWindowIcon()
-    if (!umkaAddFunc(umka, "SetWindowIcon", &umkaSetWindowIcon)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetWindowIcon()");
-        return false;
-    }
-    // SetWindowIcons()
-    if (!umkaAddFunc(umka, "SetWindowIcons", &umkaSetWindowIcons)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetWindowIcons()");
-        return false;
-    }
-    // SetWindowTitle()
-    if (!umkaAddFunc(umka, "SetWindowTitle", &umkaSetWindowTitle)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetWindowTitle()");
-        return false;
-    }
-    // SetWindowPosition()
-    if (!umkaAddFunc(umka, "SetWindowPosition", &umkaSetWindowPosition)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetWindowPosition()");
-        return false;
-    }
-    // SetWindowMonitor()
-    if (!umkaAddFunc(umka, "SetWindowMonitor", &umkaSetWindowMonitor)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetWindowMonitor()");
-        return false;
-    }
-    // SetWindowMinSize()
-    if (!umkaAddFunc(umka, "SetWindowMinSize", &umkaSetWindowMinSize)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetWindowMinSize()");
-        return false;
-    }
-    // SetWindowMaxSize()
-    if (!umkaAddFunc(umka, "SetWindowMaxSize", &umkaSetWindowMaxSize)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetWindowMaxSize()");
-        return false;
-    }
-    // SetWindowSize()
-    if (!umkaAddFunc(umka, "SetWindowSize", &umkaSetWindowSize)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetWindowSize()");
-        return false;
-    }
-    // SetWindowOpacity()
-    if (!umkaAddFunc(umka, "SetWindowOpacity", &umkaSetWindowOpacity)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetWindowOpacity()");
-        return false;
-    }
-    // SetWindowFocused()
-    if (!umkaAddFunc(umka, "SetWindowFocused", &umkaSetWindowFocused)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetWindowFocused()");
-        return false;
-    }
-    // GetWindowHandle()
-    if (!umkaAddFunc(umka, "GetWindowHandle", &umkaGetWindowHandle)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetWindowHandle()");
-        return false;
-    }
-    // GetScreenWidth()
-    if (!umkaAddFunc(umka, "GetScreenWidth", &umkaGetScreenWidth)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetScreenWidth()");
-        return false;
-    }
-    // GetScreenHeight()
-    if (!umkaAddFunc(umka, "GetScreenHeight", &umkaGetScreenHeight)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetScreenHeight()");
-        return false;
-    }
-    // GetRenderWidth()
-    if (!umkaAddFunc(umka, "GetRenderWidth", &umkaGetRenderWidth)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetRenderWidth()");
-        return false;
-    }
-    // GetRenderHeight()
-    if (!umkaAddFunc(umka, "GetRenderHeight", &umkaGetRenderHeight)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetRenderHeight()");
-        return false;
-    }
-    // GetMonitorCount()
-    if (!umkaAddFunc(umka, "GetMonitorCount", &umkaGetMonitorCount)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetMonitorCount()");
-        return false;
-    }
-    // GetCurrentMonitor()
-    if (!umkaAddFunc(umka, "GetCurrentMonitor", &umkaGetCurrentMonitor)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetCurrentMonitor()");
-        return false;
-    }
-    // GetMonitorPosition()
-    if (!umkaAddFunc(umka, "GetMonitorPosition", &umkaGetMonitorPosition)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetMonitorPosition()");
-        return false;
-    }
-    // GetMonitorWidth()
-    if (!umkaAddFunc(umka, "GetMonitorWidth", &umkaGetMonitorWidth)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetMonitorWidth()");
-        return false;
-    }
-    // GetMonitorHeight()
-    if (!umkaAddFunc(umka, "GetMonitorHeight", &umkaGetMonitorHeight)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetMonitorHeight()");
-        return false;
-    }
-    // GetMonitorPhysicalWidth()
-    if (!umkaAddFunc(umka, "GetMonitorPhysicalWidth", &umkaGetMonitorPhysicalWidth)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetMonitorPhysicalWidth()");
-        return false;
-    }
-    // GetMonitorPhysicalHeight()
-    if (!umkaAddFunc(umka, "GetMonitorPhysicalHeight", &umkaGetMonitorPhysicalHeight)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetMonitorPhysicalHeight()");
-        return false;
-    }
-    // GetMonitorRefreshRate()
-    if (!umkaAddFunc(umka, "GetMonitorRefreshRate", &umkaGetMonitorRefreshRate)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetMonitorRefreshRate()");
-        return false;
-    }
-    // GetWindowPosition()
-    if (!umkaAddFunc(umka, "GetWindowPosition", &umkaGetWindowPosition)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetWindowPosition()");
-        return false;
-    }
-    // GetWindowScaleDPI()
-    if (!umkaAddFunc(umka, "GetWindowScaleDPI", &umkaGetWindowScaleDPI)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetWindowScaleDPI()");
-        return false;
-    }
-    // GetMonitorName()
-    if (!umkaAddFunc(umka, "GetMonitorName", &umkaGetMonitorName)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetMonitorName()");
-        return false;
-    }
-    // SetClipboardText()
-    if (!umkaAddFunc(umka, "SetClipboardText", &umkaSetClipboardText)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetClipboardText()");
-        return false;
-    }
-    // GetClipboardText()
-    if (!umkaAddFunc(umka, "GetClipboardText", &umkaGetClipboardText)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetClipboardText()");
-        return false;
-    }
-    // GetClipboardImage()
-    if (!umkaAddFunc(umka, "GetClipboardImage", &umkaGetClipboardImage)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetClipboardImage()");
-        return false;
-    }
-    // EnableEventWaiting()
-    if (!umkaAddFunc(umka, "EnableEventWaiting", &umkaEnableEventWaiting)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function EnableEventWaiting()");
-        return false;
-    }
-    // DisableEventWaiting()
-    if (!umkaAddFunc(umka, "DisableEventWaiting", &umkaDisableEventWaiting)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DisableEventWaiting()");
-        return false;
-    }
-    // ShowCursor()
-    if (!umkaAddFunc(umka, "ShowCursor", &umkaShowCursor)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ShowCursor()");
-        return false;
-    }
-    // HideCursor()
-    if (!umkaAddFunc(umka, "HideCursor", &umkaHideCursor)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function HideCursor()");
-        return false;
-    }
-    // IsCursorHidden()
-    if (!umkaAddFunc(umka, "IsCursorHidden", &umkaIsCursorHidden)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsCursorHidden()");
-        return false;
-    }
-    // EnableCursor()
-    if (!umkaAddFunc(umka, "EnableCursor", &umkaEnableCursor)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function EnableCursor()");
-        return false;
-    }
-    // DisableCursor()
-    if (!umkaAddFunc(umka, "DisableCursor", &umkaDisableCursor)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DisableCursor()");
-        return false;
-    }
-    // IsCursorOnScreen()
-    if (!umkaAddFunc(umka, "IsCursorOnScreen", &umkaIsCursorOnScreen)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsCursorOnScreen()");
-        return false;
-    }
-    // ClearBackground()
-    if (!umkaAddFunc(umka, "ClearBackground", &umkaClearBackground)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ClearBackground()");
-        return false;
-    }
-    // BeginDrawing()
-    if (!umkaAddFunc(umka, "BeginDrawing", &umkaBeginDrawing)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function BeginDrawing()");
-        return false;
-    }
-    // EndDrawing()
-    if (!umkaAddFunc(umka, "EndDrawing", &umkaEndDrawing)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function EndDrawing()");
-        return false;
-    }
-    // BeginMode2D()
-    if (!umkaAddFunc(umka, "BeginMode2D", &umkaBeginMode2D)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function BeginMode2D()");
-        return false;
-    }
-    // EndMode2D()
-    if (!umkaAddFunc(umka, "EndMode2D", &umkaEndMode2D)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function EndMode2D()");
-        return false;
-    }
-    // BeginMode3D()
-    if (!umkaAddFunc(umka, "BeginMode3D", &umkaBeginMode3D)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function BeginMode3D()");
-        return false;
-    }
-    // EndMode3D()
-    if (!umkaAddFunc(umka, "EndMode3D", &umkaEndMode3D)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function EndMode3D()");
-        return false;
-    }
-    // BeginTextureMode()
-    if (!umkaAddFunc(umka, "BeginTextureMode", &umkaBeginTextureMode)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function BeginTextureMode()");
-        return false;
-    }
-    // EndTextureMode()
-    if (!umkaAddFunc(umka, "EndTextureMode", &umkaEndTextureMode)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function EndTextureMode()");
-        return false;
-    }
-    // BeginShaderMode()
-    if (!umkaAddFunc(umka, "BeginShaderMode", &umkaBeginShaderMode)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function BeginShaderMode()");
-        return false;
-    }
-    // EndShaderMode()
-    if (!umkaAddFunc(umka, "EndShaderMode", &umkaEndShaderMode)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function EndShaderMode()");
-        return false;
-    }
-    // BeginBlendMode()
-    if (!umkaAddFunc(umka, "BeginBlendMode", &umkaBeginBlendMode)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function BeginBlendMode()");
-        return false;
-    }
-    // EndBlendMode()
-    if (!umkaAddFunc(umka, "EndBlendMode", &umkaEndBlendMode)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function EndBlendMode()");
-        return false;
-    }
-    // BeginScissorMode()
-    if (!umkaAddFunc(umka, "BeginScissorMode", &umkaBeginScissorMode)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function BeginScissorMode()");
-        return false;
-    }
-    // EndScissorMode()
-    if (!umkaAddFunc(umka, "EndScissorMode", &umkaEndScissorMode)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function EndScissorMode()");
-        return false;
-    }
-    // BeginVrStereoMode()
-    if (!umkaAddFunc(umka, "BeginVrStereoMode", &umkaBeginVrStereoMode)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function BeginVrStereoMode()");
-        return false;
-    }
-    // EndVrStereoMode()
-    if (!umkaAddFunc(umka, "EndVrStereoMode", &umkaEndVrStereoMode)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function EndVrStereoMode()");
-        return false;
-    }
-    // LoadVrStereoConfig()
-    if (!umkaAddFunc(umka, "LoadVrStereoConfig", &umkaLoadVrStereoConfig)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadVrStereoConfig()");
-        return false;
-    }
-    // UnloadVrStereoConfig()
-    if (!umkaAddFunc(umka, "UnloadVrStereoConfig", &umkaUnloadVrStereoConfig)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadVrStereoConfig()");
-        return false;
-    }
-    // LoadShader()
-    if (!umkaAddFunc(umka, "LoadShader", &umkaLoadShader)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadShader()");
-        return false;
-    }
-    // LoadShaderFromMemory()
-    if (!umkaAddFunc(umka, "LoadShaderFromMemory", &umkaLoadShaderFromMemory)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadShaderFromMemory()");
-        return false;
-    }
-    // IsShaderValid()
-    if (!umkaAddFunc(umka, "IsShaderValid", &umkaIsShaderValid)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsShaderValid()");
-        return false;
-    }
-    // GetShaderLocation()
-    if (!umkaAddFunc(umka, "GetShaderLocation", &umkaGetShaderLocation)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetShaderLocation()");
-        return false;
-    }
-    // GetShaderLocationAttrib()
-    if (!umkaAddFunc(umka, "GetShaderLocationAttrib", &umkaGetShaderLocationAttrib)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetShaderLocationAttrib()");
-        return false;
-    }
-    // SetShaderValue()
-    if (!umkaAddFunc(umka, "SetShaderValue", &umkaSetShaderValue)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetShaderValue()");
-        return false;
-    }
-    // SetShaderValueV()
-    if (!umkaAddFunc(umka, "SetShaderValueV", &umkaSetShaderValueV)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetShaderValueV()");
-        return false;
-    }
-    // SetShaderValueMatrix()
-    if (!umkaAddFunc(umka, "SetShaderValueMatrix", &umkaSetShaderValueMatrix)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetShaderValueMatrix()");
-        return false;
-    }
-    // SetShaderValueTexture()
-    if (!umkaAddFunc(umka, "SetShaderValueTexture", &umkaSetShaderValueTexture)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetShaderValueTexture()");
-        return false;
-    }
-    // UnloadShader()
-    if (!umkaAddFunc(umka, "UnloadShader", &umkaUnloadShader)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadShader()");
-        return false;
-    }
-    // GetScreenToWorldRay()
-    if (!umkaAddFunc(umka, "GetScreenToWorldRay", &umkaGetScreenToWorldRay)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetScreenToWorldRay()");
-        return false;
-    }
-    // GetScreenToWorldRayEx()
-    if (!umkaAddFunc(umka, "GetScreenToWorldRayEx", &umkaGetScreenToWorldRayEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetScreenToWorldRayEx()");
-        return false;
-    }
-    // GetWorldToScreen()
-    if (!umkaAddFunc(umka, "GetWorldToScreen", &umkaGetWorldToScreen)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetWorldToScreen()");
-        return false;
-    }
-    // GetWorldToScreenEx()
-    if (!umkaAddFunc(umka, "GetWorldToScreenEx", &umkaGetWorldToScreenEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetWorldToScreenEx()");
-        return false;
-    }
-    // GetWorldToScreen2D()
-    if (!umkaAddFunc(umka, "GetWorldToScreen2D", &umkaGetWorldToScreen2D)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetWorldToScreen2D()");
-        return false;
-    }
-    // GetScreenToWorld2D()
-    if (!umkaAddFunc(umka, "GetScreenToWorld2D", &umkaGetScreenToWorld2D)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetScreenToWorld2D()");
-        return false;
-    }
-    // GetCameraMatrix()
-    if (!umkaAddFunc(umka, "GetCameraMatrix", &umkaGetCameraMatrix)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetCameraMatrix()");
-        return false;
-    }
-    // GetCameraMatrix2D()
-    if (!umkaAddFunc(umka, "GetCameraMatrix2D", &umkaGetCameraMatrix2D)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetCameraMatrix2D()");
-        return false;
-    }
-    // SetTargetFPS()
-    if (!umkaAddFunc(umka, "SetTargetFPS", &umkaSetTargetFPS)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetTargetFPS()");
-        return false;
-    }
-    // GetFrameTime()
-    if (!umkaAddFunc(umka, "GetFrameTime", &umkaGetFrameTime)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetFrameTime()");
-        return false;
-    }
-    // GetTime()
-    if (!umkaAddFunc(umka, "GetTime", &umkaGetTime)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetTime()");
-        return false;
-    }
-    // GetFPS()
-    if (!umkaAddFunc(umka, "GetFPS", &umkaGetFPS)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetFPS()");
-        return false;
-    }
-    // SwapScreenBuffer()
-    if (!umkaAddFunc(umka, "SwapScreenBuffer", &umkaSwapScreenBuffer)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SwapScreenBuffer()");
-        return false;
-    }
-    // PollInputEvents()
-    if (!umkaAddFunc(umka, "PollInputEvents", &umkaPollInputEvents)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function PollInputEvents()");
-        return false;
-    }
-    // WaitTime()
-    if (!umkaAddFunc(umka, "WaitTime", &umkaWaitTime)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function WaitTime()");
-        return false;
-    }
-    // SetRandomSeed()
-    if (!umkaAddFunc(umka, "SetRandomSeed", &umkaSetRandomSeed)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetRandomSeed()");
-        return false;
-    }
-    // GetRandomValue()
-    if (!umkaAddFunc(umka, "GetRandomValue", &umkaGetRandomValue)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetRandomValue()");
-        return false;
-    }
-    // LoadRandomSequence()
-    if (!umkaAddFunc(umka, "LoadRandomSequence", &umkaLoadRandomSequence)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadRandomSequence()");
-        return false;
-    }
-    // UnloadRandomSequence()
-    if (!umkaAddFunc(umka, "UnloadRandomSequence", &umkaUnloadRandomSequence)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadRandomSequence()");
-        return false;
-    }
-    // TakeScreenshot()
-    if (!umkaAddFunc(umka, "TakeScreenshot", &umkaTakeScreenshot)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function TakeScreenshot()");
-        return false;
-    }
-    // SetConfigFlags()
-    if (!umkaAddFunc(umka, "SetConfigFlags", &umkaSetConfigFlags)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetConfigFlags()");
-        return false;
-    }
-    // OpenURL()
-    if (!umkaAddFunc(umka, "OpenURL", &umkaOpenURL)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function OpenURL()");
-        return false;
-    }
-    // SetTraceLogLevel()
-    if (!umkaAddFunc(umka, "SetTraceLogLevel", &umkaSetTraceLogLevel)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetTraceLogLevel()");
-        return false;
-    }
-    // Skipping TraceLog
-    // Skipping SetTraceLogCallback
-    // MemAlloc()
-    if (!umkaAddFunc(umka, "MemAlloc", &umkaMemAlloc)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MemAlloc()");
-        return false;
-    }
-    // MemRealloc()
-    if (!umkaAddFunc(umka, "MemRealloc", &umkaMemRealloc)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MemRealloc()");
-        return false;
-    }
-    // MemFree()
-    if (!umkaAddFunc(umka, "MemFree", &umkaMemFree)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MemFree()");
-        return false;
-    }
-    // LoadFileData()
-    if (!umkaAddFunc(umka, "LoadFileData", &umkaLoadFileData)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadFileData()");
-        return false;
-    }
-    // UnloadFileData()
-    if (!umkaAddFunc(umka, "UnloadFileData", &umkaUnloadFileData)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadFileData()");
-        return false;
-    }
-    // SaveFileData()
-    if (!umkaAddFunc(umka, "SaveFileData", &umkaSaveFileData)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SaveFileData()");
-        return false;
-    }
-    // ExportDataAsCode()
-    if (!umkaAddFunc(umka, "ExportDataAsCode", &umkaExportDataAsCode)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ExportDataAsCode()");
-        return false;
-    }
-    // LoadFileText()
-    if (!umkaAddFunc(umka, "LoadFileText", &umkaLoadFileText)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadFileText()");
-        return false;
-    }
-    // UnloadFileText()
-    if (!umkaAddFunc(umka, "UnloadFileText", &umkaUnloadFileText)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadFileText()");
-        return false;
-    }
-    // SaveFileText()
-    if (!umkaAddFunc(umka, "SaveFileText", &umkaSaveFileText)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SaveFileText()");
-        return false;
-    }
-    // Skipping SetLoadFileDataCallback
-    // Skipping SetSaveFileDataCallback
-    // Skipping SetLoadFileTextCallback
-    // Skipping SetSaveFileTextCallback
-    // FileRename()
-    if (!umkaAddFunc(umka, "FileRename", &umkaFileRename)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function FileRename()");
-        return false;
-    }
-    // FileRemove()
-    if (!umkaAddFunc(umka, "FileRemove", &umkaFileRemove)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function FileRemove()");
-        return false;
-    }
-    // FileCopy()
-    if (!umkaAddFunc(umka, "FileCopy", &umkaFileCopy)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function FileCopy()");
-        return false;
-    }
-    // FileMove()
-    if (!umkaAddFunc(umka, "FileMove", &umkaFileMove)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function FileMove()");
-        return false;
-    }
-    // FileTextReplace()
-    if (!umkaAddFunc(umka, "FileTextReplace", &umkaFileTextReplace)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function FileTextReplace()");
-        return false;
-    }
-    // FileTextFindIndex()
-    if (!umkaAddFunc(umka, "FileTextFindIndex", &umkaFileTextFindIndex)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function FileTextFindIndex()");
-        return false;
-    }
-    // FileExists()
-    if (!umkaAddFunc(umka, "FileExists", &umkaFileExists)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function FileExists()");
-        return false;
-    }
-    // DirectoryExists()
-    if (!umkaAddFunc(umka, "DirectoryExists", &umkaDirectoryExists)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DirectoryExists()");
-        return false;
-    }
-    // IsFileExtension()
-    if (!umkaAddFunc(umka, "IsFileExtension", &umkaIsFileExtension)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsFileExtension()");
-        return false;
-    }
-    // IsFileHidden()
-    if (!umkaAddFunc(umka, "IsFileHidden", &umkaIsFileHidden)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsFileHidden()");
-        return false;
-    }
-    // GetFileLength()
-    if (!umkaAddFunc(umka, "GetFileLength", &umkaGetFileLength)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetFileLength()");
-        return false;
-    }
-    // GetFileModTime()
-    if (!umkaAddFunc(umka, "GetFileModTime", &umkaGetFileModTime)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetFileModTime()");
-        return false;
-    }
-    // GetFileExtension()
-    if (!umkaAddFunc(umka, "GetFileExtension", &umkaGetFileExtension)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetFileExtension()");
-        return false;
-    }
-    // GetFileName()
-    if (!umkaAddFunc(umka, "GetFileName", &umkaGetFileName)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetFileName()");
-        return false;
-    }
-    // GetFileNameWithoutExt()
-    if (!umkaAddFunc(umka, "GetFileNameWithoutExt", &umkaGetFileNameWithoutExt)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetFileNameWithoutExt()");
-        return false;
-    }
-    // GetDirectoryPath()
-    if (!umkaAddFunc(umka, "GetDirectoryPath", &umkaGetDirectoryPath)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetDirectoryPath()");
-        return false;
-    }
-    // GetPrevDirectoryPath()
-    if (!umkaAddFunc(umka, "GetPrevDirectoryPath", &umkaGetPrevDirectoryPath)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetPrevDirectoryPath()");
-        return false;
-    }
-    // GetWorkingDirectory()
-    if (!umkaAddFunc(umka, "GetWorkingDirectory", &umkaGetWorkingDirectory)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetWorkingDirectory()");
-        return false;
-    }
-    // GetApplicationDirectory()
-    if (!umkaAddFunc(umka, "GetApplicationDirectory", &umkaGetApplicationDirectory)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetApplicationDirectory()");
-        return false;
-    }
-    // MakeDirectory()
-    if (!umkaAddFunc(umka, "MakeDirectory", &umkaMakeDirectory)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MakeDirectory()");
-        return false;
-    }
-    // ChangeDirectory()
-    if (!umkaAddFunc(umka, "ChangeDirectory", &umkaChangeDirectory)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ChangeDirectory()");
-        return false;
-    }
-    // IsPathFile()
-    if (!umkaAddFunc(umka, "IsPathFile", &umkaIsPathFile)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsPathFile()");
-        return false;
-    }
-    // IsPathDirectory()
-    if (!umkaAddFunc(umka, "IsPathDirectory", &umkaIsPathDirectory)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsPathDirectory()");
-        return false;
-    }
-    // IsPathAbsolute()
-    if (!umkaAddFunc(umka, "IsPathAbsolute", &umkaIsPathAbsolute)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsPathAbsolute()");
-        return false;
-    }
-    // IsFileNameValid()
-    if (!umkaAddFunc(umka, "IsFileNameValid", &umkaIsFileNameValid)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsFileNameValid()");
-        return false;
-    }
-    // LoadDirectoryFiles()
-    if (!umkaAddFunc(umka, "LoadDirectoryFiles", &umkaLoadDirectoryFiles)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadDirectoryFiles()");
-        return false;
-    }
-    // LoadDirectoryFilesEx()
-    if (!umkaAddFunc(umka, "LoadDirectoryFilesEx", &umkaLoadDirectoryFilesEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadDirectoryFilesEx()");
-        return false;
-    }
-    // UnloadDirectoryFiles()
-    if (!umkaAddFunc(umka, "UnloadDirectoryFiles", &umkaUnloadDirectoryFiles)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadDirectoryFiles()");
-        return false;
-    }
-    // IsFileDropped()
-    if (!umkaAddFunc(umka, "IsFileDropped", &umkaIsFileDropped)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsFileDropped()");
-        return false;
-    }
-    // LoadDroppedFiles()
-    if (!umkaAddFunc(umka, "LoadDroppedFiles", &umkaLoadDroppedFiles)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadDroppedFiles()");
-        return false;
-    }
-    // UnloadDroppedFiles()
-    if (!umkaAddFunc(umka, "UnloadDroppedFiles", &umkaUnloadDroppedFiles)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadDroppedFiles()");
-        return false;
-    }
-    // GetDirectoryFileCount()
-    if (!umkaAddFunc(umka, "GetDirectoryFileCount", &umkaGetDirectoryFileCount)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetDirectoryFileCount()");
-        return false;
-    }
-    // GetDirectoryFileCountEx()
-    if (!umkaAddFunc(umka, "GetDirectoryFileCountEx", &umkaGetDirectoryFileCountEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetDirectoryFileCountEx()");
-        return false;
-    }
-    // CompressData()
-    if (!umkaAddFunc(umka, "CompressData", &umkaCompressData)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function CompressData()");
-        return false;
-    }
-    // DecompressData()
-    if (!umkaAddFunc(umka, "DecompressData", &umkaDecompressData)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DecompressData()");
-        return false;
-    }
-    // EncodeDataBase64()
-    if (!umkaAddFunc(umka, "EncodeDataBase64", &umkaEncodeDataBase64)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function EncodeDataBase64()");
-        return false;
-    }
-    // DecodeDataBase64()
-    if (!umkaAddFunc(umka, "DecodeDataBase64", &umkaDecodeDataBase64)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DecodeDataBase64()");
-        return false;
-    }
-    // ComputeCRC32()
-    if (!umkaAddFunc(umka, "ComputeCRC32", &umkaComputeCRC32)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ComputeCRC32()");
-        return false;
-    }
-    // ComputeMD5()
-    if (!umkaAddFunc(umka, "ComputeMD5", &umkaComputeMD5)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ComputeMD5()");
-        return false;
-    }
-    // ComputeSHA1()
-    if (!umkaAddFunc(umka, "ComputeSHA1", &umkaComputeSHA1)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ComputeSHA1()");
-        return false;
-    }
-    // ComputeSHA256()
-    if (!umkaAddFunc(umka, "ComputeSHA256", &umkaComputeSHA256)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ComputeSHA256()");
-        return false;
-    }
-    // LoadAutomationEventList()
-    if (!umkaAddFunc(umka, "LoadAutomationEventList", &umkaLoadAutomationEventList)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadAutomationEventList()");
-        return false;
-    }
-    // UnloadAutomationEventList()
-    if (!umkaAddFunc(umka, "UnloadAutomationEventList", &umkaUnloadAutomationEventList)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadAutomationEventList()");
-        return false;
-    }
-    // ExportAutomationEventList()
-    if (!umkaAddFunc(umka, "ExportAutomationEventList", &umkaExportAutomationEventList)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ExportAutomationEventList()");
-        return false;
-    }
-    // SetAutomationEventList()
-    if (!umkaAddFunc(umka, "SetAutomationEventList", &umkaSetAutomationEventList)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetAutomationEventList()");
-        return false;
-    }
-    // SetAutomationEventBaseFrame()
-    if (!umkaAddFunc(umka, "SetAutomationEventBaseFrame", &umkaSetAutomationEventBaseFrame)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetAutomationEventBaseFrame()");
-        return false;
-    }
-    // StartAutomationEventRecording()
-    if (!umkaAddFunc(umka, "StartAutomationEventRecording", &umkaStartAutomationEventRecording)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function StartAutomationEventRecording()");
-        return false;
-    }
-    // StopAutomationEventRecording()
-    if (!umkaAddFunc(umka, "StopAutomationEventRecording", &umkaStopAutomationEventRecording)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function StopAutomationEventRecording()");
-        return false;
-    }
-    // PlayAutomationEvent()
-    if (!umkaAddFunc(umka, "PlayAutomationEvent", &umkaPlayAutomationEvent)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function PlayAutomationEvent()");
-        return false;
-    }
-    // IsKeyPressed()
-    if (!umkaAddFunc(umka, "IsKeyPressed", &umkaIsKeyPressed)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsKeyPressed()");
-        return false;
-    }
-    // IsKeyPressedRepeat()
-    if (!umkaAddFunc(umka, "IsKeyPressedRepeat", &umkaIsKeyPressedRepeat)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsKeyPressedRepeat()");
-        return false;
-    }
-    // IsKeyDown()
-    if (!umkaAddFunc(umka, "IsKeyDown", &umkaIsKeyDown)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsKeyDown()");
-        return false;
-    }
-    // IsKeyReleased()
-    if (!umkaAddFunc(umka, "IsKeyReleased", &umkaIsKeyReleased)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsKeyReleased()");
-        return false;
-    }
-    // IsKeyUp()
-    if (!umkaAddFunc(umka, "IsKeyUp", &umkaIsKeyUp)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsKeyUp()");
-        return false;
-    }
-    // GetKeyPressed()
-    if (!umkaAddFunc(umka, "GetKeyPressed", &umkaGetKeyPressed)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetKeyPressed()");
-        return false;
-    }
-    // GetCharPressed()
-    if (!umkaAddFunc(umka, "GetCharPressed", &umkaGetCharPressed)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetCharPressed()");
-        return false;
-    }
-    // GetKeyName()
-    if (!umkaAddFunc(umka, "GetKeyName", &umkaGetKeyName)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetKeyName()");
-        return false;
-    }
-    // SetExitKey()
-    if (!umkaAddFunc(umka, "SetExitKey", &umkaSetExitKey)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetExitKey()");
-        return false;
-    }
-    // IsGamepadAvailable()
-    if (!umkaAddFunc(umka, "IsGamepadAvailable", &umkaIsGamepadAvailable)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsGamepadAvailable()");
-        return false;
-    }
-    // GetGamepadName()
-    if (!umkaAddFunc(umka, "GetGamepadName", &umkaGetGamepadName)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetGamepadName()");
-        return false;
-    }
-    // IsGamepadButtonPressed()
-    if (!umkaAddFunc(umka, "IsGamepadButtonPressed", &umkaIsGamepadButtonPressed)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsGamepadButtonPressed()");
-        return false;
-    }
-    // IsGamepadButtonDown()
-    if (!umkaAddFunc(umka, "IsGamepadButtonDown", &umkaIsGamepadButtonDown)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsGamepadButtonDown()");
-        return false;
-    }
-    // IsGamepadButtonReleased()
-    if (!umkaAddFunc(umka, "IsGamepadButtonReleased", &umkaIsGamepadButtonReleased)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsGamepadButtonReleased()");
-        return false;
-    }
-    // IsGamepadButtonUp()
-    if (!umkaAddFunc(umka, "IsGamepadButtonUp", &umkaIsGamepadButtonUp)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsGamepadButtonUp()");
-        return false;
-    }
-    // GetGamepadButtonPressed()
-    if (!umkaAddFunc(umka, "GetGamepadButtonPressed", &umkaGetGamepadButtonPressed)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetGamepadButtonPressed()");
-        return false;
-    }
-    // GetGamepadAxisCount()
-    if (!umkaAddFunc(umka, "GetGamepadAxisCount", &umkaGetGamepadAxisCount)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetGamepadAxisCount()");
-        return false;
-    }
-    // GetGamepadAxisMovement()
-    if (!umkaAddFunc(umka, "GetGamepadAxisMovement", &umkaGetGamepadAxisMovement)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetGamepadAxisMovement()");
-        return false;
-    }
-    // SetGamepadMappings()
-    if (!umkaAddFunc(umka, "SetGamepadMappings", &umkaSetGamepadMappings)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetGamepadMappings()");
-        return false;
-    }
-    // SetGamepadVibration()
-    if (!umkaAddFunc(umka, "SetGamepadVibration", &umkaSetGamepadVibration)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetGamepadVibration()");
-        return false;
-    }
-    // IsMouseButtonPressed()
-    if (!umkaAddFunc(umka, "IsMouseButtonPressed", &umkaIsMouseButtonPressed)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsMouseButtonPressed()");
-        return false;
-    }
-    // IsMouseButtonDown()
-    if (!umkaAddFunc(umka, "IsMouseButtonDown", &umkaIsMouseButtonDown)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsMouseButtonDown()");
-        return false;
-    }
-    // IsMouseButtonReleased()
-    if (!umkaAddFunc(umka, "IsMouseButtonReleased", &umkaIsMouseButtonReleased)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsMouseButtonReleased()");
-        return false;
-    }
-    // IsMouseButtonUp()
-    if (!umkaAddFunc(umka, "IsMouseButtonUp", &umkaIsMouseButtonUp)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsMouseButtonUp()");
-        return false;
-    }
-    // GetMouseX()
-    if (!umkaAddFunc(umka, "GetMouseX", &umkaGetMouseX)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetMouseX()");
-        return false;
-    }
-    // GetMouseY()
-    if (!umkaAddFunc(umka, "GetMouseY", &umkaGetMouseY)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetMouseY()");
-        return false;
-    }
-    // GetMousePosition()
-    if (!umkaAddFunc(umka, "GetMousePosition", &umkaGetMousePosition)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetMousePosition()");
-        return false;
-    }
-    // GetMouseDelta()
-    if (!umkaAddFunc(umka, "GetMouseDelta", &umkaGetMouseDelta)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetMouseDelta()");
-        return false;
-    }
-    // SetMousePosition()
-    if (!umkaAddFunc(umka, "SetMousePosition", &umkaSetMousePosition)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetMousePosition()");
-        return false;
-    }
-    // SetMouseOffset()
-    if (!umkaAddFunc(umka, "SetMouseOffset", &umkaSetMouseOffset)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetMouseOffset()");
-        return false;
-    }
-    // SetMouseScale()
-    if (!umkaAddFunc(umka, "SetMouseScale", &umkaSetMouseScale)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetMouseScale()");
-        return false;
-    }
-    // GetMouseWheelMove()
-    if (!umkaAddFunc(umka, "GetMouseWheelMove", &umkaGetMouseWheelMove)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetMouseWheelMove()");
-        return false;
-    }
-    // GetMouseWheelMoveV()
-    if (!umkaAddFunc(umka, "GetMouseWheelMoveV", &umkaGetMouseWheelMoveV)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetMouseWheelMoveV()");
-        return false;
-    }
-    // SetMouseCursor()
-    if (!umkaAddFunc(umka, "SetMouseCursor", &umkaSetMouseCursor)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetMouseCursor()");
-        return false;
-    }
-    // GetTouchX()
-    if (!umkaAddFunc(umka, "GetTouchX", &umkaGetTouchX)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetTouchX()");
-        return false;
-    }
-    // GetTouchY()
-    if (!umkaAddFunc(umka, "GetTouchY", &umkaGetTouchY)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetTouchY()");
-        return false;
-    }
-    // GetTouchPosition()
-    if (!umkaAddFunc(umka, "GetTouchPosition", &umkaGetTouchPosition)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetTouchPosition()");
-        return false;
-    }
-    // GetTouchPointId()
-    if (!umkaAddFunc(umka, "GetTouchPointId", &umkaGetTouchPointId)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetTouchPointId()");
-        return false;
-    }
-    // GetTouchPointCount()
-    if (!umkaAddFunc(umka, "GetTouchPointCount", &umkaGetTouchPointCount)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetTouchPointCount()");
-        return false;
-    }
-    // SetGesturesEnabled()
-    if (!umkaAddFunc(umka, "SetGesturesEnabled", &umkaSetGesturesEnabled)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetGesturesEnabled()");
-        return false;
-    }
-    // IsGestureDetected()
-    if (!umkaAddFunc(umka, "IsGestureDetected", &umkaIsGestureDetected)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsGestureDetected()");
-        return false;
-    }
-    // GetGestureDetected()
-    if (!umkaAddFunc(umka, "GetGestureDetected", &umkaGetGestureDetected)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetGestureDetected()");
-        return false;
-    }
-    // GetGestureHoldDuration()
-    if (!umkaAddFunc(umka, "GetGestureHoldDuration", &umkaGetGestureHoldDuration)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetGestureHoldDuration()");
-        return false;
-    }
-    // GetGestureDragVector()
-    if (!umkaAddFunc(umka, "GetGestureDragVector", &umkaGetGestureDragVector)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetGestureDragVector()");
-        return false;
-    }
-    // GetGestureDragAngle()
-    if (!umkaAddFunc(umka, "GetGestureDragAngle", &umkaGetGestureDragAngle)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetGestureDragAngle()");
-        return false;
-    }
-    // GetGesturePinchVector()
-    if (!umkaAddFunc(umka, "GetGesturePinchVector", &umkaGetGesturePinchVector)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetGesturePinchVector()");
-        return false;
-    }
-    // GetGesturePinchAngle()
-    if (!umkaAddFunc(umka, "GetGesturePinchAngle", &umkaGetGesturePinchAngle)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetGesturePinchAngle()");
-        return false;
-    }
-    // UpdateCamera()
-    if (!umkaAddFunc(umka, "UpdateCamera", &umkaUpdateCamera)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UpdateCamera()");
-        return false;
-    }
-    // UpdateCameraPro()
-    if (!umkaAddFunc(umka, "UpdateCameraPro", &umkaUpdateCameraPro)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UpdateCameraPro()");
-        return false;
-    }
-    // SetShapesTexture()
-    if (!umkaAddFunc(umka, "SetShapesTexture", &umkaSetShapesTexture)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetShapesTexture()");
-        return false;
-    }
-    // GetShapesTexture()
-    if (!umkaAddFunc(umka, "GetShapesTexture", &umkaGetShapesTexture)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetShapesTexture()");
-        return false;
-    }
-    // GetShapesTextureRectangle()
-    if (!umkaAddFunc(umka, "GetShapesTextureRectangle", &umkaGetShapesTextureRectangle)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetShapesTextureRectangle()");
-        return false;
-    }
-    // DrawPixel()
-    if (!umkaAddFunc(umka, "DrawPixel", &umkaDrawPixel)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawPixel()");
-        return false;
-    }
-    // DrawPixelV()
-    if (!umkaAddFunc(umka, "DrawPixelV", &umkaDrawPixelV)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawPixelV()");
-        return false;
-    }
-    // DrawLine()
-    if (!umkaAddFunc(umka, "DrawLine", &umkaDrawLine)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawLine()");
-        return false;
-    }
-    // DrawLineV()
-    if (!umkaAddFunc(umka, "DrawLineV", &umkaDrawLineV)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawLineV()");
-        return false;
-    }
-    // DrawLineEx()
-    if (!umkaAddFunc(umka, "DrawLineEx", &umkaDrawLineEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawLineEx()");
-        return false;
-    }
-    // DrawLineStrip()
-    if (!umkaAddFunc(umka, "DrawLineStrip", &umkaDrawLineStrip)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawLineStrip()");
-        return false;
-    }
-    // DrawLineBezier()
-    if (!umkaAddFunc(umka, "DrawLineBezier", &umkaDrawLineBezier)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawLineBezier()");
-        return false;
-    }
-    // DrawLineDashed()
-    if (!umkaAddFunc(umka, "DrawLineDashed", &umkaDrawLineDashed)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawLineDashed()");
-        return false;
-    }
-    // DrawTriangle()
-    if (!umkaAddFunc(umka, "DrawTriangle", &umkaDrawTriangle)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawTriangle()");
-        return false;
-    }
-    // DrawTriangleGradient()
-    if (!umkaAddFunc(umka, "DrawTriangleGradient", &umkaDrawTriangleGradient)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawTriangleGradient()");
-        return false;
-    }
-    // DrawTriangleLines()
-    if (!umkaAddFunc(umka, "DrawTriangleLines", &umkaDrawTriangleLines)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawTriangleLines()");
-        return false;
-    }
-    // DrawTriangleLinesEx()
-    if (!umkaAddFunc(umka, "DrawTriangleLinesEx", &umkaDrawTriangleLinesEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawTriangleLinesEx()");
-        return false;
-    }
-    // DrawTriangleFan()
-    if (!umkaAddFunc(umka, "DrawTriangleFan", &umkaDrawTriangleFan)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawTriangleFan()");
-        return false;
-    }
-    // DrawTriangleStrip()
-    if (!umkaAddFunc(umka, "DrawTriangleStrip", &umkaDrawTriangleStrip)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawTriangleStrip()");
-        return false;
-    }
-    // DrawRectangle()
-    if (!umkaAddFunc(umka, "DrawRectangle", &umkaDrawRectangle)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawRectangle()");
-        return false;
-    }
-    // DrawRectangleV()
-    if (!umkaAddFunc(umka, "DrawRectangleV", &umkaDrawRectangleV)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawRectangleV()");
-        return false;
-    }
-    // DrawRectangleRec()
-    if (!umkaAddFunc(umka, "DrawRectangleRec", &umkaDrawRectangleRec)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawRectangleRec()");
-        return false;
-    }
-    // DrawRectanglePro()
-    if (!umkaAddFunc(umka, "DrawRectanglePro", &umkaDrawRectanglePro)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawRectanglePro()");
-        return false;
-    }
-    // DrawRectangleGradientV()
-    if (!umkaAddFunc(umka, "DrawRectangleGradientV", &umkaDrawRectangleGradientV)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawRectangleGradientV()");
-        return false;
-    }
-    // DrawRectangleGradientH()
-    if (!umkaAddFunc(umka, "DrawRectangleGradientH", &umkaDrawRectangleGradientH)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawRectangleGradientH()");
-        return false;
-    }
-    // DrawRectangleGradientEx()
-    if (!umkaAddFunc(umka, "DrawRectangleGradientEx", &umkaDrawRectangleGradientEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawRectangleGradientEx()");
-        return false;
-    }
-    // DrawRectangleLines()
-    if (!umkaAddFunc(umka, "DrawRectangleLines", &umkaDrawRectangleLines)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawRectangleLines()");
-        return false;
-    }
-    // DrawRectangleLinesEx()
-    if (!umkaAddFunc(umka, "DrawRectangleLinesEx", &umkaDrawRectangleLinesEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawRectangleLinesEx()");
-        return false;
-    }
-    // DrawRectangleRounded()
-    if (!umkaAddFunc(umka, "DrawRectangleRounded", &umkaDrawRectangleRounded)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawRectangleRounded()");
-        return false;
-    }
-    // DrawRectangleRoundedLines()
-    if (!umkaAddFunc(umka, "DrawRectangleRoundedLines", &umkaDrawRectangleRoundedLines)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawRectangleRoundedLines()");
-        return false;
-    }
-    // DrawRectangleRoundedLinesEx()
-    if (!umkaAddFunc(umka, "DrawRectangleRoundedLinesEx", &umkaDrawRectangleRoundedLinesEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawRectangleRoundedLinesEx()");
-        return false;
-    }
-    // DrawPoly()
-    if (!umkaAddFunc(umka, "DrawPoly", &umkaDrawPoly)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawPoly()");
-        return false;
-    }
-    // DrawPolyLines()
-    if (!umkaAddFunc(umka, "DrawPolyLines", &umkaDrawPolyLines)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawPolyLines()");
-        return false;
-    }
-    // DrawPolyLinesEx()
-    if (!umkaAddFunc(umka, "DrawPolyLinesEx", &umkaDrawPolyLinesEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawPolyLinesEx()");
-        return false;
-    }
-    // DrawCircle()
-    if (!umkaAddFunc(umka, "DrawCircle", &umkaDrawCircle)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawCircle()");
-        return false;
-    }
-    // DrawCircleV()
-    if (!umkaAddFunc(umka, "DrawCircleV", &umkaDrawCircleV)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawCircleV()");
-        return false;
-    }
-    // DrawCircleGradient()
-    if (!umkaAddFunc(umka, "DrawCircleGradient", &umkaDrawCircleGradient)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawCircleGradient()");
-        return false;
-    }
-    // DrawCircleSector()
-    if (!umkaAddFunc(umka, "DrawCircleSector", &umkaDrawCircleSector)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawCircleSector()");
-        return false;
-    }
-    // DrawCircleSectorLines()
-    if (!umkaAddFunc(umka, "DrawCircleSectorLines", &umkaDrawCircleSectorLines)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawCircleSectorLines()");
-        return false;
-    }
-    // DrawCircleSectorLinesEx()
-    if (!umkaAddFunc(umka, "DrawCircleSectorLinesEx", &umkaDrawCircleSectorLinesEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawCircleSectorLinesEx()");
-        return false;
-    }
-    // DrawCircleLines()
-    if (!umkaAddFunc(umka, "DrawCircleLines", &umkaDrawCircleLines)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawCircleLines()");
-        return false;
-    }
-    // DrawCircleLinesV()
-    if (!umkaAddFunc(umka, "DrawCircleLinesV", &umkaDrawCircleLinesV)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawCircleLinesV()");
-        return false;
-    }
-    // DrawCircleLinesEx()
-    if (!umkaAddFunc(umka, "DrawCircleLinesEx", &umkaDrawCircleLinesEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawCircleLinesEx()");
-        return false;
-    }
-    // DrawEllipse()
-    if (!umkaAddFunc(umka, "DrawEllipse", &umkaDrawEllipse)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawEllipse()");
-        return false;
-    }
-    // DrawEllipseV()
-    if (!umkaAddFunc(umka, "DrawEllipseV", &umkaDrawEllipseV)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawEllipseV()");
-        return false;
-    }
-    // DrawEllipseLines()
-    if (!umkaAddFunc(umka, "DrawEllipseLines", &umkaDrawEllipseLines)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawEllipseLines()");
-        return false;
-    }
-    // DrawEllipseLinesV()
-    if (!umkaAddFunc(umka, "DrawEllipseLinesV", &umkaDrawEllipseLinesV)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawEllipseLinesV()");
-        return false;
-    }
-    // DrawEllipseLinesEx()
-    if (!umkaAddFunc(umka, "DrawEllipseLinesEx", &umkaDrawEllipseLinesEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawEllipseLinesEx()");
-        return false;
-    }
-    // DrawRing()
-    if (!umkaAddFunc(umka, "DrawRing", &umkaDrawRing)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawRing()");
-        return false;
-    }
-    // DrawRingLines()
-    if (!umkaAddFunc(umka, "DrawRingLines", &umkaDrawRingLines)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawRingLines()");
-        return false;
-    }
-    // DrawRingLinesEx()
-    if (!umkaAddFunc(umka, "DrawRingLinesEx", &umkaDrawRingLinesEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawRingLinesEx()");
-        return false;
-    }
-    // DrawSplineLinear()
-    if (!umkaAddFunc(umka, "DrawSplineLinear", &umkaDrawSplineLinear)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawSplineLinear()");
-        return false;
-    }
-    // DrawSplineBasis()
-    if (!umkaAddFunc(umka, "DrawSplineBasis", &umkaDrawSplineBasis)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawSplineBasis()");
-        return false;
-    }
-    // DrawSplineCatmullRom()
-    if (!umkaAddFunc(umka, "DrawSplineCatmullRom", &umkaDrawSplineCatmullRom)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawSplineCatmullRom()");
-        return false;
-    }
-    // DrawSplineBezierQuadratic()
-    if (!umkaAddFunc(umka, "DrawSplineBezierQuadratic", &umkaDrawSplineBezierQuadratic)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawSplineBezierQuadratic()");
-        return false;
-    }
-    // DrawSplineBezierCubic()
-    if (!umkaAddFunc(umka, "DrawSplineBezierCubic", &umkaDrawSplineBezierCubic)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawSplineBezierCubic()");
-        return false;
-    }
-    // DrawSplineSegmentLinear()
-    if (!umkaAddFunc(umka, "DrawSplineSegmentLinear", &umkaDrawSplineSegmentLinear)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawSplineSegmentLinear()");
-        return false;
-    }
-    // DrawSplineSegmentBasis()
-    if (!umkaAddFunc(umka, "DrawSplineSegmentBasis", &umkaDrawSplineSegmentBasis)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawSplineSegmentBasis()");
-        return false;
-    }
-    // DrawSplineSegmentCatmullRom()
-    if (!umkaAddFunc(umka, "DrawSplineSegmentCatmullRom", &umkaDrawSplineSegmentCatmullRom)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawSplineSegmentCatmullRom()");
-        return false;
-    }
-    // DrawSplineSegmentBezierQuadratic()
-    if (!umkaAddFunc(umka, "DrawSplineSegmentBezierQuadratic", &umkaDrawSplineSegmentBezierQuadratic)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawSplineSegmentBezierQuadratic()");
-        return false;
-    }
-    // DrawSplineSegmentBezierCubic()
-    if (!umkaAddFunc(umka, "DrawSplineSegmentBezierCubic", &umkaDrawSplineSegmentBezierCubic)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawSplineSegmentBezierCubic()");
-        return false;
-    }
-    // GetSplinePointLinear()
-    if (!umkaAddFunc(umka, "GetSplinePointLinear", &umkaGetSplinePointLinear)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetSplinePointLinear()");
-        return false;
-    }
-    // GetSplinePointBasis()
-    if (!umkaAddFunc(umka, "GetSplinePointBasis", &umkaGetSplinePointBasis)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetSplinePointBasis()");
-        return false;
-    }
-    // GetSplinePointCatmullRom()
-    if (!umkaAddFunc(umka, "GetSplinePointCatmullRom", &umkaGetSplinePointCatmullRom)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetSplinePointCatmullRom()");
-        return false;
-    }
-    // GetSplinePointBezierQuadratic()
-    if (!umkaAddFunc(umka, "GetSplinePointBezierQuadratic", &umkaGetSplinePointBezierQuadratic)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetSplinePointBezierQuadratic()");
-        return false;
-    }
-    // GetSplinePointBezierCubic()
-    if (!umkaAddFunc(umka, "GetSplinePointBezierCubic", &umkaGetSplinePointBezierCubic)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetSplinePointBezierCubic()");
-        return false;
-    }
-    // CheckCollisionRecs()
-    if (!umkaAddFunc(umka, "CheckCollisionRecs", &umkaCheckCollisionRecs)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function CheckCollisionRecs()");
-        return false;
-    }
-    // CheckCollisionCircles()
-    if (!umkaAddFunc(umka, "CheckCollisionCircles", &umkaCheckCollisionCircles)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function CheckCollisionCircles()");
-        return false;
-    }
-    // CheckCollisionCircleRec()
-    if (!umkaAddFunc(umka, "CheckCollisionCircleRec", &umkaCheckCollisionCircleRec)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function CheckCollisionCircleRec()");
-        return false;
-    }
-    // CheckCollisionCircleLine()
-    if (!umkaAddFunc(umka, "CheckCollisionCircleLine", &umkaCheckCollisionCircleLine)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function CheckCollisionCircleLine()");
-        return false;
-    }
-    // CheckCollisionPointRec()
-    if (!umkaAddFunc(umka, "CheckCollisionPointRec", &umkaCheckCollisionPointRec)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function CheckCollisionPointRec()");
-        return false;
-    }
-    // CheckCollisionPointCircle()
-    if (!umkaAddFunc(umka, "CheckCollisionPointCircle", &umkaCheckCollisionPointCircle)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function CheckCollisionPointCircle()");
-        return false;
-    }
-    // CheckCollisionPointTriangle()
-    if (!umkaAddFunc(umka, "CheckCollisionPointTriangle", &umkaCheckCollisionPointTriangle)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function CheckCollisionPointTriangle()");
-        return false;
-    }
-    // CheckCollisionPointLine()
-    if (!umkaAddFunc(umka, "CheckCollisionPointLine", &umkaCheckCollisionPointLine)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function CheckCollisionPointLine()");
-        return false;
-    }
-    // CheckCollisionPointPoly()
-    if (!umkaAddFunc(umka, "CheckCollisionPointPoly", &umkaCheckCollisionPointPoly)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function CheckCollisionPointPoly()");
-        return false;
-    }
-    // CheckCollisionLines()
-    if (!umkaAddFunc(umka, "CheckCollisionLines", &umkaCheckCollisionLines)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function CheckCollisionLines()");
-        return false;
-    }
-    // GetCollisionRec()
-    if (!umkaAddFunc(umka, "GetCollisionRec", &umkaGetCollisionRec)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetCollisionRec()");
-        return false;
-    }
-    // LoadImage()
-    if (!umkaAddFunc(umka, "LoadImage", &umkaLoadImage)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadImage()");
-        return false;
-    }
-    // LoadImageRaw()
-    if (!umkaAddFunc(umka, "LoadImageRaw", &umkaLoadImageRaw)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadImageRaw()");
-        return false;
-    }
-    // LoadImageAnim()
-    if (!umkaAddFunc(umka, "LoadImageAnim", &umkaLoadImageAnim)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadImageAnim()");
-        return false;
-    }
-    // LoadImageAnimFromMemory()
-    if (!umkaAddFunc(umka, "LoadImageAnimFromMemory", &umkaLoadImageAnimFromMemory)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadImageAnimFromMemory()");
-        return false;
-    }
-    // LoadImageFromMemory()
-    if (!umkaAddFunc(umka, "LoadImageFromMemory", &umkaLoadImageFromMemory)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadImageFromMemory()");
-        return false;
-    }
-    // LoadImageFromTexture()
-    if (!umkaAddFunc(umka, "LoadImageFromTexture", &umkaLoadImageFromTexture)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadImageFromTexture()");
-        return false;
-    }
-    // LoadImageFromScreen()
-    if (!umkaAddFunc(umka, "LoadImageFromScreen", &umkaLoadImageFromScreen)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadImageFromScreen()");
-        return false;
-    }
-    // IsImageValid()
-    if (!umkaAddFunc(umka, "IsImageValid", &umkaIsImageValid)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsImageValid()");
-        return false;
-    }
-    // UnloadImage()
-    if (!umkaAddFunc(umka, "UnloadImage", &umkaUnloadImage)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadImage()");
-        return false;
-    }
-    // ExportImage()
-    if (!umkaAddFunc(umka, "ExportImage", &umkaExportImage)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ExportImage()");
-        return false;
-    }
-    // ExportImageToMemory()
-    if (!umkaAddFunc(umka, "ExportImageToMemory", &umkaExportImageToMemory)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ExportImageToMemory()");
-        return false;
-    }
-    // ExportImageAsCode()
-    if (!umkaAddFunc(umka, "ExportImageAsCode", &umkaExportImageAsCode)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ExportImageAsCode()");
-        return false;
-    }
-    // GenImageColor()
-    if (!umkaAddFunc(umka, "GenImageColor", &umkaGenImageColor)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GenImageColor()");
-        return false;
-    }
-    // GenImageGradientLinear()
-    if (!umkaAddFunc(umka, "GenImageGradientLinear", &umkaGenImageGradientLinear)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GenImageGradientLinear()");
-        return false;
-    }
-    // GenImageGradientRadial()
-    if (!umkaAddFunc(umka, "GenImageGradientRadial", &umkaGenImageGradientRadial)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GenImageGradientRadial()");
-        return false;
-    }
-    // GenImageGradientSquare()
-    if (!umkaAddFunc(umka, "GenImageGradientSquare", &umkaGenImageGradientSquare)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GenImageGradientSquare()");
-        return false;
-    }
-    // GenImageChecked()
-    if (!umkaAddFunc(umka, "GenImageChecked", &umkaGenImageChecked)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GenImageChecked()");
-        return false;
-    }
-    // GenImageWhiteNoise()
-    if (!umkaAddFunc(umka, "GenImageWhiteNoise", &umkaGenImageWhiteNoise)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GenImageWhiteNoise()");
-        return false;
-    }
-    // GenImagePerlinNoise()
-    if (!umkaAddFunc(umka, "GenImagePerlinNoise", &umkaGenImagePerlinNoise)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GenImagePerlinNoise()");
-        return false;
-    }
-    // GenImageCellular()
-    if (!umkaAddFunc(umka, "GenImageCellular", &umkaGenImageCellular)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GenImageCellular()");
-        return false;
-    }
-    // GenImageText()
-    if (!umkaAddFunc(umka, "GenImageText", &umkaGenImageText)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GenImageText()");
-        return false;
-    }
-    // ImageCopy()
-    if (!umkaAddFunc(umka, "ImageCopy", &umkaImageCopy)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageCopy()");
-        return false;
-    }
-    // ImageFromImage()
-    if (!umkaAddFunc(umka, "ImageFromImage", &umkaImageFromImage)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageFromImage()");
-        return false;
-    }
-    // ImageFromChannel()
-    if (!umkaAddFunc(umka, "ImageFromChannel", &umkaImageFromChannel)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageFromChannel()");
-        return false;
-    }
-    // ImageText()
-    if (!umkaAddFunc(umka, "ImageText", &umkaImageText)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageText()");
-        return false;
-    }
-    // ImageTextEx()
-    if (!umkaAddFunc(umka, "ImageTextEx", &umkaImageTextEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageTextEx()");
-        return false;
-    }
-    // ImageFormat()
-    if (!umkaAddFunc(umka, "ImageFormat", &umkaImageFormat)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageFormat()");
-        return false;
-    }
-    // ImageToPOT()
-    if (!umkaAddFunc(umka, "ImageToPOT", &umkaImageToPOT)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageToPOT()");
-        return false;
-    }
-    // ImageCrop()
-    if (!umkaAddFunc(umka, "ImageCrop", &umkaImageCrop)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageCrop()");
-        return false;
-    }
-    // ImageAlphaCrop()
-    if (!umkaAddFunc(umka, "ImageAlphaCrop", &umkaImageAlphaCrop)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageAlphaCrop()");
-        return false;
-    }
-    // ImageAlphaClear()
-    if (!umkaAddFunc(umka, "ImageAlphaClear", &umkaImageAlphaClear)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageAlphaClear()");
-        return false;
-    }
-    // ImageAlphaMask()
-    if (!umkaAddFunc(umka, "ImageAlphaMask", &umkaImageAlphaMask)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageAlphaMask()");
-        return false;
-    }
-    // ImageAlphaPremultiply()
-    if (!umkaAddFunc(umka, "ImageAlphaPremultiply", &umkaImageAlphaPremultiply)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageAlphaPremultiply()");
-        return false;
-    }
-    // ImageBlurGaussian()
-    if (!umkaAddFunc(umka, "ImageBlurGaussian", &umkaImageBlurGaussian)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageBlurGaussian()");
-        return false;
-    }
-    // ImageKernelConvolution()
-    if (!umkaAddFunc(umka, "ImageKernelConvolution", &umkaImageKernelConvolution)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageKernelConvolution()");
-        return false;
-    }
-    // ImageResize()
-    if (!umkaAddFunc(umka, "ImageResize", &umkaImageResize)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageResize()");
-        return false;
-    }
-    // ImageResizeNN()
-    if (!umkaAddFunc(umka, "ImageResizeNN", &umkaImageResizeNN)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageResizeNN()");
-        return false;
-    }
-    // ImageResizeCanvas()
-    if (!umkaAddFunc(umka, "ImageResizeCanvas", &umkaImageResizeCanvas)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageResizeCanvas()");
-        return false;
-    }
-    // ImageMipmaps()
-    if (!umkaAddFunc(umka, "ImageMipmaps", &umkaImageMipmaps)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageMipmaps()");
-        return false;
-    }
-    // ImageDither()
-    if (!umkaAddFunc(umka, "ImageDither", &umkaImageDither)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDither()");
-        return false;
-    }
-    // ImageFlipVertical()
-    if (!umkaAddFunc(umka, "ImageFlipVertical", &umkaImageFlipVertical)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageFlipVertical()");
-        return false;
-    }
-    // ImageFlipHorizontal()
-    if (!umkaAddFunc(umka, "ImageFlipHorizontal", &umkaImageFlipHorizontal)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageFlipHorizontal()");
-        return false;
-    }
-    // ImageRotate()
-    if (!umkaAddFunc(umka, "ImageRotate", &umkaImageRotate)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageRotate()");
-        return false;
-    }
-    // ImageRotateCW()
-    if (!umkaAddFunc(umka, "ImageRotateCW", &umkaImageRotateCW)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageRotateCW()");
-        return false;
-    }
-    // ImageRotateCCW()
-    if (!umkaAddFunc(umka, "ImageRotateCCW", &umkaImageRotateCCW)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageRotateCCW()");
-        return false;
-    }
-    // ImageColorTint()
-    if (!umkaAddFunc(umka, "ImageColorTint", &umkaImageColorTint)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageColorTint()");
-        return false;
-    }
-    // ImageColorInvert()
-    if (!umkaAddFunc(umka, "ImageColorInvert", &umkaImageColorInvert)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageColorInvert()");
-        return false;
-    }
-    // ImageColorGrayscale()
-    if (!umkaAddFunc(umka, "ImageColorGrayscale", &umkaImageColorGrayscale)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageColorGrayscale()");
-        return false;
-    }
-    // ImageColorContrast()
-    if (!umkaAddFunc(umka, "ImageColorContrast", &umkaImageColorContrast)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageColorContrast()");
-        return false;
-    }
-    // ImageColorBrightness()
-    if (!umkaAddFunc(umka, "ImageColorBrightness", &umkaImageColorBrightness)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageColorBrightness()");
-        return false;
-    }
-    // ImageColorReplace()
-    if (!umkaAddFunc(umka, "ImageColorReplace", &umkaImageColorReplace)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageColorReplace()");
-        return false;
-    }
-    // LoadImageColors()
-    if (!umkaAddFunc(umka, "LoadImageColors", &umkaLoadImageColors)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadImageColors()");
-        return false;
-    }
-    // LoadImagePalette()
-    if (!umkaAddFunc(umka, "LoadImagePalette", &umkaLoadImagePalette)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadImagePalette()");
-        return false;
-    }
-    // UnloadImageColors()
-    if (!umkaAddFunc(umka, "UnloadImageColors", &umkaUnloadImageColors)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadImageColors()");
-        return false;
-    }
-    // UnloadImagePalette()
-    if (!umkaAddFunc(umka, "UnloadImagePalette", &umkaUnloadImagePalette)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadImagePalette()");
-        return false;
-    }
-    // GetImageAlphaBorder()
-    if (!umkaAddFunc(umka, "GetImageAlphaBorder", &umkaGetImageAlphaBorder)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetImageAlphaBorder()");
-        return false;
-    }
-    // GetImageColor()
-    if (!umkaAddFunc(umka, "GetImageColor", &umkaGetImageColor)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetImageColor()");
-        return false;
-    }
-    // ImageClearBackground()
-    if (!umkaAddFunc(umka, "ImageClearBackground", &umkaImageClearBackground)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageClearBackground()");
-        return false;
-    }
-    // ImageDrawPixel()
-    if (!umkaAddFunc(umka, "ImageDrawPixel", &umkaImageDrawPixel)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawPixel()");
-        return false;
-    }
-    // ImageDrawPixelV()
-    if (!umkaAddFunc(umka, "ImageDrawPixelV", &umkaImageDrawPixelV)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawPixelV()");
-        return false;
-    }
-    // ImageDrawLine()
-    if (!umkaAddFunc(umka, "ImageDrawLine", &umkaImageDrawLine)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawLine()");
-        return false;
-    }
-    // ImageDrawLineV()
-    if (!umkaAddFunc(umka, "ImageDrawLineV", &umkaImageDrawLineV)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawLineV()");
-        return false;
-    }
-    // ImageDrawLineEx()
-    if (!umkaAddFunc(umka, "ImageDrawLineEx", &umkaImageDrawLineEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawLineEx()");
-        return false;
-    }
-    // ImageDrawLineStrip()
-    if (!umkaAddFunc(umka, "ImageDrawLineStrip", &umkaImageDrawLineStrip)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawLineStrip()");
-        return false;
-    }
-    // ImageDrawTriangle()
-    if (!umkaAddFunc(umka, "ImageDrawTriangle", &umkaImageDrawTriangle)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawTriangle()");
-        return false;
-    }
-    // ImageDrawTriangleGradient()
-    if (!umkaAddFunc(umka, "ImageDrawTriangleGradient", &umkaImageDrawTriangleGradient)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawTriangleGradient()");
-        return false;
-    }
-    // ImageDrawTriangleLines()
-    if (!umkaAddFunc(umka, "ImageDrawTriangleLines", &umkaImageDrawTriangleLines)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawTriangleLines()");
-        return false;
-    }
-    // ImageDrawTriangleFan()
-    if (!umkaAddFunc(umka, "ImageDrawTriangleFan", &umkaImageDrawTriangleFan)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawTriangleFan()");
-        return false;
-    }
-    // ImageDrawTriangleStrip()
-    if (!umkaAddFunc(umka, "ImageDrawTriangleStrip", &umkaImageDrawTriangleStrip)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawTriangleStrip()");
-        return false;
-    }
-    // ImageDrawRectangle()
-    if (!umkaAddFunc(umka, "ImageDrawRectangle", &umkaImageDrawRectangle)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawRectangle()");
-        return false;
-    }
-    // ImageDrawRectangleV()
-    if (!umkaAddFunc(umka, "ImageDrawRectangleV", &umkaImageDrawRectangleV)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawRectangleV()");
-        return false;
-    }
-    // ImageDrawRectangleRec()
-    if (!umkaAddFunc(umka, "ImageDrawRectangleRec", &umkaImageDrawRectangleRec)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawRectangleRec()");
-        return false;
-    }
-    // ImageDrawRectanglePro()
-    if (!umkaAddFunc(umka, "ImageDrawRectanglePro", &umkaImageDrawRectanglePro)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawRectanglePro()");
-        return false;
-    }
-    // ImageDrawRectangleLines()
-    if (!umkaAddFunc(umka, "ImageDrawRectangleLines", &umkaImageDrawRectangleLines)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawRectangleLines()");
-        return false;
-    }
-    // ImageDrawRectangleLinesEx()
-    if (!umkaAddFunc(umka, "ImageDrawRectangleLinesEx", &umkaImageDrawRectangleLinesEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawRectangleLinesEx()");
-        return false;
-    }
-    // ImageDrawRectangleGradientEx()
-    if (!umkaAddFunc(umka, "ImageDrawRectangleGradientEx", &umkaImageDrawRectangleGradientEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawRectangleGradientEx()");
-        return false;
-    }
-    // ImageDrawCircle()
-    if (!umkaAddFunc(umka, "ImageDrawCircle", &umkaImageDrawCircle)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawCircle()");
-        return false;
-    }
-    // ImageDrawCircleV()
-    if (!umkaAddFunc(umka, "ImageDrawCircleV", &umkaImageDrawCircleV)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawCircleV()");
-        return false;
-    }
-    // ImageDrawCircleLines()
-    if (!umkaAddFunc(umka, "ImageDrawCircleLines", &umkaImageDrawCircleLines)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawCircleLines()");
-        return false;
-    }
-    // ImageDrawCircleLinesV()
-    if (!umkaAddFunc(umka, "ImageDrawCircleLinesV", &umkaImageDrawCircleLinesV)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawCircleLinesV()");
-        return false;
-    }
-    // ImageDrawCircleGradient()
-    if (!umkaAddFunc(umka, "ImageDrawCircleGradient", &umkaImageDrawCircleGradient)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawCircleGradient()");
-        return false;
-    }
-    // ImageDrawImage()
-    if (!umkaAddFunc(umka, "ImageDrawImage", &umkaImageDrawImage)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawImage()");
-        return false;
-    }
-    // ImageDrawImageEx()
-    if (!umkaAddFunc(umka, "ImageDrawImageEx", &umkaImageDrawImageEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawImageEx()");
-        return false;
-    }
-    // ImageDrawImageRec()
-    if (!umkaAddFunc(umka, "ImageDrawImageRec", &umkaImageDrawImageRec)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawImageRec()");
-        return false;
-    }
-    // ImageDrawImagePro()
-    if (!umkaAddFunc(umka, "ImageDrawImagePro", &umkaImageDrawImagePro)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawImagePro()");
-        return false;
-    }
-    // ImageDrawText()
-    if (!umkaAddFunc(umka, "ImageDrawText", &umkaImageDrawText)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawText()");
-        return false;
-    }
-    // ImageDrawTextEx()
-    if (!umkaAddFunc(umka, "ImageDrawTextEx", &umkaImageDrawTextEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawTextEx()");
-        return false;
-    }
-    // ImageDrawTextPro()
-    if (!umkaAddFunc(umka, "ImageDrawTextPro", &umkaImageDrawTextPro)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ImageDrawTextPro()");
-        return false;
-    }
-    // LoadTexture()
-    if (!umkaAddFunc(umka, "LoadTexture", &umkaLoadTexture)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadTexture()");
-        return false;
-    }
-    // LoadTextureFromImage()
-    if (!umkaAddFunc(umka, "LoadTextureFromImage", &umkaLoadTextureFromImage)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadTextureFromImage()");
-        return false;
-    }
-    // LoadTextureCubemap()
-    if (!umkaAddFunc(umka, "LoadTextureCubemap", &umkaLoadTextureCubemap)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadTextureCubemap()");
-        return false;
-    }
-    // LoadRenderTexture()
-    if (!umkaAddFunc(umka, "LoadRenderTexture", &umkaLoadRenderTexture)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadRenderTexture()");
-        return false;
-    }
-    // LoadRenderTextureEx()
-    if (!umkaAddFunc(umka, "LoadRenderTextureEx", &umkaLoadRenderTextureEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadRenderTextureEx()");
-        return false;
-    }
-    // IsTextureValid()
-    if (!umkaAddFunc(umka, "IsTextureValid", &umkaIsTextureValid)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsTextureValid()");
-        return false;
-    }
-    // UnloadTexture()
-    if (!umkaAddFunc(umka, "UnloadTexture", &umkaUnloadTexture)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadTexture()");
-        return false;
-    }
-    // IsRenderTextureValid()
-    if (!umkaAddFunc(umka, "IsRenderTextureValid", &umkaIsRenderTextureValid)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsRenderTextureValid()");
-        return false;
-    }
-    // UnloadRenderTexture()
-    if (!umkaAddFunc(umka, "UnloadRenderTexture", &umkaUnloadRenderTexture)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadRenderTexture()");
-        return false;
-    }
-    // UpdateTexture()
-    if (!umkaAddFunc(umka, "UpdateTexture", &umkaUpdateTexture)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UpdateTexture()");
-        return false;
-    }
-    // UpdateTextureRec()
-    if (!umkaAddFunc(umka, "UpdateTextureRec", &umkaUpdateTextureRec)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UpdateTextureRec()");
-        return false;
-    }
-    // GenTextureMipmaps()
-    if (!umkaAddFunc(umka, "GenTextureMipmaps", &umkaGenTextureMipmaps)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GenTextureMipmaps()");
-        return false;
-    }
-    // SetTextureFilter()
-    if (!umkaAddFunc(umka, "SetTextureFilter", &umkaSetTextureFilter)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetTextureFilter()");
-        return false;
-    }
-    // SetTextureWrap()
-    if (!umkaAddFunc(umka, "SetTextureWrap", &umkaSetTextureWrap)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetTextureWrap()");
-        return false;
-    }
-    // DrawTexture()
-    if (!umkaAddFunc(umka, "DrawTexture", &umkaDrawTexture)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawTexture()");
-        return false;
-    }
-    // DrawTextureV()
-    if (!umkaAddFunc(umka, "DrawTextureV", &umkaDrawTextureV)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawTextureV()");
-        return false;
-    }
-    // DrawTextureEx()
-    if (!umkaAddFunc(umka, "DrawTextureEx", &umkaDrawTextureEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawTextureEx()");
-        return false;
-    }
-    // DrawTextureRec()
-    if (!umkaAddFunc(umka, "DrawTextureRec", &umkaDrawTextureRec)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawTextureRec()");
-        return false;
-    }
-    // DrawTexturePro()
-    if (!umkaAddFunc(umka, "DrawTexturePro", &umkaDrawTexturePro)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawTexturePro()");
-        return false;
-    }
-    // DrawTextureNPatch()
-    if (!umkaAddFunc(umka, "DrawTextureNPatch", &umkaDrawTextureNPatch)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawTextureNPatch()");
-        return false;
-    }
-    // ColorIsEqual()
-    if (!umkaAddFunc(umka, "ColorIsEqual", &umkaColorIsEqual)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ColorIsEqual()");
-        return false;
-    }
-    // Fade()
-    if (!umkaAddFunc(umka, "Fade", &umkaFade)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Fade()");
-        return false;
-    }
-    // ColorToInt()
-    if (!umkaAddFunc(umka, "ColorToInt", &umkaColorToInt)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ColorToInt()");
-        return false;
-    }
-    // ColorNormalize()
-    if (!umkaAddFunc(umka, "ColorNormalize", &umkaColorNormalize)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ColorNormalize()");
-        return false;
-    }
-    // ColorFromNormalized()
-    if (!umkaAddFunc(umka, "ColorFromNormalized", &umkaColorFromNormalized)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ColorFromNormalized()");
-        return false;
-    }
-    // ColorToHSV()
-    if (!umkaAddFunc(umka, "ColorToHSV", &umkaColorToHSV)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ColorToHSV()");
-        return false;
-    }
-    // ColorFromHSV()
-    if (!umkaAddFunc(umka, "ColorFromHSV", &umkaColorFromHSV)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ColorFromHSV()");
-        return false;
-    }
-    // ColorTint()
-    if (!umkaAddFunc(umka, "ColorTint", &umkaColorTint)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ColorTint()");
-        return false;
-    }
-    // ColorBrightness()
-    if (!umkaAddFunc(umka, "ColorBrightness", &umkaColorBrightness)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ColorBrightness()");
-        return false;
-    }
-    // ColorContrast()
-    if (!umkaAddFunc(umka, "ColorContrast", &umkaColorContrast)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ColorContrast()");
-        return false;
-    }
-    // ColorAlpha()
-    if (!umkaAddFunc(umka, "ColorAlpha", &umkaColorAlpha)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ColorAlpha()");
-        return false;
-    }
-    // ColorAlphaBlend()
-    if (!umkaAddFunc(umka, "ColorAlphaBlend", &umkaColorAlphaBlend)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ColorAlphaBlend()");
-        return false;
-    }
-    // ColorLerp()
-    if (!umkaAddFunc(umka, "ColorLerp", &umkaColorLerp)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ColorLerp()");
-        return false;
-    }
-    // GetColor()
-    if (!umkaAddFunc(umka, "GetColor", &umkaGetColor)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetColor()");
-        return false;
-    }
-    // GetPixelColor()
-    if (!umkaAddFunc(umka, "GetPixelColor", &umkaGetPixelColor)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetPixelColor()");
-        return false;
-    }
-    // SetPixelColor()
-    if (!umkaAddFunc(umka, "SetPixelColor", &umkaSetPixelColor)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetPixelColor()");
-        return false;
-    }
-    // GetPixelDataSize()
-    if (!umkaAddFunc(umka, "GetPixelDataSize", &umkaGetPixelDataSize)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetPixelDataSize()");
-        return false;
-    }
-    // GetFontDefault()
-    if (!umkaAddFunc(umka, "GetFontDefault", &umkaGetFontDefault)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetFontDefault()");
-        return false;
-    }
-    // LoadFont()
-    if (!umkaAddFunc(umka, "LoadFont", &umkaLoadFont)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadFont()");
-        return false;
-    }
-    // LoadFontEx()
-    if (!umkaAddFunc(umka, "LoadFontEx", &umkaLoadFontEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadFontEx()");
-        return false;
-    }
-    // LoadFontFromImage()
-    if (!umkaAddFunc(umka, "LoadFontFromImage", &umkaLoadFontFromImage)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadFontFromImage()");
-        return false;
-    }
-    // LoadFontFromMemory()
-    if (!umkaAddFunc(umka, "LoadFontFromMemory", &umkaLoadFontFromMemory)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadFontFromMemory()");
-        return false;
-    }
-    // IsFontValid()
-    if (!umkaAddFunc(umka, "IsFontValid", &umkaIsFontValid)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsFontValid()");
-        return false;
-    }
-    // LoadFontData()
-    if (!umkaAddFunc(umka, "LoadFontData", &umkaLoadFontData)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadFontData()");
-        return false;
-    }
-    // GenImageFontAtlas()
-    if (!umkaAddFunc(umka, "GenImageFontAtlas", &umkaGenImageFontAtlas)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GenImageFontAtlas()");
-        return false;
-    }
-    // UnloadFontData()
-    if (!umkaAddFunc(umka, "UnloadFontData", &umkaUnloadFontData)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadFontData()");
-        return false;
-    }
-    // UnloadFont()
-    if (!umkaAddFunc(umka, "UnloadFont", &umkaUnloadFont)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadFont()");
-        return false;
-    }
-    // ExportFontAsCode()
-    if (!umkaAddFunc(umka, "ExportFontAsCode", &umkaExportFontAsCode)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ExportFontAsCode()");
-        return false;
-    }
-    // DrawFPS()
-    if (!umkaAddFunc(umka, "DrawFPS", &umkaDrawFPS)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawFPS()");
-        return false;
-    }
-    // DrawText()
-    if (!umkaAddFunc(umka, "DrawText", &umkaDrawText)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawText()");
-        return false;
-    }
-    // DrawTextEx()
-    if (!umkaAddFunc(umka, "DrawTextEx", &umkaDrawTextEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawTextEx()");
-        return false;
-    }
-    // DrawTextPro()
-    if (!umkaAddFunc(umka, "DrawTextPro", &umkaDrawTextPro)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawTextPro()");
-        return false;
-    }
-    // DrawTextCodepoint()
-    if (!umkaAddFunc(umka, "DrawTextCodepoint", &umkaDrawTextCodepoint)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawTextCodepoint()");
-        return false;
-    }
-    // DrawTextCodepoints()
-    if (!umkaAddFunc(umka, "DrawTextCodepoints", &umkaDrawTextCodepoints)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawTextCodepoints()");
-        return false;
-    }
-    // SetTextLineSpacing()
-    if (!umkaAddFunc(umka, "SetTextLineSpacing", &umkaSetTextLineSpacing)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetTextLineSpacing()");
-        return false;
-    }
-    // MeasureText()
-    if (!umkaAddFunc(umka, "MeasureText", &umkaMeasureText)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MeasureText()");
-        return false;
-    }
-    // MeasureTextEx()
-    if (!umkaAddFunc(umka, "MeasureTextEx", &umkaMeasureTextEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MeasureTextEx()");
-        return false;
-    }
-    // MeasureTextCodepoints()
-    if (!umkaAddFunc(umka, "MeasureTextCodepoints", &umkaMeasureTextCodepoints)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MeasureTextCodepoints()");
-        return false;
-    }
-    // GetGlyphIndex()
-    if (!umkaAddFunc(umka, "GetGlyphIndex", &umkaGetGlyphIndex)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetGlyphIndex()");
-        return false;
-    }
-    // GetGlyphInfo()
-    if (!umkaAddFunc(umka, "GetGlyphInfo", &umkaGetGlyphInfo)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetGlyphInfo()");
-        return false;
-    }
-    // GetGlyphAtlasRec()
-    if (!umkaAddFunc(umka, "GetGlyphAtlasRec", &umkaGetGlyphAtlasRec)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetGlyphAtlasRec()");
-        return false;
-    }
-    // LoadUTF8()
-    if (!umkaAddFunc(umka, "LoadUTF8", &umkaLoadUTF8)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadUTF8()");
-        return false;
-    }
-    // UnloadUTF8()
-    if (!umkaAddFunc(umka, "UnloadUTF8", &umkaUnloadUTF8)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadUTF8()");
-        return false;
-    }
-    // LoadCodepoints()
-    if (!umkaAddFunc(umka, "LoadCodepoints", &umkaLoadCodepoints)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadCodepoints()");
-        return false;
-    }
-    // UnloadCodepoints()
-    if (!umkaAddFunc(umka, "UnloadCodepoints", &umkaUnloadCodepoints)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadCodepoints()");
-        return false;
-    }
-    // GetCodepointCount()
-    if (!umkaAddFunc(umka, "GetCodepointCount", &umkaGetCodepointCount)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetCodepointCount()");
-        return false;
-    }
-    // GetCodepoint()
-    if (!umkaAddFunc(umka, "GetCodepoint", &umkaGetCodepoint)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetCodepoint()");
-        return false;
-    }
-    // GetCodepointNext()
-    if (!umkaAddFunc(umka, "GetCodepointNext", &umkaGetCodepointNext)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetCodepointNext()");
-        return false;
-    }
-    // GetCodepointPrevious()
-    if (!umkaAddFunc(umka, "GetCodepointPrevious", &umkaGetCodepointPrevious)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetCodepointPrevious()");
-        return false;
-    }
-    // CodepointToUTF8()
-    if (!umkaAddFunc(umka, "CodepointToUTF8", &umkaCodepointToUTF8)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function CodepointToUTF8()");
-        return false;
-    }
-    // LoadTextLines()
-    if (!umkaAddFunc(umka, "LoadTextLines", &umkaLoadTextLines)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadTextLines()");
-        return false;
-    }
-    // UnloadTextLines()
-    if (!umkaAddFunc(umka, "UnloadTextLines", &umkaUnloadTextLines)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadTextLines()");
-        return false;
-    }
-    // Skipping TextCopy
-    // TextIsEqual()
-    if (!umkaAddFunc(umka, "TextIsEqual", &umkaTextIsEqual)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function TextIsEqual()");
-        return false;
-    }
-    // TextLength()
-    if (!umkaAddFunc(umka, "TextLength", &umkaTextLength)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function TextLength()");
-        return false;
-    }
-    // Skipping TextFormat
-    // TextSubtext()
-    if (!umkaAddFunc(umka, "TextSubtext", &umkaTextSubtext)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function TextSubtext()");
-        return false;
-    }
-    // TextRemoveSpaces()
-    if (!umkaAddFunc(umka, "TextRemoveSpaces", &umkaTextRemoveSpaces)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function TextRemoveSpaces()");
-        return false;
-    }
-    // GetTextBetween()
-    if (!umkaAddFunc(umka, "GetTextBetween", &umkaGetTextBetween)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetTextBetween()");
-        return false;
-    }
-    // TextReplace()
-    if (!umkaAddFunc(umka, "TextReplace", &umkaTextReplace)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function TextReplace()");
-        return false;
-    }
-    // TextReplaceAlloc()
-    if (!umkaAddFunc(umka, "TextReplaceAlloc", &umkaTextReplaceAlloc)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function TextReplaceAlloc()");
-        return false;
-    }
-    // TextReplaceBetween()
-    if (!umkaAddFunc(umka, "TextReplaceBetween", &umkaTextReplaceBetween)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function TextReplaceBetween()");
-        return false;
-    }
-    // TextReplaceBetweenAlloc()
-    if (!umkaAddFunc(umka, "TextReplaceBetweenAlloc", &umkaTextReplaceBetweenAlloc)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function TextReplaceBetweenAlloc()");
-        return false;
-    }
-    // TextInsert()
-    if (!umkaAddFunc(umka, "TextInsert", &umkaTextInsert)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function TextInsert()");
-        return false;
-    }
-    // TextInsertAlloc()
-    if (!umkaAddFunc(umka, "TextInsertAlloc", &umkaTextInsertAlloc)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function TextInsertAlloc()");
-        return false;
-    }
-    // TextJoin()
-    if (!umkaAddFunc(umka, "TextJoin", &umkaTextJoin)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function TextJoin()");
-        return false;
-    }
-    // TextSplit()
-    if (!umkaAddFunc(umka, "TextSplit", &umkaTextSplit)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function TextSplit()");
-        return false;
-    }
-    // Skipping TextAppend
-    // TextFindIndex()
-    if (!umkaAddFunc(umka, "TextFindIndex", &umkaTextFindIndex)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function TextFindIndex()");
-        return false;
-    }
-    // TextToUpper()
-    if (!umkaAddFunc(umka, "TextToUpper", &umkaTextToUpper)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function TextToUpper()");
-        return false;
-    }
-    // TextToLower()
-    if (!umkaAddFunc(umka, "TextToLower", &umkaTextToLower)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function TextToLower()");
-        return false;
-    }
-    // TextToPascal()
-    if (!umkaAddFunc(umka, "TextToPascal", &umkaTextToPascal)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function TextToPascal()");
-        return false;
-    }
-    // TextToSnake()
-    if (!umkaAddFunc(umka, "TextToSnake", &umkaTextToSnake)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function TextToSnake()");
-        return false;
-    }
-    // TextToCamel()
-    if (!umkaAddFunc(umka, "TextToCamel", &umkaTextToCamel)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function TextToCamel()");
-        return false;
-    }
-    // TextToInteger()
-    if (!umkaAddFunc(umka, "TextToInteger", &umkaTextToInteger)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function TextToInteger()");
-        return false;
-    }
-    // TextToFloat()
-    if (!umkaAddFunc(umka, "TextToFloat", &umkaTextToFloat)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function TextToFloat()");
-        return false;
-    }
-    // DrawLine3D()
-    if (!umkaAddFunc(umka, "DrawLine3D", &umkaDrawLine3D)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawLine3D()");
-        return false;
-    }
-    // DrawPoint3D()
-    if (!umkaAddFunc(umka, "DrawPoint3D", &umkaDrawPoint3D)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawPoint3D()");
-        return false;
-    }
-    // DrawCircle3D()
-    if (!umkaAddFunc(umka, "DrawCircle3D", &umkaDrawCircle3D)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawCircle3D()");
-        return false;
-    }
-    // DrawTriangle3D()
-    if (!umkaAddFunc(umka, "DrawTriangle3D", &umkaDrawTriangle3D)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawTriangle3D()");
-        return false;
-    }
-    // DrawTriangleStrip3D()
-    if (!umkaAddFunc(umka, "DrawTriangleStrip3D", &umkaDrawTriangleStrip3D)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawTriangleStrip3D()");
-        return false;
-    }
-    // DrawCube()
-    if (!umkaAddFunc(umka, "DrawCube", &umkaDrawCube)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawCube()");
-        return false;
-    }
-    // DrawCubeV()
-    if (!umkaAddFunc(umka, "DrawCubeV", &umkaDrawCubeV)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawCubeV()");
-        return false;
-    }
-    // DrawCubeWires()
-    if (!umkaAddFunc(umka, "DrawCubeWires", &umkaDrawCubeWires)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawCubeWires()");
-        return false;
-    }
-    // DrawCubeWiresV()
-    if (!umkaAddFunc(umka, "DrawCubeWiresV", &umkaDrawCubeWiresV)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawCubeWiresV()");
-        return false;
-    }
-    // DrawSphere()
-    if (!umkaAddFunc(umka, "DrawSphere", &umkaDrawSphere)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawSphere()");
-        return false;
-    }
-    // DrawSphereEx()
-    if (!umkaAddFunc(umka, "DrawSphereEx", &umkaDrawSphereEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawSphereEx()");
-        return false;
-    }
-    // DrawSphereWires()
-    if (!umkaAddFunc(umka, "DrawSphereWires", &umkaDrawSphereWires)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawSphereWires()");
-        return false;
-    }
-    // DrawCylinder()
-    if (!umkaAddFunc(umka, "DrawCylinder", &umkaDrawCylinder)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawCylinder()");
-        return false;
-    }
-    // DrawCylinderEx()
-    if (!umkaAddFunc(umka, "DrawCylinderEx", &umkaDrawCylinderEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawCylinderEx()");
-        return false;
-    }
-    // DrawCylinderWires()
-    if (!umkaAddFunc(umka, "DrawCylinderWires", &umkaDrawCylinderWires)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawCylinderWires()");
-        return false;
-    }
-    // DrawCylinderWiresEx()
-    if (!umkaAddFunc(umka, "DrawCylinderWiresEx", &umkaDrawCylinderWiresEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawCylinderWiresEx()");
-        return false;
-    }
-    // DrawCapsule()
-    if (!umkaAddFunc(umka, "DrawCapsule", &umkaDrawCapsule)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawCapsule()");
-        return false;
-    }
-    // DrawCapsuleWires()
-    if (!umkaAddFunc(umka, "DrawCapsuleWires", &umkaDrawCapsuleWires)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawCapsuleWires()");
-        return false;
-    }
-    // DrawPlane()
-    if (!umkaAddFunc(umka, "DrawPlane", &umkaDrawPlane)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawPlane()");
-        return false;
-    }
-    // DrawRay()
-    if (!umkaAddFunc(umka, "DrawRay", &umkaDrawRay)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawRay()");
-        return false;
-    }
-    // DrawGrid()
-    if (!umkaAddFunc(umka, "DrawGrid", &umkaDrawGrid)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawGrid()");
-        return false;
-    }
-    // LoadModel()
-    if (!umkaAddFunc(umka, "LoadModel", &umkaLoadModel)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadModel()");
-        return false;
-    }
-    // LoadModelFromMesh()
-    if (!umkaAddFunc(umka, "LoadModelFromMesh", &umkaLoadModelFromMesh)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadModelFromMesh()");
-        return false;
-    }
-    // IsModelValid()
-    if (!umkaAddFunc(umka, "IsModelValid", &umkaIsModelValid)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsModelValid()");
-        return false;
-    }
-    // UnloadModel()
-    if (!umkaAddFunc(umka, "UnloadModel", &umkaUnloadModel)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadModel()");
-        return false;
-    }
-    // GetModelBoundingBox()
-    if (!umkaAddFunc(umka, "GetModelBoundingBox", &umkaGetModelBoundingBox)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetModelBoundingBox()");
-        return false;
-    }
-    // DrawModel()
-    if (!umkaAddFunc(umka, "DrawModel", &umkaDrawModel)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawModel()");
-        return false;
-    }
-    // DrawModelEx()
-    if (!umkaAddFunc(umka, "DrawModelEx", &umkaDrawModelEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawModelEx()");
-        return false;
-    }
-    // DrawModelWires()
-    if (!umkaAddFunc(umka, "DrawModelWires", &umkaDrawModelWires)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawModelWires()");
-        return false;
-    }
-    // DrawModelWiresEx()
-    if (!umkaAddFunc(umka, "DrawModelWiresEx", &umkaDrawModelWiresEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawModelWiresEx()");
-        return false;
-    }
-    // DrawBoundingBox()
-    if (!umkaAddFunc(umka, "DrawBoundingBox", &umkaDrawBoundingBox)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawBoundingBox()");
-        return false;
-    }
-    // DrawBillboard()
-    if (!umkaAddFunc(umka, "DrawBillboard", &umkaDrawBillboard)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawBillboard()");
-        return false;
-    }
-    // DrawBillboardRec()
-    if (!umkaAddFunc(umka, "DrawBillboardRec", &umkaDrawBillboardRec)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawBillboardRec()");
-        return false;
-    }
-    // DrawBillboardPro()
-    if (!umkaAddFunc(umka, "DrawBillboardPro", &umkaDrawBillboardPro)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawBillboardPro()");
-        return false;
-    }
-    // UploadMesh()
-    if (!umkaAddFunc(umka, "UploadMesh", &umkaUploadMesh)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UploadMesh()");
-        return false;
-    }
-    // UpdateMeshBuffer()
-    if (!umkaAddFunc(umka, "UpdateMeshBuffer", &umkaUpdateMeshBuffer)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UpdateMeshBuffer()");
-        return false;
-    }
-    // UnloadMesh()
-    if (!umkaAddFunc(umka, "UnloadMesh", &umkaUnloadMesh)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadMesh()");
-        return false;
-    }
-    // DrawMesh()
-    if (!umkaAddFunc(umka, "DrawMesh", &umkaDrawMesh)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawMesh()");
-        return false;
-    }
-    // DrawMeshInstanced()
-    if (!umkaAddFunc(umka, "DrawMeshInstanced", &umkaDrawMeshInstanced)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function DrawMeshInstanced()");
-        return false;
-    }
-    // GetMeshBoundingBox()
-    if (!umkaAddFunc(umka, "GetMeshBoundingBox", &umkaGetMeshBoundingBox)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetMeshBoundingBox()");
-        return false;
-    }
-    // GenMeshTangents()
-    if (!umkaAddFunc(umka, "GenMeshTangents", &umkaGenMeshTangents)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GenMeshTangents()");
-        return false;
-    }
-    // ExportMesh()
-    if (!umkaAddFunc(umka, "ExportMesh", &umkaExportMesh)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ExportMesh()");
-        return false;
-    }
-    // ExportMeshAsCode()
-    if (!umkaAddFunc(umka, "ExportMeshAsCode", &umkaExportMeshAsCode)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ExportMeshAsCode()");
-        return false;
-    }
-    // GenMeshPoly()
-    if (!umkaAddFunc(umka, "GenMeshPoly", &umkaGenMeshPoly)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GenMeshPoly()");
-        return false;
-    }
-    // GenMeshPlane()
-    if (!umkaAddFunc(umka, "GenMeshPlane", &umkaGenMeshPlane)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GenMeshPlane()");
-        return false;
-    }
-    // GenMeshCube()
-    if (!umkaAddFunc(umka, "GenMeshCube", &umkaGenMeshCube)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GenMeshCube()");
-        return false;
-    }
-    // GenMeshSphere()
-    if (!umkaAddFunc(umka, "GenMeshSphere", &umkaGenMeshSphere)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GenMeshSphere()");
-        return false;
-    }
-    // GenMeshHemiSphere()
-    if (!umkaAddFunc(umka, "GenMeshHemiSphere", &umkaGenMeshHemiSphere)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GenMeshHemiSphere()");
-        return false;
-    }
-    // GenMeshCylinder()
-    if (!umkaAddFunc(umka, "GenMeshCylinder", &umkaGenMeshCylinder)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GenMeshCylinder()");
-        return false;
-    }
-    // GenMeshCone()
-    if (!umkaAddFunc(umka, "GenMeshCone", &umkaGenMeshCone)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GenMeshCone()");
-        return false;
-    }
-    // GenMeshTorus()
-    if (!umkaAddFunc(umka, "GenMeshTorus", &umkaGenMeshTorus)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GenMeshTorus()");
-        return false;
-    }
-    // GenMeshKnot()
-    if (!umkaAddFunc(umka, "GenMeshKnot", &umkaGenMeshKnot)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GenMeshKnot()");
-        return false;
-    }
-    // GenMeshHeightmap()
-    if (!umkaAddFunc(umka, "GenMeshHeightmap", &umkaGenMeshHeightmap)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GenMeshHeightmap()");
-        return false;
-    }
-    // GenMeshCubicmap()
-    if (!umkaAddFunc(umka, "GenMeshCubicmap", &umkaGenMeshCubicmap)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GenMeshCubicmap()");
-        return false;
-    }
-    // LoadMaterials()
-    if (!umkaAddFunc(umka, "LoadMaterials", &umkaLoadMaterials)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadMaterials()");
-        return false;
-    }
-    // LoadMaterialDefault()
-    if (!umkaAddFunc(umka, "LoadMaterialDefault", &umkaLoadMaterialDefault)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadMaterialDefault()");
-        return false;
-    }
-    // IsMaterialValid()
-    if (!umkaAddFunc(umka, "IsMaterialValid", &umkaIsMaterialValid)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsMaterialValid()");
-        return false;
-    }
-    // UnloadMaterial()
-    if (!umkaAddFunc(umka, "UnloadMaterial", &umkaUnloadMaterial)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadMaterial()");
-        return false;
-    }
-    // SetMaterialTexture()
-    if (!umkaAddFunc(umka, "SetMaterialTexture", &umkaSetMaterialTexture)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetMaterialTexture()");
-        return false;
-    }
-    // SetModelMeshMaterial()
-    if (!umkaAddFunc(umka, "SetModelMeshMaterial", &umkaSetModelMeshMaterial)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetModelMeshMaterial()");
-        return false;
-    }
-    // LoadModelAnimations()
-    if (!umkaAddFunc(umka, "LoadModelAnimations", &umkaLoadModelAnimations)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadModelAnimations()");
-        return false;
-    }
-    // UpdateModelAnimation()
-    if (!umkaAddFunc(umka, "UpdateModelAnimation", &umkaUpdateModelAnimation)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UpdateModelAnimation()");
-        return false;
-    }
-    // UpdateModelAnimationEx()
-    if (!umkaAddFunc(umka, "UpdateModelAnimationEx", &umkaUpdateModelAnimationEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UpdateModelAnimationEx()");
-        return false;
-    }
-    // UnloadModelAnimations()
-    if (!umkaAddFunc(umka, "UnloadModelAnimations", &umkaUnloadModelAnimations)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadModelAnimations()");
-        return false;
-    }
-    // IsModelAnimationValid()
-    if (!umkaAddFunc(umka, "IsModelAnimationValid", &umkaIsModelAnimationValid)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsModelAnimationValid()");
-        return false;
-    }
-    // CheckCollisionSpheres()
-    if (!umkaAddFunc(umka, "CheckCollisionSpheres", &umkaCheckCollisionSpheres)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function CheckCollisionSpheres()");
-        return false;
-    }
-    // CheckCollisionBoxes()
-    if (!umkaAddFunc(umka, "CheckCollisionBoxes", &umkaCheckCollisionBoxes)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function CheckCollisionBoxes()");
-        return false;
-    }
-    // CheckCollisionBoxSphere()
-    if (!umkaAddFunc(umka, "CheckCollisionBoxSphere", &umkaCheckCollisionBoxSphere)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function CheckCollisionBoxSphere()");
-        return false;
-    }
-    // GetRayCollisionSphere()
-    if (!umkaAddFunc(umka, "GetRayCollisionSphere", &umkaGetRayCollisionSphere)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetRayCollisionSphere()");
-        return false;
-    }
-    // GetRayCollisionBox()
-    if (!umkaAddFunc(umka, "GetRayCollisionBox", &umkaGetRayCollisionBox)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetRayCollisionBox()");
-        return false;
-    }
-    // GetRayCollisionMesh()
-    if (!umkaAddFunc(umka, "GetRayCollisionMesh", &umkaGetRayCollisionMesh)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetRayCollisionMesh()");
-        return false;
-    }
-    // GetRayCollisionTriangle()
-    if (!umkaAddFunc(umka, "GetRayCollisionTriangle", &umkaGetRayCollisionTriangle)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetRayCollisionTriangle()");
-        return false;
-    }
-    // GetRayCollisionQuad()
-    if (!umkaAddFunc(umka, "GetRayCollisionQuad", &umkaGetRayCollisionQuad)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetRayCollisionQuad()");
-        return false;
-    }
-    // InitAudioDevice()
-    if (!umkaAddFunc(umka, "InitAudioDevice", &umkaInitAudioDevice)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function InitAudioDevice()");
-        return false;
-    }
-    // CloseAudioDevice()
-    if (!umkaAddFunc(umka, "CloseAudioDevice", &umkaCloseAudioDevice)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function CloseAudioDevice()");
-        return false;
-    }
-    // IsAudioDeviceReady()
-    if (!umkaAddFunc(umka, "IsAudioDeviceReady", &umkaIsAudioDeviceReady)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsAudioDeviceReady()");
-        return false;
-    }
-    // SetMasterVolume()
-    if (!umkaAddFunc(umka, "SetMasterVolume", &umkaSetMasterVolume)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetMasterVolume()");
-        return false;
-    }
-    // GetMasterVolume()
-    if (!umkaAddFunc(umka, "GetMasterVolume", &umkaGetMasterVolume)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetMasterVolume()");
-        return false;
-    }
-    // LoadWave()
-    if (!umkaAddFunc(umka, "LoadWave", &umkaLoadWave)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadWave()");
-        return false;
-    }
-    // LoadWaveFromMemory()
-    if (!umkaAddFunc(umka, "LoadWaveFromMemory", &umkaLoadWaveFromMemory)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadWaveFromMemory()");
-        return false;
-    }
-    // IsWaveValid()
-    if (!umkaAddFunc(umka, "IsWaveValid", &umkaIsWaveValid)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsWaveValid()");
-        return false;
-    }
-    // LoadSound()
-    if (!umkaAddFunc(umka, "LoadSound", &umkaLoadSound)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadSound()");
-        return false;
-    }
-    // LoadSoundFromWave()
-    if (!umkaAddFunc(umka, "LoadSoundFromWave", &umkaLoadSoundFromWave)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadSoundFromWave()");
-        return false;
-    }
-    // LoadSoundAlias()
-    if (!umkaAddFunc(umka, "LoadSoundAlias", &umkaLoadSoundAlias)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadSoundAlias()");
-        return false;
-    }
-    // IsSoundValid()
-    if (!umkaAddFunc(umka, "IsSoundValid", &umkaIsSoundValid)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsSoundValid()");
-        return false;
-    }
-    // UpdateSound()
-    if (!umkaAddFunc(umka, "UpdateSound", &umkaUpdateSound)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UpdateSound()");
-        return false;
-    }
-    // UnloadWave()
-    if (!umkaAddFunc(umka, "UnloadWave", &umkaUnloadWave)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadWave()");
-        return false;
-    }
-    // UnloadSound()
-    if (!umkaAddFunc(umka, "UnloadSound", &umkaUnloadSound)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadSound()");
-        return false;
-    }
-    // UnloadSoundAlias()
-    if (!umkaAddFunc(umka, "UnloadSoundAlias", &umkaUnloadSoundAlias)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadSoundAlias()");
-        return false;
-    }
-    // ExportWave()
-    if (!umkaAddFunc(umka, "ExportWave", &umkaExportWave)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ExportWave()");
-        return false;
-    }
-    // ExportWaveAsCode()
-    if (!umkaAddFunc(umka, "ExportWaveAsCode", &umkaExportWaveAsCode)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ExportWaveAsCode()");
-        return false;
-    }
-    // PlaySound()
-    if (!umkaAddFunc(umka, "PlaySound", &umkaPlaySound)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function PlaySound()");
-        return false;
-    }
-    // StopSound()
-    if (!umkaAddFunc(umka, "StopSound", &umkaStopSound)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function StopSound()");
-        return false;
-    }
-    // PauseSound()
-    if (!umkaAddFunc(umka, "PauseSound", &umkaPauseSound)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function PauseSound()");
-        return false;
-    }
-    // ResumeSound()
-    if (!umkaAddFunc(umka, "ResumeSound", &umkaResumeSound)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ResumeSound()");
-        return false;
-    }
-    // IsSoundPlaying()
-    if (!umkaAddFunc(umka, "IsSoundPlaying", &umkaIsSoundPlaying)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsSoundPlaying()");
-        return false;
-    }
-    // SetSoundVolume()
-    if (!umkaAddFunc(umka, "SetSoundVolume", &umkaSetSoundVolume)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetSoundVolume()");
-        return false;
-    }
-    // SetSoundPitch()
-    if (!umkaAddFunc(umka, "SetSoundPitch", &umkaSetSoundPitch)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetSoundPitch()");
-        return false;
-    }
-    // SetSoundPan()
-    if (!umkaAddFunc(umka, "SetSoundPan", &umkaSetSoundPan)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetSoundPan()");
-        return false;
-    }
-    // WaveCopy()
-    if (!umkaAddFunc(umka, "WaveCopy", &umkaWaveCopy)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function WaveCopy()");
-        return false;
-    }
-    // WaveCrop()
-    if (!umkaAddFunc(umka, "WaveCrop", &umkaWaveCrop)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function WaveCrop()");
-        return false;
-    }
-    // WaveFormat()
-    if (!umkaAddFunc(umka, "WaveFormat", &umkaWaveFormat)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function WaveFormat()");
-        return false;
-    }
-    // LoadWaveSamples()
-    if (!umkaAddFunc(umka, "LoadWaveSamples", &umkaLoadWaveSamples)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadWaveSamples()");
-        return false;
-    }
-    // UnloadWaveSamples()
-    if (!umkaAddFunc(umka, "UnloadWaveSamples", &umkaUnloadWaveSamples)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadWaveSamples()");
-        return false;
-    }
-    // LoadMusicStream()
-    if (!umkaAddFunc(umka, "LoadMusicStream", &umkaLoadMusicStream)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadMusicStream()");
-        return false;
-    }
-    // LoadMusicStreamFromMemory()
-    if (!umkaAddFunc(umka, "LoadMusicStreamFromMemory", &umkaLoadMusicStreamFromMemory)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadMusicStreamFromMemory()");
-        return false;
-    }
-    // IsMusicValid()
-    if (!umkaAddFunc(umka, "IsMusicValid", &umkaIsMusicValid)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsMusicValid()");
-        return false;
-    }
-    // UnloadMusicStream()
-    if (!umkaAddFunc(umka, "UnloadMusicStream", &umkaUnloadMusicStream)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadMusicStream()");
-        return false;
-    }
-    // PlayMusicStream()
-    if (!umkaAddFunc(umka, "PlayMusicStream", &umkaPlayMusicStream)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function PlayMusicStream()");
-        return false;
-    }
-    // IsMusicStreamPlaying()
-    if (!umkaAddFunc(umka, "IsMusicStreamPlaying", &umkaIsMusicStreamPlaying)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsMusicStreamPlaying()");
-        return false;
-    }
-    // UpdateMusicStream()
-    if (!umkaAddFunc(umka, "UpdateMusicStream", &umkaUpdateMusicStream)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UpdateMusicStream()");
-        return false;
-    }
-    // StopMusicStream()
-    if (!umkaAddFunc(umka, "StopMusicStream", &umkaStopMusicStream)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function StopMusicStream()");
-        return false;
-    }
-    // PauseMusicStream()
-    if (!umkaAddFunc(umka, "PauseMusicStream", &umkaPauseMusicStream)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function PauseMusicStream()");
-        return false;
-    }
-    // ResumeMusicStream()
-    if (!umkaAddFunc(umka, "ResumeMusicStream", &umkaResumeMusicStream)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ResumeMusicStream()");
-        return false;
-    }
-    // SeekMusicStream()
-    if (!umkaAddFunc(umka, "SeekMusicStream", &umkaSeekMusicStream)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SeekMusicStream()");
-        return false;
-    }
-    // SetMusicVolume()
-    if (!umkaAddFunc(umka, "SetMusicVolume", &umkaSetMusicVolume)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetMusicVolume()");
-        return false;
-    }
-    // SetMusicPitch()
-    if (!umkaAddFunc(umka, "SetMusicPitch", &umkaSetMusicPitch)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetMusicPitch()");
-        return false;
-    }
-    // SetMusicPan()
-    if (!umkaAddFunc(umka, "SetMusicPan", &umkaSetMusicPan)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetMusicPan()");
-        return false;
-    }
-    // GetMusicTimeLength()
-    if (!umkaAddFunc(umka, "GetMusicTimeLength", &umkaGetMusicTimeLength)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetMusicTimeLength()");
-        return false;
-    }
-    // GetMusicTimePlayed()
-    if (!umkaAddFunc(umka, "GetMusicTimePlayed", &umkaGetMusicTimePlayed)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function GetMusicTimePlayed()");
-        return false;
-    }
-    // LoadAudioStream()
-    if (!umkaAddFunc(umka, "LoadAudioStream", &umkaLoadAudioStream)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function LoadAudioStream()");
-        return false;
-    }
-    // IsAudioStreamValid()
-    if (!umkaAddFunc(umka, "IsAudioStreamValid", &umkaIsAudioStreamValid)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsAudioStreamValid()");
-        return false;
-    }
-    // UnloadAudioStream()
-    if (!umkaAddFunc(umka, "UnloadAudioStream", &umkaUnloadAudioStream)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UnloadAudioStream()");
-        return false;
-    }
-    // UpdateAudioStream()
-    if (!umkaAddFunc(umka, "UpdateAudioStream", &umkaUpdateAudioStream)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function UpdateAudioStream()");
-        return false;
-    }
-    // IsAudioStreamProcessed()
-    if (!umkaAddFunc(umka, "IsAudioStreamProcessed", &umkaIsAudioStreamProcessed)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsAudioStreamProcessed()");
-        return false;
-    }
-    // PlayAudioStream()
-    if (!umkaAddFunc(umka, "PlayAudioStream", &umkaPlayAudioStream)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function PlayAudioStream()");
-        return false;
-    }
-    // PauseAudioStream()
-    if (!umkaAddFunc(umka, "PauseAudioStream", &umkaPauseAudioStream)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function PauseAudioStream()");
-        return false;
-    }
-    // ResumeAudioStream()
-    if (!umkaAddFunc(umka, "ResumeAudioStream", &umkaResumeAudioStream)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function ResumeAudioStream()");
-        return false;
-    }
-    // IsAudioStreamPlaying()
-    if (!umkaAddFunc(umka, "IsAudioStreamPlaying", &umkaIsAudioStreamPlaying)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function IsAudioStreamPlaying()");
-        return false;
-    }
-    // StopAudioStream()
-    if (!umkaAddFunc(umka, "StopAudioStream", &umkaStopAudioStream)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function StopAudioStream()");
-        return false;
-    }
-    // SetAudioStreamVolume()
-    if (!umkaAddFunc(umka, "SetAudioStreamVolume", &umkaSetAudioStreamVolume)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetAudioStreamVolume()");
-        return false;
-    }
-    // SetAudioStreamPitch()
-    if (!umkaAddFunc(umka, "SetAudioStreamPitch", &umkaSetAudioStreamPitch)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetAudioStreamPitch()");
-        return false;
-    }
-    // SetAudioStreamPan()
-    if (!umkaAddFunc(umka, "SetAudioStreamPan", &umkaSetAudioStreamPan)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetAudioStreamPan()");
-        return false;
-    }
-    // SetAudioStreamBufferSizeDefault()
-    if (!umkaAddFunc(umka, "SetAudioStreamBufferSizeDefault", &umkaSetAudioStreamBufferSizeDefault)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function SetAudioStreamBufferSizeDefault()");
-        return false;
-    }
-    // Skipping SetAudioStreamCallback
-    // Skipping AttachAudioStreamProcessor
-    // Skipping DetachAudioStreamProcessor
-    // Skipping AttachAudioMixedProcessor
-    // Skipping DetachAudioMixedProcessor
-    // Clamp()
-    if (!umkaAddFunc(umka, "Clamp", &umkaClamp)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Clamp()");
-        return false;
-    }
-    // Lerp()
-    if (!umkaAddFunc(umka, "Lerp", &umkaLerp)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Lerp()");
-        return false;
-    }
-    // Normalize()
-    if (!umkaAddFunc(umka, "Normalize", &umkaNormalize)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Normalize()");
-        return false;
-    }
-    // Remap()
-    if (!umkaAddFunc(umka, "Remap", &umkaRemap)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Remap()");
-        return false;
-    }
-    // Wrap()
-    if (!umkaAddFunc(umka, "Wrap", &umkaWrap)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Wrap()");
-        return false;
-    }
-    // FloatEquals()
-    if (!umkaAddFunc(umka, "FloatEquals", &umkaFloatEquals)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function FloatEquals()");
-        return false;
-    }
-    // Vector2Zero()
-    if (!umkaAddFunc(umka, "Vector2Zero", &umkaVector2Zero)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2Zero()");
-        return false;
-    }
-    // Vector2One()
-    if (!umkaAddFunc(umka, "Vector2One", &umkaVector2One)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2One()");
-        return false;
-    }
-    // Vector2Add()
-    if (!umkaAddFunc(umka, "Vector2Add", &umkaVector2Add)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2Add()");
-        return false;
-    }
-    // Vector2AddValue()
-    if (!umkaAddFunc(umka, "Vector2AddValue", &umkaVector2AddValue)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2AddValue()");
-        return false;
-    }
-    // Vector2Subtract()
-    if (!umkaAddFunc(umka, "Vector2Subtract", &umkaVector2Subtract)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2Subtract()");
-        return false;
-    }
-    // Vector2SubtractValue()
-    if (!umkaAddFunc(umka, "Vector2SubtractValue", &umkaVector2SubtractValue)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2SubtractValue()");
-        return false;
-    }
-    // Vector2Length()
-    if (!umkaAddFunc(umka, "Vector2Length", &umkaVector2Length)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2Length()");
-        return false;
-    }
-    // Vector2LengthSqr()
-    if (!umkaAddFunc(umka, "Vector2LengthSqr", &umkaVector2LengthSqr)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2LengthSqr()");
-        return false;
-    }
-    // Vector2DotProduct()
-    if (!umkaAddFunc(umka, "Vector2DotProduct", &umkaVector2DotProduct)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2DotProduct()");
-        return false;
-    }
-    // Vector2CrossProduct()
-    if (!umkaAddFunc(umka, "Vector2CrossProduct", &umkaVector2CrossProduct)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2CrossProduct()");
-        return false;
-    }
-    // Vector2Distance()
-    if (!umkaAddFunc(umka, "Vector2Distance", &umkaVector2Distance)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2Distance()");
-        return false;
-    }
-    // Vector2DistanceSqr()
-    if (!umkaAddFunc(umka, "Vector2DistanceSqr", &umkaVector2DistanceSqr)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2DistanceSqr()");
-        return false;
-    }
-    // Vector2Angle()
-    if (!umkaAddFunc(umka, "Vector2Angle", &umkaVector2Angle)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2Angle()");
-        return false;
-    }
-    // Vector2LineAngle()
-    if (!umkaAddFunc(umka, "Vector2LineAngle", &umkaVector2LineAngle)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2LineAngle()");
-        return false;
-    }
-    // Vector2Scale()
-    if (!umkaAddFunc(umka, "Vector2Scale", &umkaVector2Scale)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2Scale()");
-        return false;
-    }
-    // Vector2Multiply()
-    if (!umkaAddFunc(umka, "Vector2Multiply", &umkaVector2Multiply)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2Multiply()");
-        return false;
-    }
-    // Vector2Negate()
-    if (!umkaAddFunc(umka, "Vector2Negate", &umkaVector2Negate)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2Negate()");
-        return false;
-    }
-    // Vector2Divide()
-    if (!umkaAddFunc(umka, "Vector2Divide", &umkaVector2Divide)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2Divide()");
-        return false;
-    }
-    // Vector2Normalize()
-    if (!umkaAddFunc(umka, "Vector2Normalize", &umkaVector2Normalize)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2Normalize()");
-        return false;
-    }
-    // Vector2Transform()
-    if (!umkaAddFunc(umka, "Vector2Transform", &umkaVector2Transform)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2Transform()");
-        return false;
-    }
-    // Vector2Lerp()
-    if (!umkaAddFunc(umka, "Vector2Lerp", &umkaVector2Lerp)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2Lerp()");
-        return false;
-    }
-    // Vector2Reflect()
-    if (!umkaAddFunc(umka, "Vector2Reflect", &umkaVector2Reflect)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2Reflect()");
-        return false;
-    }
-    // Vector2Min()
-    if (!umkaAddFunc(umka, "Vector2Min", &umkaVector2Min)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2Min()");
-        return false;
-    }
-    // Vector2Max()
-    if (!umkaAddFunc(umka, "Vector2Max", &umkaVector2Max)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2Max()");
-        return false;
-    }
-    // Vector2Rotate()
-    if (!umkaAddFunc(umka, "Vector2Rotate", &umkaVector2Rotate)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2Rotate()");
-        return false;
-    }
-    // Vector2MoveTowards()
-    if (!umkaAddFunc(umka, "Vector2MoveTowards", &umkaVector2MoveTowards)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2MoveTowards()");
-        return false;
-    }
-    // Vector2Invert()
-    if (!umkaAddFunc(umka, "Vector2Invert", &umkaVector2Invert)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2Invert()");
-        return false;
-    }
-    // Vector2Clamp()
-    if (!umkaAddFunc(umka, "Vector2Clamp", &umkaVector2Clamp)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2Clamp()");
-        return false;
-    }
-    // Vector2ClampValue()
-    if (!umkaAddFunc(umka, "Vector2ClampValue", &umkaVector2ClampValue)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2ClampValue()");
-        return false;
-    }
-    // Vector2Equals()
-    if (!umkaAddFunc(umka, "Vector2Equals", &umkaVector2Equals)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2Equals()");
-        return false;
-    }
-    // Vector2Refract()
-    if (!umkaAddFunc(umka, "Vector2Refract", &umkaVector2Refract)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector2Refract()");
-        return false;
-    }
-    // Vector3Zero()
-    if (!umkaAddFunc(umka, "Vector3Zero", &umkaVector3Zero)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Zero()");
-        return false;
-    }
-    // Vector3One()
-    if (!umkaAddFunc(umka, "Vector3One", &umkaVector3One)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3One()");
-        return false;
-    }
-    // Vector3Add()
-    if (!umkaAddFunc(umka, "Vector3Add", &umkaVector3Add)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Add()");
-        return false;
-    }
-    // Vector3AddValue()
-    if (!umkaAddFunc(umka, "Vector3AddValue", &umkaVector3AddValue)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3AddValue()");
-        return false;
-    }
-    // Vector3Subtract()
-    if (!umkaAddFunc(umka, "Vector3Subtract", &umkaVector3Subtract)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Subtract()");
-        return false;
-    }
-    // Vector3SubtractValue()
-    if (!umkaAddFunc(umka, "Vector3SubtractValue", &umkaVector3SubtractValue)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3SubtractValue()");
-        return false;
-    }
-    // Vector3Scale()
-    if (!umkaAddFunc(umka, "Vector3Scale", &umkaVector3Scale)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Scale()");
-        return false;
-    }
-    // Vector3Multiply()
-    if (!umkaAddFunc(umka, "Vector3Multiply", &umkaVector3Multiply)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Multiply()");
-        return false;
-    }
-    // Vector3CrossProduct()
-    if (!umkaAddFunc(umka, "Vector3CrossProduct", &umkaVector3CrossProduct)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3CrossProduct()");
-        return false;
-    }
-    // Vector3Perpendicular()
-    if (!umkaAddFunc(umka, "Vector3Perpendicular", &umkaVector3Perpendicular)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Perpendicular()");
-        return false;
-    }
-    // Vector3Length()
-    if (!umkaAddFunc(umka, "Vector3Length", &umkaVector3Length)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Length()");
-        return false;
-    }
-    // Vector3LengthSqr()
-    if (!umkaAddFunc(umka, "Vector3LengthSqr", &umkaVector3LengthSqr)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3LengthSqr()");
-        return false;
-    }
-    // Vector3DotProduct()
-    if (!umkaAddFunc(umka, "Vector3DotProduct", &umkaVector3DotProduct)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3DotProduct()");
-        return false;
-    }
-    // Vector3Distance()
-    if (!umkaAddFunc(umka, "Vector3Distance", &umkaVector3Distance)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Distance()");
-        return false;
-    }
-    // Vector3DistanceSqr()
-    if (!umkaAddFunc(umka, "Vector3DistanceSqr", &umkaVector3DistanceSqr)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3DistanceSqr()");
-        return false;
-    }
-    // Vector3Angle()
-    if (!umkaAddFunc(umka, "Vector3Angle", &umkaVector3Angle)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Angle()");
-        return false;
-    }
-    // Vector3Negate()
-    if (!umkaAddFunc(umka, "Vector3Negate", &umkaVector3Negate)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Negate()");
-        return false;
-    }
-    // Vector3Divide()
-    if (!umkaAddFunc(umka, "Vector3Divide", &umkaVector3Divide)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Divide()");
-        return false;
-    }
-    // Vector3Normalize()
-    if (!umkaAddFunc(umka, "Vector3Normalize", &umkaVector3Normalize)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Normalize()");
-        return false;
-    }
-    // Vector3Project()
-    if (!umkaAddFunc(umka, "Vector3Project", &umkaVector3Project)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Project()");
-        return false;
-    }
-    // Vector3Reject()
-    if (!umkaAddFunc(umka, "Vector3Reject", &umkaVector3Reject)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Reject()");
-        return false;
-    }
-    // Vector3OrthoNormalize()
-    if (!umkaAddFunc(umka, "Vector3OrthoNormalize", &umkaVector3OrthoNormalize)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3OrthoNormalize()");
-        return false;
-    }
-    // Vector3Transform()
-    if (!umkaAddFunc(umka, "Vector3Transform", &umkaVector3Transform)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Transform()");
-        return false;
-    }
-    // Vector3RotateByQuaternion()
-    if (!umkaAddFunc(umka, "Vector3RotateByQuaternion", &umkaVector3RotateByQuaternion)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3RotateByQuaternion()");
-        return false;
-    }
-    // Vector3RotateByAxisAngle()
-    if (!umkaAddFunc(umka, "Vector3RotateByAxisAngle", &umkaVector3RotateByAxisAngle)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3RotateByAxisAngle()");
-        return false;
-    }
-    // Vector3MoveTowards()
-    if (!umkaAddFunc(umka, "Vector3MoveTowards", &umkaVector3MoveTowards)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3MoveTowards()");
-        return false;
-    }
-    // Vector3Lerp()
-    if (!umkaAddFunc(umka, "Vector3Lerp", &umkaVector3Lerp)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Lerp()");
-        return false;
-    }
-    // Vector3CubicHermite()
-    if (!umkaAddFunc(umka, "Vector3CubicHermite", &umkaVector3CubicHermite)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3CubicHermite()");
-        return false;
-    }
-    // Vector3Reflect()
-    if (!umkaAddFunc(umka, "Vector3Reflect", &umkaVector3Reflect)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Reflect()");
-        return false;
-    }
-    // Vector3Min()
-    if (!umkaAddFunc(umka, "Vector3Min", &umkaVector3Min)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Min()");
-        return false;
-    }
-    // Vector3Max()
-    if (!umkaAddFunc(umka, "Vector3Max", &umkaVector3Max)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Max()");
-        return false;
-    }
-    // Vector3Barycenter()
-    if (!umkaAddFunc(umka, "Vector3Barycenter", &umkaVector3Barycenter)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Barycenter()");
-        return false;
-    }
-    // Vector3Unproject()
-    if (!umkaAddFunc(umka, "Vector3Unproject", &umkaVector3Unproject)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Unproject()");
-        return false;
-    }
-    // Vector3ToFloatV()
-    if (!umkaAddFunc(umka, "Vector3ToFloatV", &umkaVector3ToFloatV)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3ToFloatV()");
-        return false;
-    }
-    // Vector3Invert()
-    if (!umkaAddFunc(umka, "Vector3Invert", &umkaVector3Invert)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Invert()");
-        return false;
-    }
-    // Vector3Clamp()
-    if (!umkaAddFunc(umka, "Vector3Clamp", &umkaVector3Clamp)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Clamp()");
-        return false;
-    }
-    // Vector3ClampValue()
-    if (!umkaAddFunc(umka, "Vector3ClampValue", &umkaVector3ClampValue)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3ClampValue()");
-        return false;
-    }
-    // Vector3Equals()
-    if (!umkaAddFunc(umka, "Vector3Equals", &umkaVector3Equals)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Equals()");
-        return false;
-    }
-    // Vector3Refract()
-    if (!umkaAddFunc(umka, "Vector3Refract", &umkaVector3Refract)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector3Refract()");
-        return false;
-    }
-    // Vector4Zero()
-    if (!umkaAddFunc(umka, "Vector4Zero", &umkaVector4Zero)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector4Zero()");
-        return false;
-    }
-    // Vector4One()
-    if (!umkaAddFunc(umka, "Vector4One", &umkaVector4One)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector4One()");
-        return false;
-    }
-    // Vector4Add()
-    if (!umkaAddFunc(umka, "Vector4Add", &umkaVector4Add)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector4Add()");
-        return false;
-    }
-    // Vector4AddValue()
-    if (!umkaAddFunc(umka, "Vector4AddValue", &umkaVector4AddValue)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector4AddValue()");
-        return false;
-    }
-    // Vector4Subtract()
-    if (!umkaAddFunc(umka, "Vector4Subtract", &umkaVector4Subtract)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector4Subtract()");
-        return false;
-    }
-    // Vector4SubtractValue()
-    if (!umkaAddFunc(umka, "Vector4SubtractValue", &umkaVector4SubtractValue)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector4SubtractValue()");
-        return false;
-    }
-    // Vector4Length()
-    if (!umkaAddFunc(umka, "Vector4Length", &umkaVector4Length)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector4Length()");
-        return false;
-    }
-    // Vector4LengthSqr()
-    if (!umkaAddFunc(umka, "Vector4LengthSqr", &umkaVector4LengthSqr)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector4LengthSqr()");
-        return false;
-    }
-    // Vector4DotProduct()
-    if (!umkaAddFunc(umka, "Vector4DotProduct", &umkaVector4DotProduct)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector4DotProduct()");
-        return false;
-    }
-    // Vector4Distance()
-    if (!umkaAddFunc(umka, "Vector4Distance", &umkaVector4Distance)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector4Distance()");
-        return false;
-    }
-    // Vector4DistanceSqr()
-    if (!umkaAddFunc(umka, "Vector4DistanceSqr", &umkaVector4DistanceSqr)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector4DistanceSqr()");
-        return false;
-    }
-    // Vector4Scale()
-    if (!umkaAddFunc(umka, "Vector4Scale", &umkaVector4Scale)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector4Scale()");
-        return false;
-    }
-    // Vector4Multiply()
-    if (!umkaAddFunc(umka, "Vector4Multiply", &umkaVector4Multiply)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector4Multiply()");
-        return false;
-    }
-    // Vector4Negate()
-    if (!umkaAddFunc(umka, "Vector4Negate", &umkaVector4Negate)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector4Negate()");
-        return false;
-    }
-    // Vector4Divide()
-    if (!umkaAddFunc(umka, "Vector4Divide", &umkaVector4Divide)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector4Divide()");
-        return false;
-    }
-    // Vector4Normalize()
-    if (!umkaAddFunc(umka, "Vector4Normalize", &umkaVector4Normalize)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector4Normalize()");
-        return false;
-    }
-    // Vector4Min()
-    if (!umkaAddFunc(umka, "Vector4Min", &umkaVector4Min)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector4Min()");
-        return false;
-    }
-    // Vector4Max()
-    if (!umkaAddFunc(umka, "Vector4Max", &umkaVector4Max)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector4Max()");
-        return false;
-    }
-    // Vector4Lerp()
-    if (!umkaAddFunc(umka, "Vector4Lerp", &umkaVector4Lerp)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector4Lerp()");
-        return false;
-    }
-    // Vector4MoveTowards()
-    if (!umkaAddFunc(umka, "Vector4MoveTowards", &umkaVector4MoveTowards)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector4MoveTowards()");
-        return false;
-    }
-    // Vector4Invert()
-    if (!umkaAddFunc(umka, "Vector4Invert", &umkaVector4Invert)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector4Invert()");
-        return false;
-    }
-    // Vector4Equals()
-    if (!umkaAddFunc(umka, "Vector4Equals", &umkaVector4Equals)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function Vector4Equals()");
-        return false;
-    }
-    // MatrixDeterminant()
-    if (!umkaAddFunc(umka, "MatrixDeterminant", &umkaMatrixDeterminant)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MatrixDeterminant()");
-        return false;
-    }
-    // MatrixTrace()
-    if (!umkaAddFunc(umka, "MatrixTrace", &umkaMatrixTrace)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MatrixTrace()");
-        return false;
-    }
-    // MatrixTranspose()
-    if (!umkaAddFunc(umka, "MatrixTranspose", &umkaMatrixTranspose)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MatrixTranspose()");
-        return false;
-    }
-    // MatrixInvert()
-    if (!umkaAddFunc(umka, "MatrixInvert", &umkaMatrixInvert)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MatrixInvert()");
-        return false;
-    }
-    // MatrixIdentity()
-    if (!umkaAddFunc(umka, "MatrixIdentity", &umkaMatrixIdentity)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MatrixIdentity()");
-        return false;
-    }
-    // MatrixAdd()
-    if (!umkaAddFunc(umka, "MatrixAdd", &umkaMatrixAdd)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MatrixAdd()");
-        return false;
-    }
-    // MatrixSubtract()
-    if (!umkaAddFunc(umka, "MatrixSubtract", &umkaMatrixSubtract)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MatrixSubtract()");
-        return false;
-    }
-    // MatrixMultiply()
-    if (!umkaAddFunc(umka, "MatrixMultiply", &umkaMatrixMultiply)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MatrixMultiply()");
-        return false;
-    }
-    // MatrixMultiplyValue()
-    if (!umkaAddFunc(umka, "MatrixMultiplyValue", &umkaMatrixMultiplyValue)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MatrixMultiplyValue()");
-        return false;
-    }
-    // MatrixTranslate()
-    if (!umkaAddFunc(umka, "MatrixTranslate", &umkaMatrixTranslate)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MatrixTranslate()");
-        return false;
-    }
-    // MatrixRotate()
-    if (!umkaAddFunc(umka, "MatrixRotate", &umkaMatrixRotate)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MatrixRotate()");
-        return false;
-    }
-    // MatrixRotateX()
-    if (!umkaAddFunc(umka, "MatrixRotateX", &umkaMatrixRotateX)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MatrixRotateX()");
-        return false;
-    }
-    // MatrixRotateY()
-    if (!umkaAddFunc(umka, "MatrixRotateY", &umkaMatrixRotateY)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MatrixRotateY()");
-        return false;
-    }
-    // MatrixRotateZ()
-    if (!umkaAddFunc(umka, "MatrixRotateZ", &umkaMatrixRotateZ)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MatrixRotateZ()");
-        return false;
-    }
-    // MatrixRotateXYZ()
-    if (!umkaAddFunc(umka, "MatrixRotateXYZ", &umkaMatrixRotateXYZ)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MatrixRotateXYZ()");
-        return false;
-    }
-    // MatrixRotateZYX()
-    if (!umkaAddFunc(umka, "MatrixRotateZYX", &umkaMatrixRotateZYX)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MatrixRotateZYX()");
-        return false;
-    }
-    // MatrixScale()
-    if (!umkaAddFunc(umka, "MatrixScale", &umkaMatrixScale)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MatrixScale()");
-        return false;
-    }
-    // MatrixFrustum()
-    if (!umkaAddFunc(umka, "MatrixFrustum", &umkaMatrixFrustum)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MatrixFrustum()");
-        return false;
-    }
-    // MatrixPerspective()
-    if (!umkaAddFunc(umka, "MatrixPerspective", &umkaMatrixPerspective)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MatrixPerspective()");
-        return false;
-    }
-    // MatrixOrtho()
-    if (!umkaAddFunc(umka, "MatrixOrtho", &umkaMatrixOrtho)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MatrixOrtho()");
-        return false;
-    }
-    // MatrixLookAt()
-    if (!umkaAddFunc(umka, "MatrixLookAt", &umkaMatrixLookAt)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MatrixLookAt()");
-        return false;
-    }
-    // MatrixToFloatV()
-    if (!umkaAddFunc(umka, "MatrixToFloatV", &umkaMatrixToFloatV)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MatrixToFloatV()");
-        return false;
-    }
-    // QuaternionAdd()
-    if (!umkaAddFunc(umka, "QuaternionAdd", &umkaQuaternionAdd)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function QuaternionAdd()");
-        return false;
-    }
-    // QuaternionAddValue()
-    if (!umkaAddFunc(umka, "QuaternionAddValue", &umkaQuaternionAddValue)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function QuaternionAddValue()");
-        return false;
-    }
-    // QuaternionSubtract()
-    if (!umkaAddFunc(umka, "QuaternionSubtract", &umkaQuaternionSubtract)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function QuaternionSubtract()");
-        return false;
-    }
-    // QuaternionSubtractValue()
-    if (!umkaAddFunc(umka, "QuaternionSubtractValue", &umkaQuaternionSubtractValue)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function QuaternionSubtractValue()");
-        return false;
-    }
-    // QuaternionIdentity()
-    if (!umkaAddFunc(umka, "QuaternionIdentity", &umkaQuaternionIdentity)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function QuaternionIdentity()");
-        return false;
-    }
-    // QuaternionLength()
-    if (!umkaAddFunc(umka, "QuaternionLength", &umkaQuaternionLength)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function QuaternionLength()");
-        return false;
-    }
-    // QuaternionNormalize()
-    if (!umkaAddFunc(umka, "QuaternionNormalize", &umkaQuaternionNormalize)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function QuaternionNormalize()");
-        return false;
-    }
-    // QuaternionInvert()
-    if (!umkaAddFunc(umka, "QuaternionInvert", &umkaQuaternionInvert)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function QuaternionInvert()");
-        return false;
-    }
-    // QuaternionMultiply()
-    if (!umkaAddFunc(umka, "QuaternionMultiply", &umkaQuaternionMultiply)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function QuaternionMultiply()");
-        return false;
-    }
-    // QuaternionScale()
-    if (!umkaAddFunc(umka, "QuaternionScale", &umkaQuaternionScale)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function QuaternionScale()");
-        return false;
-    }
-    // QuaternionDivide()
-    if (!umkaAddFunc(umka, "QuaternionDivide", &umkaQuaternionDivide)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function QuaternionDivide()");
-        return false;
-    }
-    // QuaternionLerp()
-    if (!umkaAddFunc(umka, "QuaternionLerp", &umkaQuaternionLerp)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function QuaternionLerp()");
-        return false;
-    }
-    // QuaternionNlerp()
-    if (!umkaAddFunc(umka, "QuaternionNlerp", &umkaQuaternionNlerp)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function QuaternionNlerp()");
-        return false;
-    }
-    // QuaternionSlerp()
-    if (!umkaAddFunc(umka, "QuaternionSlerp", &umkaQuaternionSlerp)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function QuaternionSlerp()");
-        return false;
-    }
-    // QuaternionCubicHermiteSpline()
-    if (!umkaAddFunc(umka, "QuaternionCubicHermiteSpline", &umkaQuaternionCubicHermiteSpline)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function QuaternionCubicHermiteSpline()");
-        return false;
-    }
-    // QuaternionFromVector3ToVector3()
-    if (!umkaAddFunc(umka, "QuaternionFromVector3ToVector3", &umkaQuaternionFromVector3ToVector3)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function QuaternionFromVector3ToVector3()");
-        return false;
-    }
-    // QuaternionFromMatrix()
-    if (!umkaAddFunc(umka, "QuaternionFromMatrix", &umkaQuaternionFromMatrix)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function QuaternionFromMatrix()");
-        return false;
-    }
-    // QuaternionToMatrix()
-    if (!umkaAddFunc(umka, "QuaternionToMatrix", &umkaQuaternionToMatrix)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function QuaternionToMatrix()");
-        return false;
-    }
-    // QuaternionFromAxisAngle()
-    if (!umkaAddFunc(umka, "QuaternionFromAxisAngle", &umkaQuaternionFromAxisAngle)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function QuaternionFromAxisAngle()");
-        return false;
-    }
-    // QuaternionToAxisAngle()
-    if (!umkaAddFunc(umka, "QuaternionToAxisAngle", &umkaQuaternionToAxisAngle)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function QuaternionToAxisAngle()");
-        return false;
-    }
-    // QuaternionFromEuler()
-    if (!umkaAddFunc(umka, "QuaternionFromEuler", &umkaQuaternionFromEuler)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function QuaternionFromEuler()");
-        return false;
-    }
-    // QuaternionToEuler()
-    if (!umkaAddFunc(umka, "QuaternionToEuler", &umkaQuaternionToEuler)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function QuaternionToEuler()");
-        return false;
-    }
-    // QuaternionTransform()
-    if (!umkaAddFunc(umka, "QuaternionTransform", &umkaQuaternionTransform)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function QuaternionTransform()");
-        return false;
-    }
-    // QuaternionEquals()
-    if (!umkaAddFunc(umka, "QuaternionEquals", &umkaQuaternionEquals)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function QuaternionEquals()");
-        return false;
-    }
-    // MatrixCompose()
-    if (!umkaAddFunc(umka, "MatrixCompose", &umkaMatrixCompose)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MatrixCompose()");
-        return false;
-    }
-    // MatrixDecompose()
-    if (!umkaAddFunc(umka, "MatrixDecompose", &umkaMatrixDecompose)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function MatrixDecompose()");
-        return false;
-    }
-    // rlMatrixMode()
-    if (!umkaAddFunc(umka, "rlMatrixMode", &umkarlMatrixMode)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlMatrixMode()");
-        return false;
-    }
-    // rlPushMatrix()
-    if (!umkaAddFunc(umka, "rlPushMatrix", &umkarlPushMatrix)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlPushMatrix()");
-        return false;
-    }
-    // rlPopMatrix()
-    if (!umkaAddFunc(umka, "rlPopMatrix", &umkarlPopMatrix)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlPopMatrix()");
-        return false;
-    }
-    // rlLoadIdentity()
-    if (!umkaAddFunc(umka, "rlLoadIdentity", &umkarlLoadIdentity)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlLoadIdentity()");
-        return false;
-    }
-    // rlTranslatef()
-    if (!umkaAddFunc(umka, "rlTranslatef", &umkarlTranslatef)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlTranslatef()");
-        return false;
-    }
-    // rlRotatef()
-    if (!umkaAddFunc(umka, "rlRotatef", &umkarlRotatef)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlRotatef()");
-        return false;
-    }
-    // rlScalef()
-    if (!umkaAddFunc(umka, "rlScalef", &umkarlScalef)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlScalef()");
-        return false;
-    }
-    // rlMultMatrixf()
-    if (!umkaAddFunc(umka, "rlMultMatrixf", &umkarlMultMatrixf)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlMultMatrixf()");
-        return false;
-    }
-    // rlFrustum()
-    if (!umkaAddFunc(umka, "rlFrustum", &umkarlFrustum)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlFrustum()");
-        return false;
-    }
-    // rlOrtho()
-    if (!umkaAddFunc(umka, "rlOrtho", &umkarlOrtho)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlOrtho()");
-        return false;
-    }
-    // rlViewport()
-    if (!umkaAddFunc(umka, "rlViewport", &umkarlViewport)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlViewport()");
-        return false;
-    }
-    // rlSetClipPlanes()
-    if (!umkaAddFunc(umka, "rlSetClipPlanes", &umkarlSetClipPlanes)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlSetClipPlanes()");
-        return false;
-    }
-    // rlGetCullDistanceNear()
-    if (!umkaAddFunc(umka, "rlGetCullDistanceNear", &umkarlGetCullDistanceNear)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlGetCullDistanceNear()");
-        return false;
-    }
-    // rlGetCullDistanceFar()
-    if (!umkaAddFunc(umka, "rlGetCullDistanceFar", &umkarlGetCullDistanceFar)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlGetCullDistanceFar()");
-        return false;
-    }
-    // rlBegin()
-    if (!umkaAddFunc(umka, "rlBegin", &umkarlBegin)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlBegin()");
-        return false;
-    }
-    // rlEnd()
-    if (!umkaAddFunc(umka, "rlEnd", &umkarlEnd)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlEnd()");
-        return false;
-    }
-    // rlVertex2i()
-    if (!umkaAddFunc(umka, "rlVertex2i", &umkarlVertex2i)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlVertex2i()");
-        return false;
-    }
-    // rlVertex2f()
-    if (!umkaAddFunc(umka, "rlVertex2f", &umkarlVertex2f)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlVertex2f()");
-        return false;
-    }
-    // rlVertex3f()
-    if (!umkaAddFunc(umka, "rlVertex3f", &umkarlVertex3f)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlVertex3f()");
-        return false;
-    }
-    // rlTexCoord2f()
-    if (!umkaAddFunc(umka, "rlTexCoord2f", &umkarlTexCoord2f)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlTexCoord2f()");
-        return false;
-    }
-    // rlNormal3f()
-    if (!umkaAddFunc(umka, "rlNormal3f", &umkarlNormal3f)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlNormal3f()");
-        return false;
-    }
-    // rlColor4ub()
-    if (!umkaAddFunc(umka, "rlColor4ub", &umkarlColor4ub)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlColor4ub()");
-        return false;
-    }
-    // rlColor3f()
-    if (!umkaAddFunc(umka, "rlColor3f", &umkarlColor3f)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlColor3f()");
-        return false;
-    }
-    // rlColor4f()
-    if (!umkaAddFunc(umka, "rlColor4f", &umkarlColor4f)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlColor4f()");
-        return false;
-    }
-    // rlEnableVertexArray()
-    if (!umkaAddFunc(umka, "rlEnableVertexArray", &umkarlEnableVertexArray)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlEnableVertexArray()");
-        return false;
-    }
-    // rlDisableVertexArray()
-    if (!umkaAddFunc(umka, "rlDisableVertexArray", &umkarlDisableVertexArray)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlDisableVertexArray()");
-        return false;
-    }
-    // rlEnableVertexBuffer()
-    if (!umkaAddFunc(umka, "rlEnableVertexBuffer", &umkarlEnableVertexBuffer)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlEnableVertexBuffer()");
-        return false;
-    }
-    // rlDisableVertexBuffer()
-    if (!umkaAddFunc(umka, "rlDisableVertexBuffer", &umkarlDisableVertexBuffer)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlDisableVertexBuffer()");
-        return false;
-    }
-    // rlEnableVertexBufferElement()
-    if (!umkaAddFunc(umka, "rlEnableVertexBufferElement", &umkarlEnableVertexBufferElement)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlEnableVertexBufferElement()");
-        return false;
-    }
-    // rlDisableVertexBufferElement()
-    if (!umkaAddFunc(umka, "rlDisableVertexBufferElement", &umkarlDisableVertexBufferElement)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlDisableVertexBufferElement()");
-        return false;
-    }
-    // rlEnableVertexAttribute()
-    if (!umkaAddFunc(umka, "rlEnableVertexAttribute", &umkarlEnableVertexAttribute)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlEnableVertexAttribute()");
-        return false;
-    }
-    // rlDisableVertexAttribute()
-    if (!umkaAddFunc(umka, "rlDisableVertexAttribute", &umkarlDisableVertexAttribute)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlDisableVertexAttribute()");
-        return false;
-    }
-    // Skipping rlEnableStatePointer
-    // Skipping rlDisableStatePointer
-    // rlActiveTextureSlot()
-    if (!umkaAddFunc(umka, "rlActiveTextureSlot", &umkarlActiveTextureSlot)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlActiveTextureSlot()");
-        return false;
-    }
-    // rlEnableTexture()
-    if (!umkaAddFunc(umka, "rlEnableTexture", &umkarlEnableTexture)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlEnableTexture()");
-        return false;
-    }
-    // rlDisableTexture()
-    if (!umkaAddFunc(umka, "rlDisableTexture", &umkarlDisableTexture)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlDisableTexture()");
-        return false;
-    }
-    // rlEnableTextureCubemap()
-    if (!umkaAddFunc(umka, "rlEnableTextureCubemap", &umkarlEnableTextureCubemap)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlEnableTextureCubemap()");
-        return false;
-    }
-    // rlDisableTextureCubemap()
-    if (!umkaAddFunc(umka, "rlDisableTextureCubemap", &umkarlDisableTextureCubemap)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlDisableTextureCubemap()");
-        return false;
-    }
-    // rlTextureParameters()
-    if (!umkaAddFunc(umka, "rlTextureParameters", &umkarlTextureParameters)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlTextureParameters()");
-        return false;
-    }
-    // rlCubemapParameters()
-    if (!umkaAddFunc(umka, "rlCubemapParameters", &umkarlCubemapParameters)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlCubemapParameters()");
-        return false;
-    }
-    // rlEnableShader()
-    if (!umkaAddFunc(umka, "rlEnableShader", &umkarlEnableShader)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlEnableShader()");
-        return false;
-    }
-    // rlDisableShader()
-    if (!umkaAddFunc(umka, "rlDisableShader", &umkarlDisableShader)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlDisableShader()");
-        return false;
-    }
-    // rlEnableFramebuffer()
-    if (!umkaAddFunc(umka, "rlEnableFramebuffer", &umkarlEnableFramebuffer)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlEnableFramebuffer()");
-        return false;
-    }
-    // rlDisableFramebuffer()
-    if (!umkaAddFunc(umka, "rlDisableFramebuffer", &umkarlDisableFramebuffer)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlDisableFramebuffer()");
-        return false;
-    }
-    // rlGetActiveFramebuffer()
-    if (!umkaAddFunc(umka, "rlGetActiveFramebuffer", &umkarlGetActiveFramebuffer)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlGetActiveFramebuffer()");
-        return false;
-    }
-    // rlActiveDrawBuffers()
-    if (!umkaAddFunc(umka, "rlActiveDrawBuffers", &umkarlActiveDrawBuffers)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlActiveDrawBuffers()");
-        return false;
-    }
-    // rlBlitFramebuffer()
-    if (!umkaAddFunc(umka, "rlBlitFramebuffer", &umkarlBlitFramebuffer)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlBlitFramebuffer()");
-        return false;
-    }
-    // rlBindFramebuffer()
-    if (!umkaAddFunc(umka, "rlBindFramebuffer", &umkarlBindFramebuffer)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlBindFramebuffer()");
-        return false;
-    }
-    // rlEnableColorBlend()
-    if (!umkaAddFunc(umka, "rlEnableColorBlend", &umkarlEnableColorBlend)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlEnableColorBlend()");
-        return false;
-    }
-    // rlDisableColorBlend()
-    if (!umkaAddFunc(umka, "rlDisableColorBlend", &umkarlDisableColorBlend)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlDisableColorBlend()");
-        return false;
-    }
-    // rlEnableDepthTest()
-    if (!umkaAddFunc(umka, "rlEnableDepthTest", &umkarlEnableDepthTest)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlEnableDepthTest()");
-        return false;
-    }
-    // rlDisableDepthTest()
-    if (!umkaAddFunc(umka, "rlDisableDepthTest", &umkarlDisableDepthTest)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlDisableDepthTest()");
-        return false;
-    }
-    // rlEnableDepthMask()
-    if (!umkaAddFunc(umka, "rlEnableDepthMask", &umkarlEnableDepthMask)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlEnableDepthMask()");
-        return false;
-    }
-    // rlDisableDepthMask()
-    if (!umkaAddFunc(umka, "rlDisableDepthMask", &umkarlDisableDepthMask)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlDisableDepthMask()");
-        return false;
-    }
-    // rlEnableBackfaceCulling()
-    if (!umkaAddFunc(umka, "rlEnableBackfaceCulling", &umkarlEnableBackfaceCulling)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlEnableBackfaceCulling()");
-        return false;
-    }
-    // rlDisableBackfaceCulling()
-    if (!umkaAddFunc(umka, "rlDisableBackfaceCulling", &umkarlDisableBackfaceCulling)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlDisableBackfaceCulling()");
-        return false;
-    }
-    // rlColorMask()
-    if (!umkaAddFunc(umka, "rlColorMask", &umkarlColorMask)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlColorMask()");
-        return false;
-    }
-    // rlSetCullFace()
-    if (!umkaAddFunc(umka, "rlSetCullFace", &umkarlSetCullFace)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlSetCullFace()");
-        return false;
-    }
-    // rlEnableScissorTest()
-    if (!umkaAddFunc(umka, "rlEnableScissorTest", &umkarlEnableScissorTest)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlEnableScissorTest()");
-        return false;
-    }
-    // rlDisableScissorTest()
-    if (!umkaAddFunc(umka, "rlDisableScissorTest", &umkarlDisableScissorTest)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlDisableScissorTest()");
-        return false;
-    }
-    // rlScissor()
-    if (!umkaAddFunc(umka, "rlScissor", &umkarlScissor)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlScissor()");
-        return false;
-    }
-    // rlEnablePointMode()
-    if (!umkaAddFunc(umka, "rlEnablePointMode", &umkarlEnablePointMode)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlEnablePointMode()");
-        return false;
-    }
-    // rlDisablePointMode()
-    if (!umkaAddFunc(umka, "rlDisablePointMode", &umkarlDisablePointMode)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlDisablePointMode()");
-        return false;
-    }
-    // rlSetPointSize()
-    if (!umkaAddFunc(umka, "rlSetPointSize", &umkarlSetPointSize)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlSetPointSize()");
-        return false;
-    }
-    // rlGetPointSize()
-    if (!umkaAddFunc(umka, "rlGetPointSize", &umkarlGetPointSize)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlGetPointSize()");
-        return false;
-    }
-    // rlEnableWireMode()
-    if (!umkaAddFunc(umka, "rlEnableWireMode", &umkarlEnableWireMode)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlEnableWireMode()");
-        return false;
-    }
-    // rlDisableWireMode()
-    if (!umkaAddFunc(umka, "rlDisableWireMode", &umkarlDisableWireMode)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlDisableWireMode()");
-        return false;
-    }
-    // rlSetLineWidth()
-    if (!umkaAddFunc(umka, "rlSetLineWidth", &umkarlSetLineWidth)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlSetLineWidth()");
-        return false;
-    }
-    // rlGetLineWidth()
-    if (!umkaAddFunc(umka, "rlGetLineWidth", &umkarlGetLineWidth)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlGetLineWidth()");
-        return false;
-    }
-    // rlEnableSmoothLines()
-    if (!umkaAddFunc(umka, "rlEnableSmoothLines", &umkarlEnableSmoothLines)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlEnableSmoothLines()");
-        return false;
-    }
-    // rlDisableSmoothLines()
-    if (!umkaAddFunc(umka, "rlDisableSmoothLines", &umkarlDisableSmoothLines)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlDisableSmoothLines()");
-        return false;
-    }
-    // rlEnableStereoRender()
-    if (!umkaAddFunc(umka, "rlEnableStereoRender", &umkarlEnableStereoRender)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlEnableStereoRender()");
-        return false;
-    }
-    // rlDisableStereoRender()
-    if (!umkaAddFunc(umka, "rlDisableStereoRender", &umkarlDisableStereoRender)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlDisableStereoRender()");
-        return false;
-    }
-    // rlIsStereoRenderEnabled()
-    if (!umkaAddFunc(umka, "rlIsStereoRenderEnabled", &umkarlIsStereoRenderEnabled)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlIsStereoRenderEnabled()");
-        return false;
-    }
-    // rlClearColor()
-    if (!umkaAddFunc(umka, "rlClearColor", &umkarlClearColor)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlClearColor()");
-        return false;
-    }
-    // rlClearScreenBuffers()
-    if (!umkaAddFunc(umka, "rlClearScreenBuffers", &umkarlClearScreenBuffers)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlClearScreenBuffers()");
-        return false;
-    }
-    // rlCheckErrors()
-    if (!umkaAddFunc(umka, "rlCheckErrors", &umkarlCheckErrors)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlCheckErrors()");
-        return false;
-    }
-    // rlSetBlendMode()
-    if (!umkaAddFunc(umka, "rlSetBlendMode", &umkarlSetBlendMode)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlSetBlendMode()");
-        return false;
-    }
-    // rlSetBlendFactors()
-    if (!umkaAddFunc(umka, "rlSetBlendFactors", &umkarlSetBlendFactors)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlSetBlendFactors()");
-        return false;
-    }
-    // rlSetBlendFactorsSeparate()
-    if (!umkaAddFunc(umka, "rlSetBlendFactorsSeparate", &umkarlSetBlendFactorsSeparate)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlSetBlendFactorsSeparate()");
-        return false;
-    }
-    // rlglInit()
-    if (!umkaAddFunc(umka, "rlglInit", &umkarlglInit)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlglInit()");
-        return false;
-    }
-    // rlglClose()
-    if (!umkaAddFunc(umka, "rlglClose", &umkarlglClose)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlglClose()");
-        return false;
-    }
-    // rlLoadExtensions()
-    if (!umkaAddFunc(umka, "rlLoadExtensions", &umkarlLoadExtensions)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlLoadExtensions()");
-        return false;
-    }
-    // rlGetProcAddress()
-    if (!umkaAddFunc(umka, "rlGetProcAddress", &umkarlGetProcAddress)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlGetProcAddress()");
-        return false;
-    }
-    // rlGetVersion()
-    if (!umkaAddFunc(umka, "rlGetVersion", &umkarlGetVersion)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlGetVersion()");
-        return false;
-    }
-    // rlSetFramebufferWidth()
-    if (!umkaAddFunc(umka, "rlSetFramebufferWidth", &umkarlSetFramebufferWidth)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlSetFramebufferWidth()");
-        return false;
-    }
-    // rlGetFramebufferWidth()
-    if (!umkaAddFunc(umka, "rlGetFramebufferWidth", &umkarlGetFramebufferWidth)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlGetFramebufferWidth()");
-        return false;
-    }
-    // rlSetFramebufferHeight()
-    if (!umkaAddFunc(umka, "rlSetFramebufferHeight", &umkarlSetFramebufferHeight)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlSetFramebufferHeight()");
-        return false;
-    }
-    // rlGetFramebufferHeight()
-    if (!umkaAddFunc(umka, "rlGetFramebufferHeight", &umkarlGetFramebufferHeight)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlGetFramebufferHeight()");
-        return false;
-    }
-    // rlGetTextureIdDefault()
-    if (!umkaAddFunc(umka, "rlGetTextureIdDefault", &umkarlGetTextureIdDefault)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlGetTextureIdDefault()");
-        return false;
-    }
-    // rlGetShaderIdDefault()
-    if (!umkaAddFunc(umka, "rlGetShaderIdDefault", &umkarlGetShaderIdDefault)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlGetShaderIdDefault()");
-        return false;
-    }
-    // rlGetShaderLocsDefault()
-    if (!umkaAddFunc(umka, "rlGetShaderLocsDefault", &umkarlGetShaderLocsDefault)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlGetShaderLocsDefault()");
-        return false;
-    }
-    // Skipping rlLoadRenderBatch
-    // Skipping rlUnloadRenderBatch
-    // Skipping rlDrawRenderBatch
-    // Skipping rlSetRenderBatchActive
-    // rlDrawRenderBatchActive()
-    if (!umkaAddFunc(umka, "rlDrawRenderBatchActive", &umkarlDrawRenderBatchActive)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlDrawRenderBatchActive()");
-        return false;
-    }
-    // rlCheckRenderBatchLimit()
-    if (!umkaAddFunc(umka, "rlCheckRenderBatchLimit", &umkarlCheckRenderBatchLimit)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlCheckRenderBatchLimit()");
-        return false;
-    }
-    // rlSetTexture()
-    if (!umkaAddFunc(umka, "rlSetTexture", &umkarlSetTexture)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlSetTexture()");
-        return false;
-    }
-    // rlLoadVertexArray()
-    if (!umkaAddFunc(umka, "rlLoadVertexArray", &umkarlLoadVertexArray)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlLoadVertexArray()");
-        return false;
-    }
-    // rlLoadVertexBuffer()
-    if (!umkaAddFunc(umka, "rlLoadVertexBuffer", &umkarlLoadVertexBuffer)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlLoadVertexBuffer()");
-        return false;
-    }
-    // rlLoadVertexBufferElement()
-    if (!umkaAddFunc(umka, "rlLoadVertexBufferElement", &umkarlLoadVertexBufferElement)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlLoadVertexBufferElement()");
-        return false;
-    }
-    // rlUpdateVertexBuffer()
-    if (!umkaAddFunc(umka, "rlUpdateVertexBuffer", &umkarlUpdateVertexBuffer)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlUpdateVertexBuffer()");
-        return false;
-    }
-    // rlUpdateVertexBufferElements()
-    if (!umkaAddFunc(umka, "rlUpdateVertexBufferElements", &umkarlUpdateVertexBufferElements)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlUpdateVertexBufferElements()");
-        return false;
-    }
-    // rlUnloadVertexArray()
-    if (!umkaAddFunc(umka, "rlUnloadVertexArray", &umkarlUnloadVertexArray)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlUnloadVertexArray()");
-        return false;
-    }
-    // rlUnloadVertexBuffer()
-    if (!umkaAddFunc(umka, "rlUnloadVertexBuffer", &umkarlUnloadVertexBuffer)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlUnloadVertexBuffer()");
-        return false;
-    }
-    // rlSetVertexAttribute()
-    if (!umkaAddFunc(umka, "rlSetVertexAttribute", &umkarlSetVertexAttribute)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlSetVertexAttribute()");
-        return false;
-    }
-    // rlSetVertexAttributeDivisor()
-    if (!umkaAddFunc(umka, "rlSetVertexAttributeDivisor", &umkarlSetVertexAttributeDivisor)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlSetVertexAttributeDivisor()");
-        return false;
-    }
-    // rlSetVertexAttributeDefault()
-    if (!umkaAddFunc(umka, "rlSetVertexAttributeDefault", &umkarlSetVertexAttributeDefault)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlSetVertexAttributeDefault()");
-        return false;
-    }
-    // rlDrawVertexArray()
-    if (!umkaAddFunc(umka, "rlDrawVertexArray", &umkarlDrawVertexArray)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlDrawVertexArray()");
-        return false;
-    }
-    // rlDrawVertexArrayElements()
-    if (!umkaAddFunc(umka, "rlDrawVertexArrayElements", &umkarlDrawVertexArrayElements)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlDrawVertexArrayElements()");
-        return false;
-    }
-    // rlDrawVertexArrayInstanced()
-    if (!umkaAddFunc(umka, "rlDrawVertexArrayInstanced", &umkarlDrawVertexArrayInstanced)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlDrawVertexArrayInstanced()");
-        return false;
-    }
-    // rlDrawVertexArrayElementsInstanced()
-    if (!umkaAddFunc(umka, "rlDrawVertexArrayElementsInstanced", &umkarlDrawVertexArrayElementsInstanced)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlDrawVertexArrayElementsInstanced()");
-        return false;
-    }
-    // rlLoadTexture()
-    if (!umkaAddFunc(umka, "rlLoadTexture", &umkarlLoadTexture)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlLoadTexture()");
-        return false;
-    }
-    // rlLoadTextureDepth()
-    if (!umkaAddFunc(umka, "rlLoadTextureDepth", &umkarlLoadTextureDepth)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlLoadTextureDepth()");
-        return false;
-    }
-    // rlLoadTextureCubemap()
-    if (!umkaAddFunc(umka, "rlLoadTextureCubemap", &umkarlLoadTextureCubemap)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlLoadTextureCubemap()");
-        return false;
-    }
-    // rlUpdateTexture()
-    if (!umkaAddFunc(umka, "rlUpdateTexture", &umkarlUpdateTexture)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlUpdateTexture()");
-        return false;
-    }
-    // rlGetGlTextureFormats()
-    if (!umkaAddFunc(umka, "rlGetGlTextureFormats", &umkarlGetGlTextureFormats)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlGetGlTextureFormats()");
-        return false;
-    }
-    // rlGetPixelFormatName()
-    if (!umkaAddFunc(umka, "rlGetPixelFormatName", &umkarlGetPixelFormatName)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlGetPixelFormatName()");
-        return false;
-    }
-    // rlUnloadTexture()
-    if (!umkaAddFunc(umka, "rlUnloadTexture", &umkarlUnloadTexture)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlUnloadTexture()");
-        return false;
-    }
-    // rlGenTextureMipmaps()
-    if (!umkaAddFunc(umka, "rlGenTextureMipmaps", &umkarlGenTextureMipmaps)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlGenTextureMipmaps()");
-        return false;
-    }
-    // rlReadTexturePixels()
-    if (!umkaAddFunc(umka, "rlReadTexturePixels", &umkarlReadTexturePixels)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlReadTexturePixels()");
-        return false;
-    }
-    // rlReadScreenPixels()
-    if (!umkaAddFunc(umka, "rlReadScreenPixels", &umkarlReadScreenPixels)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlReadScreenPixels()");
-        return false;
-    }
-    // rlLoadFramebuffer()
-    if (!umkaAddFunc(umka, "rlLoadFramebuffer", &umkarlLoadFramebuffer)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlLoadFramebuffer()");
-        return false;
-    }
-    // rlFramebufferAttach()
-    if (!umkaAddFunc(umka, "rlFramebufferAttach", &umkarlFramebufferAttach)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlFramebufferAttach()");
-        return false;
-    }
-    // rlFramebufferComplete()
-    if (!umkaAddFunc(umka, "rlFramebufferComplete", &umkarlFramebufferComplete)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlFramebufferComplete()");
-        return false;
-    }
-    // rlUnloadFramebuffer()
-    if (!umkaAddFunc(umka, "rlUnloadFramebuffer", &umkarlUnloadFramebuffer)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlUnloadFramebuffer()");
-        return false;
-    }
-    // rlCopyFramebuffer()
-    if (!umkaAddFunc(umka, "rlCopyFramebuffer", &umkarlCopyFramebuffer)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlCopyFramebuffer()");
-        return false;
-    }
-    // rlResizeFramebuffer()
-    if (!umkaAddFunc(umka, "rlResizeFramebuffer", &umkarlResizeFramebuffer)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlResizeFramebuffer()");
-        return false;
-    }
-    // rlLoadShader()
-    if (!umkaAddFunc(umka, "rlLoadShader", &umkarlLoadShader)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlLoadShader()");
-        return false;
-    }
-    // rlLoadShaderProgram()
-    if (!umkaAddFunc(umka, "rlLoadShaderProgram", &umkarlLoadShaderProgram)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlLoadShaderProgram()");
-        return false;
-    }
-    // rlLoadShaderProgramEx()
-    if (!umkaAddFunc(umka, "rlLoadShaderProgramEx", &umkarlLoadShaderProgramEx)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlLoadShaderProgramEx()");
-        return false;
-    }
-    // rlLoadShaderProgramCompute()
-    if (!umkaAddFunc(umka, "rlLoadShaderProgramCompute", &umkarlLoadShaderProgramCompute)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlLoadShaderProgramCompute()");
-        return false;
-    }
-    // rlUnloadShader()
-    if (!umkaAddFunc(umka, "rlUnloadShader", &umkarlUnloadShader)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlUnloadShader()");
-        return false;
-    }
-    // rlUnloadShaderProgram()
-    if (!umkaAddFunc(umka, "rlUnloadShaderProgram", &umkarlUnloadShaderProgram)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlUnloadShaderProgram()");
-        return false;
-    }
-    // rlGetLocationUniform()
-    if (!umkaAddFunc(umka, "rlGetLocationUniform", &umkarlGetLocationUniform)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlGetLocationUniform()");
-        return false;
-    }
-    // rlGetLocationAttrib()
-    if (!umkaAddFunc(umka, "rlGetLocationAttrib", &umkarlGetLocationAttrib)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlGetLocationAttrib()");
-        return false;
-    }
-    // rlSetUniform()
-    if (!umkaAddFunc(umka, "rlSetUniform", &umkarlSetUniform)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlSetUniform()");
-        return false;
-    }
-    // rlSetUniformMatrix()
-    if (!umkaAddFunc(umka, "rlSetUniformMatrix", &umkarlSetUniformMatrix)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlSetUniformMatrix()");
-        return false;
-    }
-    // rlSetUniformMatrices()
-    if (!umkaAddFunc(umka, "rlSetUniformMatrices", &umkarlSetUniformMatrices)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlSetUniformMatrices()");
-        return false;
-    }
-    // rlSetUniformSampler()
-    if (!umkaAddFunc(umka, "rlSetUniformSampler", &umkarlSetUniformSampler)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlSetUniformSampler()");
-        return false;
-    }
-    // rlSetShader()
-    if (!umkaAddFunc(umka, "rlSetShader", &umkarlSetShader)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlSetShader()");
-        return false;
-    }
-    // rlComputeShaderDispatch()
-    if (!umkaAddFunc(umka, "rlComputeShaderDispatch", &umkarlComputeShaderDispatch)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlComputeShaderDispatch()");
-        return false;
-    }
-    // rlLoadShaderBuffer()
-    if (!umkaAddFunc(umka, "rlLoadShaderBuffer", &umkarlLoadShaderBuffer)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlLoadShaderBuffer()");
-        return false;
-    }
-    // rlUnloadShaderBuffer()
-    if (!umkaAddFunc(umka, "rlUnloadShaderBuffer", &umkarlUnloadShaderBuffer)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlUnloadShaderBuffer()");
-        return false;
-    }
-    // rlUpdateShaderBuffer()
-    if (!umkaAddFunc(umka, "rlUpdateShaderBuffer", &umkarlUpdateShaderBuffer)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlUpdateShaderBuffer()");
-        return false;
-    }
-    // rlBindShaderBuffer()
-    if (!umkaAddFunc(umka, "rlBindShaderBuffer", &umkarlBindShaderBuffer)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlBindShaderBuffer()");
-        return false;
-    }
-    // rlReadShaderBuffer()
-    if (!umkaAddFunc(umka, "rlReadShaderBuffer", &umkarlReadShaderBuffer)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlReadShaderBuffer()");
-        return false;
-    }
-    // rlCopyShaderBuffer()
-    if (!umkaAddFunc(umka, "rlCopyShaderBuffer", &umkarlCopyShaderBuffer)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlCopyShaderBuffer()");
-        return false;
-    }
-    // rlGetShaderBufferSize()
-    if (!umkaAddFunc(umka, "rlGetShaderBufferSize", &umkarlGetShaderBufferSize)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlGetShaderBufferSize()");
-        return false;
-    }
-    // rlBindImageTexture()
-    if (!umkaAddFunc(umka, "rlBindImageTexture", &umkarlBindImageTexture)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlBindImageTexture()");
-        return false;
-    }
-    // rlGetMatrixModelview()
-    if (!umkaAddFunc(umka, "rlGetMatrixModelview", &umkarlGetMatrixModelview)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlGetMatrixModelview()");
-        return false;
-    }
-    // rlGetMatrixProjection()
-    if (!umkaAddFunc(umka, "rlGetMatrixProjection", &umkarlGetMatrixProjection)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlGetMatrixProjection()");
-        return false;
-    }
-    // rlGetMatrixTransform()
-    if (!umkaAddFunc(umka, "rlGetMatrixTransform", &umkarlGetMatrixTransform)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlGetMatrixTransform()");
-        return false;
-    }
-    // rlGetMatrixProjectionStereo()
-    if (!umkaAddFunc(umka, "rlGetMatrixProjectionStereo", &umkarlGetMatrixProjectionStereo)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlGetMatrixProjectionStereo()");
-        return false;
-    }
-    // rlGetMatrixViewOffsetStereo()
-    if (!umkaAddFunc(umka, "rlGetMatrixViewOffsetStereo", &umkarlGetMatrixViewOffsetStereo)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlGetMatrixViewOffsetStereo()");
-        return false;
-    }
-    // rlSetMatrixProjection()
-    if (!umkaAddFunc(umka, "rlSetMatrixProjection", &umkarlSetMatrixProjection)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlSetMatrixProjection()");
-        return false;
-    }
-    // rlSetMatrixModelview()
-    if (!umkaAddFunc(umka, "rlSetMatrixModelview", &umkarlSetMatrixModelview)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlSetMatrixModelview()");
-        return false;
-    }
-    // rlSetMatrixProjectionStereo()
-    if (!umkaAddFunc(umka, "rlSetMatrixProjectionStereo", &umkarlSetMatrixProjectionStereo)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlSetMatrixProjectionStereo()");
-        return false;
-    }
-    // rlSetMatrixViewOffsetStereo()
-    if (!umkaAddFunc(umka, "rlSetMatrixViewOffsetStereo", &umkarlSetMatrixViewOffsetStereo)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlSetMatrixViewOffsetStereo()");
-        return false;
-    }
-    // rlLoadDrawCube()
-    if (!umkaAddFunc(umka, "rlLoadDrawCube", &umkarlLoadDrawCube)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlLoadDrawCube()");
-        return false;
-    }
-    // rlLoadDrawQuad()
-    if (!umkaAddFunc(umka, "rlLoadDrawQuad", &umkarlLoadDrawQuad)) {
-        TraceLog(LOG_ERROR, "UMKA: Failed to add function rlLoadDrawQuad()");
-        return false;
+    for (size_t i = 0; i < sizeof(functions) / sizeof(functions[0]); i++) {
+        if (!umkaAddFunc(umka, functions[i].name, functions[i].func)) {
+            TraceLog(LOG_ERROR, "UMKA: Failed to add function %s()", functions[i].name);
+            return false;
+        }
     }
 
     /**
