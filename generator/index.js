@@ -13,7 +13,8 @@ function getAll(key) {
     return [
         ...raylib.raylib[key],
         ...raylib.raymath[key],
-        ...raylib.rlgl[key]
+        ...raylib.rlgl[key],
+        ...raylib.rcamera[key]
     ].filter(item => {
         if (names.includes(item.name)) {
             return false
@@ -702,6 +703,12 @@ bool umkaAddRaylib(void *umka);
 #define RAYLIB_UMKA_RLGL_H "rlgl.h"
 #endif
 #include RAYLIB_UMKA_RLGL_H
+
+// rcamera.h
+#ifndef RAYLIB_UMKA_RCAMERA_H
+#define RAYLIB_UMKA_RCAMERA_H "rcamera.h"
+#endif
+#include RAYLIB_UMKA_RCAMERA_H
 
 // umka_api.h
 #ifndef RAYLIB_UMKA_UMKA_API_H

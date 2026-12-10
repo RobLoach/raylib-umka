@@ -44,6 +44,7 @@ raylib-umka core_basic_window.um
 - [x] raylib
 - [x] raymath
 - [ ] raygui
+- [x] rcamera
 - [ ] reasings
 - [x] rlgl
 

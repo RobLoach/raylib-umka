@@ -98,6 +98,21 @@ fn main() {
     var rotation: raylib::Quaternion = raylib::Quaternion(raylib::QuaternionIdentity())
     Assert::True(rotation.w == 1, "Quaternion")
 
+    // rcamera
+    var lookCamera: raylib::Camera3D = raylib::Camera3D{
+        position: raylib::Vector3{0, 0, 0},
+        target: raylib::Vector3{0, 0, -10},
+        up: raylib::Vector3{0, 1, 0},
+        fovy: 45,
+        projection: raylib::CAMERA_PERSPECTIVE}
+    var forward: raylib::Vector3 = raylib::GetCameraForward(&lookCamera)
+    Assert::True(forward.x == 0 && forward.y == 0 && forward.z == -1, "GetCameraForward()")
+    var right: raylib::Vector3 = raylib::GetCameraRight(&lookCamera)
+    Assert::True(right.x == 1 && right.z == 0, "GetCameraRight()")
+    raylib::CameraMoveForward(&lookCamera, 2, true)
+    Assert::True(lookCamera.position.z == -2 && lookCamera.target.z == -12, "CameraMoveForward()")
+    Assert::True(raylib::CAMERA_CULL_DISTANCE_FAR == 4000.0, "CAMERA_CULL_DISTANCE_FAR")
+
     // Arrays
     var colorsImage: raylib::Image = raylib::GenImageColor(2, 2, raylib::RED)
     var colors: []raylib::Color = raylib::LoadImageColors(colorsImage)
